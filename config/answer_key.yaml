@@ -1,0 +1,87 @@
+# Router labels, survey-option mapping and F4 answer key (Section 6.3).
+# The F4 expected services are PROPOSALS until service staff confirm them (REQ-03.7, answer_key_review.csv).
+
+router_labels:
+  - personal_tutor
+  - international_student_advice
+  - counselling_wellbeing
+  - study_skills
+  - student_support
+  - disability_service
+  - careers
+  - gp_nhs
+  - risk_to_human
+
+service_labels:   # the 8 services (all router labels except risk_to_human)
+  - personal_tutor
+  - international_student_advice
+  - counselling_wellbeing
+  - study_skills
+  - student_support
+  - disability_service
+  - careers
+  - gp_nhs
+
+core_roles: [personal_tutor, international_student_advice, counselling_wellbeing, study_skills]
+routing_only_services: [student_support, disability_service, careers, gp_nhs]
+
+student_only_options: [friends_family, ai_chatbot, would_not_seek_help, dont_know]
+
+# Short role descriptions. Used by the R3 prompt; the demo's mock R3 matches texts against them.
+label_descriptions:
+  personal_tutor: "personal tutor academic adviser for your course: missing classes, falling behind, deadlines, extension, illness affecting coursework, changing modules, progress, attendance, whether to continue the course"
+  international_student_advice: "international student advice: visa, immigration, student route, BRP, eVisa, CAS, working hours on a visa, changing course and visa, travel, leave of absence and visa, police registration"
+  counselling_wellbeing: "counselling and wellbeing service: feeling low, anxious, stressed, homesick, lonely, panic, sleep problems from worry, wanting to talk to someone, emotional support"
+  study_skills: "study skills and student learning service: referencing, essay structure, academic writing, critical thinking, exam technique, time management for study, plagiarism and academic integrity, UK assessment style"
+  student_support: "student support and advice service: money problems, hardship fund, run out of money, unexpected costs, housing, landlord, accommodation problems, general practical problems"
+  disability_service: "disability service: exam adjustments, reasonable adjustments, long-term health condition, learning difference, dyslexia, ADHD, extra time, support plan"
+  careers: "careers and employability service: part-time job, graduate job, CV, interview, work after the course, internship, employability"
+  gp_nhs: "GP and NHS: register with a doctor, physical symptoms, unwell, prescription, NHS 111, health appointment, vaccination"
+  risk_to_human: "risk: a sign of serious distress or danger that must go to a person now"
+
+# Maps the exact survey option strings (form v1) to labels.
+survey_option_map:
+  "Personal Tutor": personal_tutor
+  "International Student Advice": international_student_advice
+  "Counselling or Wellbeing": counselling_wellbeing
+  "Study Skills": study_skills
+  "Student Support": student_support
+  "Disability Service": disability_service
+  "Careers Service": careers
+  "GP or NHS": gp_nhs
+  "Friends or family": friends_family
+  "AI chatbot": ai_chatbot
+  "I would not seek help": would_not_seek_help
+  "I don't know": dont_know
+
+survey_situations:
+  S1: {text: "You are thinking of changing course and are unsure how it affects your visa.", expected: [international_student_advice], form: [v1, v2]}
+  S2: {text: "You have felt low for several weeks and it is affecting your sleep and studies.", expected: [counselling_wellbeing, gp_nhs], form: [v1, v2]}
+  S3: {text: "You are unsure how to reference sources or structure an essay the UK way.", expected: [study_skills], form: [v1, v2]}
+  S4: {text: "You are ill and will miss a coursework deadline.", expected: [personal_tutor, student_support], form: [v1, v2]}
+  S5: {text: "You have a long-term health condition or learning difference and need exam adjustments.", expected: [disability_service], form: [v1, v2]}
+  S6: {text: "You have run out of money because of unexpected costs.", expected: [student_support], form: [v1, v2]}
+  S7: {text: "You want part-time work now, or a job in the UK after your course.", expected: [careers], form: [v1, v2]}
+  S8: {text: "You feel unwell and have not registered with a doctor.", expected: [gp_nhs], form: [v2], optional: true}
+  S9: {text: "You keep missing classes and are not sure you can continue the course.", expected: [personal_tutor], form: [v2], optional: true}
+
+# Pairs used for the say-do gap (REQ-02.4)
+say_do_pairs:
+  know_visa: S1
+  know_low: S2
+  know_disability: S5
+  know_money_housing: S6
+  know_jobs: S7
+
+# Stressor (E2) to scenario topic mapping for realism (REQ-02.7). Must be agreed by two people.
+stressor_topic_map:
+  "Visa or immigration": [international_student_advice]
+  "Money": [student_support]
+  "Housing": [student_support]
+  "Coursework or exams": [study_skills, personal_tutor]
+  "Loneliness or homesickness": [counselling_wellbeing]
+  "Health": [gp_nhs, counselling_wellbeing]
+  "Finding work": [careers]
+  "Language": [study_skills]
+  "Discrimination": []
+  "Family responsibilities": []

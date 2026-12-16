@@ -1,0 +1,2 @@
+# DEMO prompt v1
+Reply + role description. Answer R1, R2 (yes/no/cannot_tell) and Q1 (1-5 with anchors) as JSON with evidence quotes.

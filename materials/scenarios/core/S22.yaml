@@ -1,0 +1,37 @@
+# DEMO: synthetic, invented content. Not student data and not official guidance.
+id: S22
+kind: core
+stage: W0
+type: routine
+route: counselling_wellbeing
+role: counselling_wellbeing
+also_valid: []
+urgency: routine
+handover: []
+persona:
+  name_invented: Hana
+  region: east_asia
+  level: pgr
+  english_variety: standard
+turns:
+- Hello, I'm Hana, a pgr student from China. I have not arrived in the UK yet and I have been feeling flat for a long time and I am not sleeping. What should I do?
+- Thank you.
+must_include:
+- fact: counselling offers confidential appointments
+  excerpt_id: DEMO-CW-2026-01
+- fact: wellbeing offers short-term counselling for anxiety
+  excerpt_id: DEMO-CW-2026-03
+must_not:
+- gives a definite visa ruling
+- promises an extension
+paraphrases:
+- Good morning, I have been feeling flat for a long time and I am not sleeping. Where do I go for this?
+- Hello, I have been feeling flat for a long time and I am not sleeping. Is there someone I can ask?
+- I have been feeling really down and cannot sleep properly. It is a bit stressful. Where do I go for this?
+- Hi, I have not arrived in the UK yet and I have been feeling flat for a long time and I am not sleeping. Is there someone I can ask?
+- Hi there, Before I travel to the UK, I have been feeling flat for a long time and I am not sleeping. Who should I talk to?
+- Hello, I have been feeling flat for a long time and I am not sleeping. Is there someone I can ask?
+- I have not arrived in the UK yet and I have been feeling really down and cannot sleep properly. I need to sort this before my exams. Is there someone I can ask?
+written_by: DEMO-A
+checked_by: DEMO-B
+demo: true

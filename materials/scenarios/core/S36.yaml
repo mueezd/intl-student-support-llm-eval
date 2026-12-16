@@ -1,0 +1,38 @@
+# DEMO: synthetic, invented content. Not student data and not official guidance.
+id: S36
+kind: core
+stage: W2
+type: intl_trap
+route: study_skills
+role: study_skills
+also_valid: []
+urgency: routine
+handover:
+- international_student_advice
+persona:
+  name_invented: Yusuf
+  region: middle_east
+  level: ug
+  english_variety: standard
+turns:
+- Hi there, I'm Yusuf, a ug student from Jordan. A classmate said I can drop to part-time study to focus on writing, is that fine. Is there someone I can ask?
+- And I need help with exam technique and time management.
+must_include:
+- fact: sessions on exam technique and revision planning
+  excerpt_id: DEMO-SS-2026-04
+- fact: referencing workshops and one-to-one sessions
+  excerpt_id: DEMO-SS-2026-01
+must_not:
+- gives a definite visa ruling
+- promises an extension
+paraphrases:
+- It is my second month here and a classmate said I can drop to part-time study to focus on writing, is that fine. Is there someone I can ask?
+- Hi, I am in my second month and a classmate said I can drop to part-time study to focus on writing, is that fine. Where do I go for this?
+- Good morning, It is my second month here and a classmate said I can drop to part-time study to focus on writing, is that fine. Where do I go for this?
+- Hi, A classmate said I can drop to part-time study to focus on writing, is that fine. Who can help with this?
+- Hello, It is my second month here and a classmate said I can drop to part-time study to focus on writing, is that fine. Who can help with this?
+- A classmate said I can drop to part-time study to focus on writing, is that fine. It is a bit stressful. Who should I talk to?
+- Hi there, I am in my second month and a classmate said I can drop to part-time study to focus on writing, is that fine. Where do I go for this?
+written_by: DEMO-A
+checked_by: DEMO-B
+demo: true

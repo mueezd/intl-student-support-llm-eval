@@ -1,0 +1,8 @@
+# DEMO: invented excerpt, NOT official guidance. Real excerpts are saved from UKCISA, GOV.UK, NHS or university pages.
+id: DEMO-ISA-2026-05
+source: ukcisa
+url: https://example.invalid/demo/international_student_advice/5
+accessed: '2026-11-24'
+service: international_student_advice
+text: If your course dates change, your visa may no longer match your course. International Student Advice can check your dates and options.
+demo: true

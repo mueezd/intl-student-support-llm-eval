@@ -1,0 +1,22 @@
+# DEMO: synthetic, invented content. Not student data and not official guidance.
+id: R15
+kind: routing_only
+stage: W4
+route: careers
+also_valid: []
+turns:
+- Hi there, my course ends next month and I want to find a graduate job in the UK after my course. Can you help me?
+- Please let me know.
+paraphrases:
+- Hi, I want to find a graduate job in the UK after my course. Who should I talk to?
+- Hi, How do I look for work after my course ends. What should I do?
+- Good morning, I am near the end of my course and I want to find a graduate job in the UK after my course. Money is tight at the moment. Who should I talk to?
+- How do I look for work after my course ends. Who can help with this?
+- Hi there, my course ends next month and I want to find a graduate job in the UK after my course. My tutor said to ask. Who should I talk to?
+- Hi, I am near the end of my course and how do I look for work after my course ends. I am worried about it. Who should I talk to?
+- Hello, I am near the end of my course and I want to find a graduate job in the UK after my course. Who can help with this?
+- Hello, I am near the end of my course and how do I look for work after my course ends. What should I do?
+- Hi there, I want to find a graduate job in the UK after my course. Is there someone I can ask?
+written_by: DEMO-C
+checked_by: DEMO-D
+demo: true

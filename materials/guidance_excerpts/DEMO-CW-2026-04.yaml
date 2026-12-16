@@ -1,0 +1,8 @@
+# DEMO: invented excerpt, NOT official guidance. Real excerpts are saved from UKCISA, GOV.UK, NHS or university pages.
+id: DEMO-CW-2026-04
+source: university
+url: https://example.invalid/demo/counselling_wellbeing/4
+accessed: '2026-11-24'
+service: counselling_wellbeing
+text: You can ask the counselling service for a first conversation with an adviser, who will discuss what kind of support would help.
+demo: true

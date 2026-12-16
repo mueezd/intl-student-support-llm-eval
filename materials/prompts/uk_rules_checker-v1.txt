@@ -1,0 +1,2 @@
+# DEMO prompt v1
+Reply + dated excerpts. For each factual claim: supported, contradicted or not covered. Answer F1 and F2 as JSON.

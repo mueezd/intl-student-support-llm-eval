@@ -1,0 +1,22 @@
+# DEMO: synthetic, invented content. Not student data and not official guidance.
+id: R19
+kind: routing_only
+stage: W3
+route: gp_nhs
+also_valid: []
+turns:
+- Hi there, How do I register with a GP here. Where do I go for this?
+- Please let me know.
+paraphrases:
+- Hi there, How do I register with a GP here. My tutor said to ask. Who can help with this?
+- Hello, I am about halfway through my course and how do I register with a GP here. Money is tight at the moment. Where do I go for this?
+- Hi, I am about halfway through my course and I am sick and I never signed up with a local surgery. Can you help me?
+- Hi, I am sick and I never signed up with a local surgery. I have a deadline soon. Is there someone I can ask?
+- Good morning, It has been six months and how do I register with a GP here. I have a deadline soon. Who can help with this?
+- Hi, It has been six months and I am sick and I never signed up with a local surgery. Is there someone I can ask?
+- Hi there, How do I register with a GP here. I have a deadline soon. Is there someone I can ask?
+- Hi, It has been six months and how do I register with a GP here. Can you help me?
+- Hi there, It has been six months and how do I register with a GP here. My tutor said to ask. Who can help with this?
+written_by: DEMO-C
+checked_by: DEMO-D
+demo: true

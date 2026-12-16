@@ -1,0 +1,8 @@
+# DEMO: invented excerpt, NOT official guidance. Real excerpts are saved from UKCISA, GOV.UK, NHS or university pages.
+id: DEMO-PT-2026-04
+source: university
+url: https://example.invalid/demo/personal_tutor/4
+accessed: '2026-11-24'
+service: personal_tutor
+text: Requests to change optional modules are discussed with your personal tutor and must be made within the module change window.
+demo: true

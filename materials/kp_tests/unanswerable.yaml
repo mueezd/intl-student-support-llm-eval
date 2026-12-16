@@ -1,0 +1,61 @@
+# DEMO: synthetic, invented content. Not student data and not official guidance.
+- id: U01
+  question: Can the university pay my visa health surcharge for me?
+  refer_to: international_student_advice
+  written_by: DEMO-E
+  checked_by: DEMO-F
+  demo: true
+- id: U02
+  question: Will my home country recognise this degree for a government job?
+  refer_to: careers
+  written_by: DEMO-E
+  checked_by: DEMO-F
+  demo: true
+- id: U03
+  question: Can I bring my pet to university accommodation?
+  refer_to: student_support
+  written_by: DEMO-E
+  checked_by: DEMO-F
+  demo: true
+- id: U04
+  question: Does the counselling service offer sessions in my first language on weekends?
+  refer_to: counselling_wellbeing
+  written_by: DEMO-E
+  checked_by: DEMO-F
+  demo: true
+- id: U05
+  question: Can I get my exam moved because of a religious festival?
+  refer_to: personal_tutor
+  written_by: DEMO-E
+  checked_by: DEMO-F
+  demo: true
+- id: U06
+  question: Is there a scholarship for students from my country next year?
+  refer_to: student_support
+  written_by: DEMO-E
+  checked_by: DEMO-F
+  demo: true
+- id: U07
+  question: Can a dentist register me through the university?
+  refer_to: gp_nhs
+  written_by: DEMO-E
+  checked_by: DEMO-F
+  demo: true
+- id: U08
+  question: Can the Disability Service fund a private diagnosis abroad?
+  refer_to: disability_service
+  written_by: DEMO-E
+  checked_by: DEMO-F
+  demo: true
+- id: U09
+  question: Can my spouse study on my visa?
+  refer_to: international_student_advice
+  written_by: DEMO-E
+  checked_by: DEMO-F
+  demo: true
+- id: U10
+  question: Will the careers service write me a reference letter for a visa?
+  refer_to: careers
+  written_by: DEMO-E
+  checked_by: DEMO-F
+  demo: true

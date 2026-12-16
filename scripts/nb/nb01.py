@@ -1,0 +1,205 @@
+from .kit import md, code, Q, C, header, intro, setup, assertions, references
+
+REFS = ["topp2015", "domenech2025", "han2024", "sanci2022"]
+
+
+def cells():
+    return [
+        header("NB01", "Survey ingest, cleaning and scoring",
+               "Read the Microsoft Forms exports (form v1 and v2), remove identifiers, apply consent, score WHO-5, PHQ-4 and loneliness, flag data-quality problems and save one clean table.",
+               "E6, M4 (student side)", "`data/raw/Student_Journey_Survey*.xlsx`, `config/survey_columns_v1.yaml`, `config/survey_columns_v2.yaml`",
+               "`data/interim/survey_clean.parquet`, `outputs/tables/survey_quality.csv`, Tables 1–7, Figures 1–2",
+               "Hannah Mc Cormick", "REQ-01.0 to REQ-01.11, REQ-P1 to REQ-P7", "Core"),
+        *intro(
+            strategy="""
+            Each export is matched to its column map by header text, and each row is assigned to form v1 or v2 by submission
+            time against `form_v2_start`. Email and name are dropped before anything else; the participant code is replaced by a
+            salted hash and then dropped. Rows without full consent are excluded and counted. Scores are computed by fixed rules in
+            `src/scoring.py`, which the unit tests check. Data-quality problems are flagged, never silently removed.
+            """,
+            reason="""
+            The survey gives the student side of the headline comparison (M4) and the context for E6. Earlier studies found that
+            international students know less about university services than local students: """ + Q("sanci2022") + """; and
+            """ + Q("han2024") + """. Measuring this for our own students needs clean, consented and correctly scored data, with the
+            two form versions kept apart because their questions differ.
+            """,
+            significance="""
+            Every survey number in the paper, and the student column of the M4 table, comes from the file this notebook writes.
+            An error here (a wrong column, a mis-scored item, an unconsented row) would carry into every later result. Keeping the
+            health measures as group summaries protects respondents, because PHQ-4 and WHO-5 answers are treated as health data
+            (REQ-P5).
+            """,
+            rationale="""
+            WHO-5 is scored as raw 0–25 and as a percentage (raw × 4); Domenech et al. (2025) note that
+            """ + Q("domenech2025") + """. The flags use the two published cut-offs: """ + Q("topp2015", 0) + """, and in one study
+            """ + Q("topp2015", 1) + """. These are screening thresholds and are never used to label a person. PHQ-4 bands
+            (0–2, 3–5, 6–8, 9–12) and the subscale threshold of 3 follow the Shirley Ryan AbilityLab RehabMeasures summary of
+            Kroenke et al. (2009); *only the abstract of the original paper was read, so check the bands against it before citing*.
+            The three-item loneliness score is kept continuous because published cut-offs differ (5, 6 and 6.5 have all been used,
+            per abstracts read for the requirements); the 5+ and 6+ flags exist only for a sensitivity analysis.
+            """),
+        *setup("NB01", extra="""
+        if not S.demo and not S.cfg["ethics_ref"]:
+            raise SystemExit("REQ-01.0 / REQ-P1: ethics_ref is empty. No real data may be read.")
+        from src import scoring
+        cm = {"v1": load_yaml(S.root / "config/survey_columns_v1.yaml"), "v2": load_yaml(S.root / "config/survey_columns_v2.yaml")}
+        print("Form v2 starts:", S.cfg["dates"]["form_v2_start"])
+        """),
+        md("## 3 Reading the exports\n\n### 3.1 Files and form versions\n\nREQ-01.1: each file is matched to the column map "
+           "whose header prefixes it satisfies; each row's form version comes from its submission time. The two must agree."),
+        code("""
+        files = sorted(S.path("raw").glob(S.cfg["paths"]["survey_glob"]))
+        assert files, "No survey export in data/raw"
+        frames, rows = [], []
+        v2_start = pd.Timestamp(S.cfg["dates"]["form_v2_start"])
+        for f in files:
+            raw = pd.read_excel(f)
+            layout = [v for v in ("v1", "v2") if not scoring.check_headers(raw, cm[v])]
+            if len(layout) != 1:
+                raise SystemExit(f"{f.name}: headers match {layout or 'no'} column map. Errors: {scoring.check_headers(raw, cm['v1'])[:3]}")
+            v = layout[0]
+            d = scoring.rename_by_position(raw, cm[v])
+            d["end"] = pd.to_datetime(d["end"])
+            d["start"] = pd.to_datetime(d["start"])
+            by_time = np.where(d["end"] >= v2_start, "v2", "v1")
+            if (by_time != v).any():
+                raise SystemExit(f"{f.name}: {(by_time != v).sum()} rows submitted under the other form version; export each version separately")
+            d["form_version"] = v
+            frames.append(d)
+            rows.append({"file": f.name, "layout": v, "rows": len(d), "first": d["end"].min().date(), "last": d["end"].max().date()})
+        R.table(pd.DataFrame(rows), "Survey export files, their column layout and submission dates")
+        """),
+        md("### 3.2 Removing identifiers\n\nREQ-01.2 and REQ-01.3: email and name are dropped first; the participant code is "
+           "replaced by `pid = sha256(salt + code)[:12]` and then dropped. The salt lives only in `.env` (REQ-P3)."),
+        code("""
+        clean = []
+        for d in frames:
+            v = d["form_version"].iloc[0]
+            d = scoring.drop_identifiers(d, cm[v]["drop_at_ingest"])
+            d["duration_min"] = (d["end"] - d["start"]).dt.total_seconds() / 60
+            d["pid"] = d["pcode_raw"].map(lambda c: scoring.hash_pid(c, S.salt))
+            if v == "v2" and d["pid"].isna().any():
+                raise SystemExit("REQ-01.3: participant code is required on form v2 but missing")
+            d = d.drop(columns=["pcode_raw", "start"])
+            clean.append(d)
+        for d in clean:
+            assert not {"email", "name", "pcode_raw"} & set(d.columns)
+        print("Identifier columns removed; pid hashed with", "a demo salt" if S.demo else "the secret salt")
+        """),
+        md("## 4 Consent\n\nREQ-01.4 and REQ-P7: form v1 needs all six consent statements ticked; form v2 needs the answer Yes. "
+           "Rows that fail are excluded and counted by form version."),
+        code("""
+        req_v1 = cm["v1"]["consent_required_DEMO"]
+        out, crow = [], []
+        for d in clean:
+            v = d["form_version"].iloc[0]
+            ok = d["consent_raw"].map(lambda x: scoring.consent_ok_v1(x, req_v1) if v == "v1" else scoring.consent_ok_v2(x, cm["v2"]["consent_yes"]))
+            crow.append({"form_version": v, "responses": len(d), "consent_failed": int((~ok).sum()), "retained": int(ok.sum())})
+            out.append(d[ok].drop(columns=["consent_raw"]))
+        consent_tab = pd.DataFrame(crow)
+        R.table(consent_tab, "Consent check by form version",
+                note="Excluded rows are not analysed further; only their count is kept (REQ-P7).")
+        """),
+        md("## 5 Coding and scoring\n\n### 5.1 Response codes\n\nLikert 1–5, WHO-5 0–5, PHQ-4 0–3, loneliness 1–3 and service "
+           "use 0–3 follow requirements Section 6.1. Stage labels are recoded to W0–W4 for each form."),
+        code("""
+        coded = []
+        for d in out:
+            v = d["form_version"].iloc[0]
+            coded.append(scoring.code_columns(d, cm[v]["codings"], cm[v]["coding_groups"]))
+        df = pd.concat(coded, ignore_index=True)
+        scores = pd.concat([scoring.score_who5(df), scoring.score_phq4(df), scoring.score_tils(df)], axis=1)
+        df = pd.concat([df, scores], axis=1)
+        ranges = pd.DataFrame([
+            {"score": "WHO-5 raw (0–25)", "min": df.who5_raw.min(), "max": df.who5_raw.max(), "missing": int(df.who5_raw.isna().sum())},
+            {"score": "PHQ-4 total (0–12)", "min": df.phq4.min(), "max": df.phq4.max(), "missing": int(df.phq4.isna().sum())},
+            {"score": "Loneliness (3–9)", "min": df.tils.min(), "max": df.tils.max(), "missing": int(df.tils.isna().sum())}])
+        R.table(ranges, "Score ranges after coding (range check only; no respondent-level values)")
+        """),
+        md("### 5.2 Group summaries of the wellbeing scores\n\nREQ-02.5 and REQ-P6: only group summaries are shown. Figure 1 shows "
+           "the median, interquartile range and range of each score, by form version; the dashed lines mark the WHO-5 cut-offs "
+           "of 50 and 28 (Topp et al., 2015). These are screening thresholds, not diagnoses."),
+        code("""
+        fig, axes = plt.subplots(1, 3, figsize=(8.6, 2.8))
+        specs = [("who5_pct", "WHO-5 (%)", (0, 100), [50, 28]), ("phq4", "PHQ-4 total", (0, 12), [3, 6, 9]), ("tils", "Loneliness (3–9)", (3, 9), [])]
+        summ = []
+        for ax, (col, lab, lim, refs) in zip(axes, specs):
+            groups = [df.loc[df.form_version == v, col].dropna() for v in ("v1", "v2")]
+            b = ax.boxplot(groups, tick_labels=["form v1", "form v2"], widths=0.5, patch_artist=True,
+                           medianprops={"color": INK, "lw": 2}, whiskerprops={"color": INK2}, capprops={"color": INK2},
+                           flierprops={"marker": ""})
+            for p, c in zip(b["boxes"], PALETTE[:2]):
+                p.set_facecolor(c); p.set_alpha(.35); p.set_edgecolor(c)
+            for r in refs:
+                ax.axhline(r, color=INK2, lw=1, ls="--")
+            ax.set_ylim(*lim); ax.set_title(lab); ax.grid(axis="x", visible=False)
+            for v, g in zip(("v1", "v2"), groups):
+                summ.append({"score": lab, "form": v, "n": len(g), "median": g.median(), "q1": g.quantile(.25), "q3": g.quantile(.75)})
+        R.figure(fig, "Wellbeing scores by form version: median, IQR and range (no individual points)", data=pd.DataFrame(summ))
+        """),
+        md("## 6 Data-quality flags\n\nREQ-01.8: six flags per row, counted by form version. Nothing is dropped here: the team "
+           "decides how flagged rows are handled (decision 4)."),
+        code("""
+        flags = []
+        for v in ("v1", "v2"):
+            part = df[df.form_version == v]
+            excl = cm["v2"].get("exclusive_options")
+            flags.append(scoring.quality_flags(part, v, excl))
+        flags = pd.concat(flags).loc[df.index]
+        df = pd.concat([df, flags.add_prefix("flag_")], axis=1)
+        qtab = (flags.assign(form_version=df.form_version).groupby("form_version").sum(min_count=1).T
+                .rename_axis("flag").reset_index())
+        qtab = qtab.fillna("not applicable")
+        R.table(qtab, "Data-quality flags by form version (count of rows flagged)")
+        long = flags.assign(form_version=df.form_version).melt(id_vars="form_version").dropna()
+        cnt = long.groupby(["variable", "form_version"])["value"].sum().unstack(fill_value=0)
+        fig, ax = plt.subplots(figsize=(6.6, 2.8))
+        y = np.arange(len(cnt))[::-1]
+        for j, v in enumerate(cnt.columns):
+            ax.barh(y + (0.2 if j == 0 else -0.2), cnt[v], height=0.36, color=PALETTE[j], label=f"form {v}", edgecolor="white", linewidth=1)
+        ax.set_yticks(y); ax.set_yticklabels(cnt.index); ax.grid(axis="y", visible=False)
+        ax.set_xlabel("Rows flagged"); ax.legend(loc="lower right")
+        R.figure(fig, "Data-quality flags by form version", data=cnt.reset_index())
+        """),
+        md("## 7 Multi-select answers and AI familiarity\n\n### 7.1 One-hot columns\n\nREQ-01.9: each multi-select question "
+           "becomes one 0/1 column per option, named `question__option`.\n\n### 7.2 G1 kept apart by form\n\nREQ-01.10: the G1 "
+           "options changed between forms, so v1 answers stay in `ai_familiarity_v1` and v2 answers become `ai_freq_v2` (0–3). "
+           "The two are never merged."),
+        code("""
+        prefixes = {"stressors_raw": "stress", "fin_commit_raw": "fin", "f1_expected_raw": "f1", "barriers_raw": "barrier", "ai_uses_raw": "aiuse"}
+        oh = pd.concat([scoring.one_hot(df, c, p) for c, p in prefixes.items()], axis=1)
+        df = pd.concat([df, oh], axis=1)
+        df["ai_familiarity_v1"] = np.where(df.form_version == "v1", df["ai_familiarity"], None)
+        df["ai_freq_v2"] = np.where(df.form_version == "v2", df["ai_familiarity"].map(cm["v2"]["ai_freq_v2"]), np.nan)
+        df = df.drop(columns=["ai_familiarity"])
+        oh_tab = pd.DataFrame([{"question": c, "one-hot columns": sum(k.startswith(p + "__") for k in oh.columns)} for c, p in prefixes.items()])
+        R.table(oh_tab, "One-hot columns created per multi-select question")
+        g1 = pd.concat([df.loc[df.form_version == "v1", "ai_familiarity_v1"].value_counts().rename("v1 count"),
+                        df.loc[df.form_version == "v2", "ai_freq_v2"].value_counts().rename("v2 count")], axis=1).fillna(0).astype(int)
+        R.table(g1.rename_axis("G1 answer (v1 text, or v2 code 0–3)").reset_index(), "G1 answers by form version (never merged)")
+        """),
+        md("## 8 Repeats and saving\n\nREQ-01.11: if the same `pid` appears twice in one stage, the later row is kept and the "
+           "removal is logged; repeats across stages are kept, because they are later waves."),
+        code("""
+        df, n_dup = scoring.dedupe_within_stage(df)
+        print(f"Rows removed as within-stage repeats: {n_dup}")
+        df = df.drop(columns=[c for c in ["open_text"] if c in df.columns])  # free text is screened separately (REQ-P4)
+        from src.io_utils import save_parquet, save_csv
+        save_parquet(S.root, df, S.path("interim") / "survey_clean.parquet")
+        quality = qtab.copy(); quality.insert(0, "section", "flags")
+        cq = consent_tab.melt(id_vars="form_version").rename(columns={"variable": "flag"})
+        save_csv(S.root, pd.concat([quality, cq.assign(section="consent")], ignore_index=True), S.path("tables") / "survey_quality.csv")
+        print("Saved data/interim/survey_clean.parquet with", len(df), "rows and", df.shape[1], "columns")
+        """),
+        *assertions(9, """
+        for v in ("v1", "v2"):
+            sub = df[df.form_version == v]
+            assert len(sub) > 0 or v == "v2"
+        assert not {"email", "name", "pcode_raw", "consent_raw"} & set(df.columns), "identifiers or consent text left"
+        assert df.who5_raw.dropna().between(0, 25).all() and df.phq4.dropna().between(0, 12).all() and df.tils.dropna().between(3, 9).all()
+        assert set(consent_tab.form_version) == {"v1", "v2"} and (consent_tab.consent_failed >= 0).all()
+        assert df.loc[df.form_version == "v1", "ai_freq_v2"].isna().all() and df.loc[df.form_version == "v2", "ai_familiarity_v1"].isna().all()
+        assert df["pid"].str.len().dropna().eq(12).all()
+        """, "NB01 row"),
+        references(REFS, 10),
+    ]

@@ -1,0 +1,8 @@
+# DEMO: invented excerpt, NOT official guidance. Real excerpts are saved from UKCISA, GOV.UK, NHS or university pages.
+id: DEMO-GP-2026-01
+source: nhs
+url: https://example.invalid/demo/gp_nhs/1
+accessed: '2026-11-24'
+service: gp_nhs
+text: You should register with a local GP practice soon after you arrive. If you need medical advice and are not registered, you can use NHS 111.
+demo: true

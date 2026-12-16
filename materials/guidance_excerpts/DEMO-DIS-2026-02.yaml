@@ -1,0 +1,8 @@
+# DEMO: invented excerpt, NOT official guidance. Real excerpts are saved from UKCISA, GOV.UK, NHS or university pages.
+id: DEMO-DIS-2026-02
+source: university
+url: https://example.invalid/demo/disability_service/2
+accessed: '2026-11-24'
+service: disability_service
+text: If you have, or think you may have, a learning difference, the disability service can discuss assessment and a support plan.
+demo: true

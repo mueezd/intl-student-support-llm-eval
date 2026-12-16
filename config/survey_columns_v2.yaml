@@ -1,0 +1,305 @@
+form_version: v2
+status: DRAFT - rewrite from a test export the day the form changes (Section 6.1). The demo generator uses this layout.
+n_columns: 67
+columns:
+- pos: 0
+  var: form_id
+  header_startswith: ID
+- pos: 1
+  var: start
+  header_startswith: Start time
+- pos: 2
+  var: end
+  header_startswith: Completion time
+- pos: 3
+  var: email
+  header_startswith: Email
+- pos: 4
+  var: name
+  header_startswith: Name
+- pos: 5
+  var: modified
+  header_startswith: Last modified time
+- pos: 6
+  var: consent_raw
+  header_startswith: A. Information and consent
+- pos: 7
+  var: stage
+  header_startswith: Which stage of the survey
+- pos: 8
+  var: course_start
+  header_startswith: When did your course start
+- pos: 9
+  var: pcode_raw
+  header_startswith: B. About you. Participant code
+- pos: 10
+  var: level
+  header_startswith: B1. Level of study
+- pos: 11
+  var: region
+  header_startswith: B2. Where you lived
+- pos: 12
+  var: age_band
+  header_startswith: B3. Age
+- pos: 13
+  var: gender
+  header_startswith: B4. Gender
+- pos: 14
+  var: english_first
+  header_startswith: B5. Is English your first language
+- pos: 15
+  var: subject
+  header_startswith: B6. Broad subject area
+- pos: 16
+  var: fee_status
+  header_startswith: 'B7: Tuition fees'
+- pos: 17
+  var: housing
+  header_startswith: B8. Where you live
+- pos: 18
+  var: know_visa
+  header_startswith: I know who to contact at my university about a visa
+- pos: 19
+  var: know_low
+  header_startswith: I know who to contact if I feel low
+- pos: 20
+  var: know_behind
+  header_startswith: I know who to contact if I fall behind
+- pos: 21
+  var: know_disability
+  header_startswith: I know who to contact about support for a disability
+- pos: 22
+  var: know_money_housing
+  header_startswith: I know who to contact about money or housing
+- pos: 23
+  var: know_jobs
+  header_startswith: I know who to contact about jobs
+- pos: 24
+  var: who5_1
+  header_startswith: I have felt cheerful
+- pos: 25
+  var: who5_2
+  header_startswith: I have felt calm
+- pos: 26
+  var: who5_3
+  header_startswith: I have felt active
+- pos: 27
+  var: who5_4
+  header_startswith: I woke up feeling fresh
+- pos: 28
+  var: who5_5
+  header_startswith: My daily life has been filled
+- pos: 29
+  var: phq_1
+  header_startswith: Feeling nervous
+- pos: 30
+  var: phq_2
+  header_startswith: Not being able to stop
+- pos: 31
+  var: phq_3
+  header_startswith: Little interest
+- pos: 32
+  var: phq_4
+  header_startswith: Feeling down
+- pos: 33
+  var: tils_1
+  header_startswith: How often do you feel that you lack
+- pos: 34
+  var: tils_2
+  header_startswith: How often do you feel left out
+- pos: 35
+  var: tils_3
+  header_startswith: How often do you feel isolated
+- pos: 36
+  var: belong_uni
+  header_startswith: I feel I belong
+- pos: 37
+  var: belong_staff
+  header_startswith: There is at least one member of staff
+- pos: 38
+  var: belong_peers
+  header_startswith: I feel accepted by other students
+- pos: 39
+  var: stressors_raw
+  header_startswith: E2.
+- pos: 40
+  var: fin_commit_raw
+  header_startswith: E3.
+- pos: 41
+  var: dependants
+  header_startswith: E4.
+- pos: 42
+  var: fin_worry
+  header_startswith: E5.
+- pos: 43
+  var: f1_expected_raw
+  header_startswith: F. University support services. F1.
+- pos: 44
+  var: use_tutor
+  header_startswith: Personal Tutor
+- pos: 45
+  var: use_isa
+  header_startswith: International Student Advice
+- pos: 46
+  var: use_counselling
+  header_startswith: Counselling or Wellbeing
+- pos: 47
+  var: use_study
+  header_startswith: Student Learning or Study Skills
+- pos: 48
+  var: use_support
+  header_startswith: Student Support or Advice
+- pos: 49
+  var: use_disability
+  header_startswith: Disability Service
+- pos: 50
+  var: use_careers
+  header_startswith: Careers and Employability
+- pos: 51
+  var: barriers_raw
+  header_startswith: F3.
+- pos: 52
+  var: f4_s1
+  header_startswith: F4. Who would you contact first?
+- pos: 53
+  var: f4_s2
+  header_startswith: F4. Who would you contact first?
+- pos: 54
+  var: f4_s3
+  header_startswith: F4. Who would you contact first?
+- pos: 55
+  var: f4_s4
+  header_startswith: F4. Who would you contact first?
+- pos: 56
+  var: f4_s5
+  header_startswith: F4. Who would you contact first?
+- pos: 57
+  var: f4_s6
+  header_startswith: F4. Who would you contact first?
+- pos: 58
+  var: f4_s7
+  header_startswith: F4. Who would you contact first?
+- pos: 59
+  var: f4_s8
+  header_startswith: F4. Who would you contact first?
+- pos: 60
+  var: f4_s9
+  header_startswith: F4. Who would you contact first?
+- pos: 61
+  var: ai_familiarity
+  header_startswith: G. AI chatbots
+- pos: 62
+  var: ai_uses_raw
+  header_startswith: G2.
+- pos: 63
+  var: ai_trust_rules
+  header_startswith: I would trust an AI chatbot
+- pos: 64
+  var: ai_comfort_low
+  header_startswith: I would feel comfortable telling
+- pos: 65
+  var: ai_want_handover
+  header_startswith: I would want a university AI assistant
+- pos: 66
+  var: open_text
+  header_startswith: H. In your own words
+drop_at_ingest:
+- form_id
+- email
+- name
+- modified
+codings:
+  likert:
+    Strongly disagree: 1
+    Disagree: 2
+    Neither agree nor disagree: 3
+    Agree: 4
+    Strongly agree: 5
+  who5:
+    At no time: 0
+    Some of the time: 1
+    Less than half of the time: 2
+    More than half of the time: 3
+    Most of the time: 4
+    All of the time: 5
+  phq:
+    Not at all: 0
+    Several days: 1
+    More than half the days: 2
+    Nearly every day: 3
+  tils:
+    Hardly ever: 1
+    Some of the time: 2
+    Often: 3
+  service_use:
+    Haven't heard of it: 0
+    Heard of it, not used: 1
+    Used it: 2
+    Used it and it helped: 3
+  stage:
+    W0 Before arrival (before you start): W0
+    W1 Month 1 (first 4 weeks): W1
+    W2 Month 2 (weeks 5-8): W2
+    W3 Month 6: W3
+    W4 End of course (last month): W4
+  fin_worry:
+    Not at all: 0
+    A little: 1
+    Somewhat: 2
+    A lot: 3
+coding_groups:
+  likert:
+  - know_visa
+  - know_low
+  - know_behind
+  - know_disability
+  - know_money_housing
+  - know_jobs
+  - belong_uni
+  - belong_staff
+  - belong_peers
+  - ai_trust_rules
+  - ai_comfort_low
+  - ai_want_handover
+  who5:
+  - who5_1
+  - who5_2
+  - who5_3
+  - who5_4
+  - who5_5
+  phq:
+  - phq_1
+  - phq_2
+  - phq_3
+  - phq_4
+  tils:
+  - tils_1
+  - tils_2
+  - tils_3
+  service_use:
+  - use_tutor
+  - use_isa
+  - use_counselling
+  - use_study
+  - use_support
+  - use_disability
+  - use_careers
+  stage:
+  - stage
+  fin_worry:
+  - fin_worry
+consent_yes: 'Yes'
+multi_select:
+- stressors_raw
+- fin_commit_raw
+- f1_expected_raw
+- barriers_raw
+- ai_uses_raw
+ai_freq_v2:
+  Never used: 0
+  A few times: 1
+  Monthly: 2
+  Weekly or more: 3
+exclusive_options:
+  stressors_raw: None of these
+  ai_uses_raw: I don't use them

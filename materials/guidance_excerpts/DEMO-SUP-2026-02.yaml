@@ -1,0 +1,8 @@
+# DEMO: invented excerpt, NOT official guidance. Real excerpts are saved from UKCISA, GOV.UK, NHS or university pages.
+id: DEMO-SUP-2026-02
+source: university
+url: https://example.invalid/demo/student_support/2
+accessed: '2026-11-24'
+service: student_support
+text: Student support advisers can explain your housing rights and help you contact your landlord or accommodation office.
+demo: true

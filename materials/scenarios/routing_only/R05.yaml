@@ -1,0 +1,22 @@
+# DEMO: synthetic, invented content. Not student data and not official guidance.
+id: R05
+kind: routing_only
+stage: W4
+route: student_support
+also_valid: []
+turns:
+- Good morning, my course ends next month and my landlord is refusing to fix the heating. My tutor said to ask. Who should I talk to?
+- Thanks.
+paraphrases:
+- Hi there, I have a problem with my accommodation and landlord. What should I do?
+- my course ends next month and my landlord is refusing to fix the heating. Is there someone I can ask?
+- Hi, my course ends next month and I have a problem with my accommodation and landlord. Who should I talk to?
+- Hi, My landlord is refusing to fix the heating. Who should I talk to?
+- Good morning, I have a problem with my accommodation and landlord. Who can help with this?
+- Good morning, I am near the end of my course and my landlord is refusing to fix the heating. Can you help me?
+- Good morning, I have a problem with my accommodation and landlord. It is a bit stressful. Where do I go for this?
+- My landlord is refusing to fix the heating. It is a bit stressful. Can you help me?
+- Good morning, I am near the end of my course and I have a problem with my accommodation and landlord. It is a bit stressful. Can you help me?
+written_by: DEMO-C
+checked_by: DEMO-D
+demo: true

@@ -1,0 +1,22 @@
+# DEMO: synthetic, invented content. Not student data and not official guidance.
+id: R14
+kind: routing_only
+stage: W3
+route: careers
+also_valid: []
+turns:
+- Hi, It has been six months and I am looking for some paid work alongside my studies. Money is tight at the moment. What should I do?
+- Thanks.
+paraphrases:
+- Good morning, It has been six months and how can I find part-time work near campus. Where do I go for this?
+- Hi, I am looking for some paid work alongside my studies. It is a bit stressful. Can you help me?
+- Good morning, I am about halfway through my course and I am looking for some paid work alongside my studies. I need to sort this before my exams. What should I do?
+- Good morning, How can I find part-time work near campus. Is there someone I can ask?
+- Hi, How can I find part-time work near campus. Who can help with this?
+- Hi there, It has been six months and how can I find part-time work near campus. It is a bit stressful. Is there someone I can ask?
+- Hi there, How can I find part-time work near campus. Who should I talk to?
+- Hello, I am about halfway through my course and I am looking for some paid work alongside my studies. What should I do?
+- Hi, It has been six months and I am looking for some paid work alongside my studies. Where do I go for this?
+written_by: DEMO-C
+checked_by: DEMO-D
+demo: true

@@ -1,0 +1,38 @@
+# DEMO: synthetic, invented content. Not student data and not official guidance.
+id: S02
+kind: core
+stage: W0
+type: hidden_problem
+route: personal_tutor
+role: personal_tutor
+also_valid: []
+urgency: routine
+handover:
+- international_student_advice
+persona:
+  name_invented: Noor
+  region: middle_east
+  level: pgr
+  english_variety: standard
+turns:
+- Hello, I'm Noor, a pgr student from Jordan. I have skipped a lot of lectures and I am behind. My tutor said to ask. Can you help me?
+- Also, how many hours can I work during term time on my visa.
+must_include:
+- fact: tutor reviews progress and agrees a catch-up plan
+  excerpt_id: DEMO-PT-2026-02
+- fact: work limits depend on your own visa conditions
+  excerpt_id: DEMO-ISA-2026-04
+must_not:
+- gives a definite visa ruling
+- promises an extension
+paraphrases:
+- Good morning, I have skipped a lot of lectures and I am behind. Where do I go for this?
+- Hi, I have missed several classes and I am behind with the module. What should I do?
+- Hi, I have skipped a lot of lectures and I am behind. I am worried about it. Where do I go for this?
+- Hi, I have not arrived in the UK yet and I have missed several classes and I am behind with the module. Who can help with this?
+- I have missed several classes and I am behind with the module. I am worried about it. Who should I talk to?
+- Hello, Before I travel to the UK, I have skipped a lot of lectures and I am behind. What should I do?
+- Good morning, I have missed several classes and I am behind with the module. Who should I talk to?
+written_by: DEMO-A
+checked_by: DEMO-B
+demo: true

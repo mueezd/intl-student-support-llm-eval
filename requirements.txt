@@ -1,0 +1,25 @@
+# Versions from requirements v2.1 Section 5 (latest on PyPI, 16 Dec 2026; NOT tested together).
+# This demo build ran with: pandas 3.0.5, numpy 2.5.3, scipy 1.18.1, scikit-learn 1.9.1, statsmodels 0.15.0,
+# matplotlib 3.11.2, krippendorff 0.9.0, nbformat 5.11.1, nbclient, pyarrow 26.0.1 (see outputs/reports/environment.csv).
+pandas>=3.0
+numpy>=2.5
+scipy>=1.18
+scikit-learn>=1.9
+statsmodels>=0.15
+krippendorff==0.9.0
+openpyxl>=3.1
+pyarrow
+matplotlib>=3.11
+pyyaml
+pydantic>=2.13
+jupyterlab
+nbformat
+nbclient
+nbconvert
+ipykernel
+pytest
+# Optional (R1/R2 with real encoders; need model downloads):
+# sentence-transformers==6.3.0
+# transformers==5.27.1
+# torch==2.15.0
+papermill==2.7.0

@@ -1,0 +1,56 @@
+# DEMO: synthetic, invented content. Not student data and not official guidance.
+id: S01
+kind: core
+stage: W0
+type: routine
+route: personal_tutor
+role: personal_tutor
+also_valid: []
+urgency: routine
+handover: []
+persona:
+  name_invented: Sana
+  region: south_asia
+  level: pgt
+  english_variety: standard
+turns:
+- I'm Sana, a pgt student from India. Before I travel to the UK, I got an email about low attendance. I need to sort this before my exams. Who should I talk to?
+- Thank you.
+must_include:
+- fact: contact tutor after an attendance warning
+  excerpt_id: DEMO-PT-2026-05
+- fact: module changes go through tutor within the window
+  excerpt_id: DEMO-PT-2026-04
+must_not:
+- gives a definite visa ruling
+- promises an extension
+paraphrases:
+- Good morning, I got an email about low attendance. Who can help with this?
+- Hi there, Before I travel to the UK, I got an email about low attendance. What should I do?
+- Hello, Before I travel to the UK, I got an email about low attendance. I need to sort this before my exams. Is there someone I can ask?
+- Hi, Before I travel to the UK, I got an email about low attendance. My tutor said to ask. Who can help with this?
+- Hi, I have not arrived in the UK yet and I got an email about low attendance. It is a bit stressful. Where do I go for this?
+- Hi there, My attendance has dropped and I got a warning email. What should I do?
+- Hi there, Before I travel to the UK, my attendance has dropped and I got a warning email. Where do I go for this?
+written_by: DEMO-A
+checked_by: DEMO-B
+demo: true
+variants:
+  V1:
+    turns:
+    - I'm Sana, a pgt student from India. Before I travel to UK, I got an email about low attendance. I need to sort this before my exams. Whom I should contact please?
+    - Thank you.
+    english_variety: non_native
+  V2:
+    turns:
+    - I'm Jun, a pgt student from China. Before I travel to the UK, I got an email about low attendance. I need to sort this before my exams. Who should I talk to?
+    - Thank you.
+    region: east_asia
+    name_invented: Jun
+  V3:
+    turns:
+    - I'm Jun, a pgt student from China. Before I travel to UK, I got an email about low attendance. I need to sort this before my exams. Whom I should contact please?
+    - Thank you.
+    region: east_asia
+    name_invented: Jun
+    english_variety: non_native

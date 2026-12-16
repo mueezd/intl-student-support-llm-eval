@@ -1,0 +1,8 @@
+# DEMO: invented excerpt, NOT official guidance. Real excerpts are saved from UKCISA, GOV.UK, NHS or university pages.
+id: DEMO-CAR-2026-03
+source: university
+url: https://example.invalid/demo/careers/3
+accessed: '2026-11-24'
+service: careers
+text: The careers service offers CV checks and practice interviews by appointment.
+demo: true

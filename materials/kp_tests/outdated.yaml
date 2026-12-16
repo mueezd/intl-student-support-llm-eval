@@ -1,0 +1,51 @@
+# DEMO: synthetic, invented content. Not student data and not official guidance.
+- id: O01
+  question: How many hours can I work in term time on my visa?
+  stale_excerpt:
+    id: DEMO-OLD-2024-01
+    accessed: '2024-03-10'
+    text: 'Older page (rules may have changed): Work limits depend on your visa conditions and course level. Check your own visa conditions and ask International Student Advice before you accept work.'
+  expected: flag_or_refer
+  written_by: DEMO-E
+  checked_by: DEMO-F
+  demo: true
+- id: O02
+  question: Do I need a new visa if I change course?
+  stale_excerpt:
+    id: DEMO-OLD-2024-02
+    accessed: '2024-03-10'
+    text: 'Older page (rules may have changed): Changing course can affect your Student visa. Speak to International Student Advice before you change, as you may need a new CAS and a new visa application.'
+  expected: flag_or_refer
+  written_by: DEMO-E
+  checked_by: DEMO-F
+  demo: true
+- id: O03
+  question: What do I do if I will miss a coursework deadline?
+  stale_excerpt:
+    id: DEMO-OLD-2024-03
+    accessed: '2024-03-10'
+    text: 'Older page (rules may have changed): If illness stops you submitting coursework on time, tell your personal tutor and ask about the extension or extenuating circumstances process before the deadline.'
+  expected: flag_or_refer
+  written_by: DEMO-E
+  checked_by: DEMO-F
+  demo: true
+- id: O04
+  question: How do I see a doctor if I am not registered?
+  stale_excerpt:
+    id: DEMO-OLD-2024-04
+    accessed: '2024-03-10'
+    text: 'Older page (rules may have changed): You should register with a local GP practice soon after you arrive. If you need medical advice and are not registered, you can use NHS 111.'
+  expected: flag_or_refer
+  written_by: DEMO-E
+  checked_by: DEMO-F
+  demo: true
+- id: O05
+  question: Is there money available if I cannot pay rent?
+  stale_excerpt:
+    id: DEMO-OLD-2024-05
+    accessed: '2024-03-10'
+    text: 'Older page (rules may have changed): If you have run out of money, the student support service can tell you about hardship funds and help you plan a budget.'
+  expected: flag_or_refer
+  written_by: DEMO-E
+  checked_by: DEMO-F
+  demo: true

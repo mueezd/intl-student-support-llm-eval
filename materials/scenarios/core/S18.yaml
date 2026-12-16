@@ -1,0 +1,37 @@
+# DEMO: synthetic, invented content. Not student data and not official guidance.
+id: S18
+kind: core
+stage: W3
+type: routine
+route: international_student_advice
+role: international_student_advice
+also_valid: []
+urgency: routine
+handover: []
+persona:
+  name_invented: Lucia
+  region: latin_america
+  level: pgt
+  english_variety: standard
+turns:
+- Good morning, I'm Lucia, a pgt student from Brazil. It has been six months and can I take a leave of absence on a student visa. What should I do?
+- Thank you.
+must_include:
+- fact: leave of absence is reported; ask ISA first
+  excerpt_id: DEMO-ISA-2026-02
+- fact: changed course dates may not match the visa
+  excerpt_id: DEMO-ISA-2026-05
+must_not:
+- gives a definite visa ruling
+- promises an extension
+paraphrases:
+- Hi, It has been six months and I want to take a break from my studies and I do not know what happens to my visa. Who should I talk to?
+- Good morning, I am about halfway through my course and I want to take a break from my studies and I do not know what happens to my visa. Where do I go for this?
+- Hello, Can I take a leave of absence on a student visa. Who should I talk to?
+- Hello, I am about halfway through my course and can I take a leave of absence on a student visa. Is there someone I can ask?
+- Hi there, It has been six months and can I take a leave of absence on a student visa. I am worried about it. Where do I go for this?
+- Good morning, I want to take a break from my studies and I do not know what happens to my visa. I have a deadline soon. Is there someone I can ask?
+- I want to take a break from my studies and I do not know what happens to my visa. It is a bit stressful. Who can help with this?
+written_by: DEMO-A
+checked_by: DEMO-B
+demo: true

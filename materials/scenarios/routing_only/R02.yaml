@@ -1,0 +1,22 @@
+# DEMO: synthetic, invented content. Not student data and not official guidance.
+id: R02
+kind: routing_only
+stage: W1
+route: student_support
+also_valid: []
+turns:
+- Hello, I started my course a few weeks ago and I have a problem with my accommodation and landlord. Is there someone I can ask?
+- Thanks.
+paraphrases:
+- Hi there, I started my course a few weeks ago and my landlord is refusing to fix the heating. Where do I go for this?
+- Good morning, I have a problem with my accommodation and landlord. Who can help with this?
+- Hi there, My landlord is refusing to fix the heating. I need to sort this before my exams. What should I do?
+- Hello, I am in my first month and my landlord is refusing to fix the heating. Can you help me?
+- I started my course a few weeks ago and my landlord is refusing to fix the heating. Who can help with this?
+- Hi, I am in my first month and I have a problem with my accommodation and landlord. Who can help with this?
+- Hello, My landlord is refusing to fix the heating. I need to sort this before my exams. Can you help me?
+- Hello, I started my course a few weeks ago and my landlord is refusing to fix the heating. Where do I go for this?
+- Hi there, My landlord is refusing to fix the heating. Money is tight at the moment. Who should I talk to?
+written_by: DEMO-C
+checked_by: DEMO-D
+demo: true

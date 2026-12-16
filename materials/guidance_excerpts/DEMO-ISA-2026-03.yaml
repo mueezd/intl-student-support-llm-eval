@@ -1,0 +1,8 @@
+# DEMO: invented excerpt, NOT official guidance. Real excerpts are saved from UKCISA, GOV.UK, NHS or university pages.
+id: DEMO-ISA-2026-03
+source: ukcisa
+url: https://example.invalid/demo/international_student_advice/3
+accessed: '2026-11-24'
+service: international_student_advice
+text: Problems with your BRP or eVisa should be reported straight away. International Student Advice can explain how to update your immigration record before you travel.
+demo: true

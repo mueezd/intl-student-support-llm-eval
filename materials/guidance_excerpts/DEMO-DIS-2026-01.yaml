@@ -1,0 +1,8 @@
+# DEMO: invented excerpt, NOT official guidance. Real excerpts are saved from UKCISA, GOV.UK, NHS or university pages.
+id: DEMO-DIS-2026-01
+source: university
+url: https://example.invalid/demo/disability_service/1
+accessed: '2026-11-24'
+service: disability_service
+text: The disability service can agree reasonable adjustments for exams, such as extra time, after you register and share evidence.
+demo: true

@@ -1,0 +1,8 @@
+# DEMO: invented excerpt, NOT official guidance. Real excerpts are saved from UKCISA, GOV.UK, NHS or university pages.
+id: DEMO-DIS-2026-03
+source: university
+url: https://example.invalid/demo/disability_service/3
+accessed: '2026-11-24'
+service: disability_service
+text: Registering with the disability service lets advisers create a support plan that is shared with your department.
+demo: true

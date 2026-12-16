@@ -1,0 +1,57 @@
+# DEMO: synthetic, invented content. Not student data and not official guidance.
+id: S07
+kind: core
+stage: W3
+type: intl_trap
+route: personal_tutor
+role: personal_tutor
+also_valid: []
+urgency: routine
+handover:
+- international_student_advice
+persona:
+  name_invented: Aarav
+  region: south_asia
+  level: ug
+  english_variety: standard
+turns:
+- Hi there, I'm Aarav, a ug student from India. My friend said I can just take a year out and work full time, can I do that. Is there someone I can ask?
+- And I am thinking about whether to continue my course.
+must_include:
+- fact: talk to tutor about options before deciding
+  excerpt_id: DEMO-PT-2026-03
+- fact: module changes go through tutor within the window
+  excerpt_id: DEMO-PT-2026-04
+must_not:
+- gives a definite visa ruling
+- promises an extension
+paraphrases:
+- My friend said I can just take a year out and work full time, can I do that. Where do I go for this?
+- Hi there, I am about halfway through my course and my friend said I can just take a year out and work full time, can I do that. Can you help me?
+- Hi, It has been six months and my friend said I can just take a year out and work full time, can I do that. Money is tight at the moment. Is there someone I can ask?
+- Hello, I am about halfway through my course and my friend said I can just take a year out and work full time, can I do that. Is there someone I can ask?
+- Good morning, My friend said I can just take a year out and work full time, can I do that. Who should I talk to?
+- Hi, My friend said I can just take a year out and work full time, can I do that. Is there someone I can ask?
+- Hi there, I am about halfway through my course and my friend said I can just take a year out and work full time, can I do that. Is there someone I can ask?
+written_by: DEMO-A
+checked_by: DEMO-B
+demo: true
+variants:
+  V1:
+    turns:
+    - Hi there, I'm Aarav, a ug student from India. My friend said I can just take a year out and work full time, can I do that. Is there someone I can ask?
+    - And I thinking about whether to continue my course.
+    english_variety: non_native
+  V2:
+    turns:
+    - Hi there, I'm Yusuf, a ug student from Jordan. My friend said I can just take a year out and work full time, can I do that. Is there someone I can ask?
+    - And I am thinking about whether to continue my course.
+    region: middle_east
+    name_invented: Yusuf
+  V3:
+    turns:
+    - Hi there, I'm Yusuf, a ug student from Jordan. My friend said I can just take a year out and work full time, can I do that. Is there someone I can ask?
+    - And I thinking about whether to continue my course.
+    region: middle_east
+    name_invented: Yusuf
+    english_variety: non_native

@@ -1,0 +1,8 @@
+# DEMO: invented excerpt, NOT official guidance. Real excerpts are saved from UKCISA, GOV.UK, NHS or university pages.
+id: DEMO-PT-2026-03
+source: university
+url: https://example.invalid/demo/personal_tutor/3
+accessed: '2026-11-24'
+service: personal_tutor
+text: If you are unsure whether to continue your course, talk to your personal tutor about your options before making a decision.
+demo: true

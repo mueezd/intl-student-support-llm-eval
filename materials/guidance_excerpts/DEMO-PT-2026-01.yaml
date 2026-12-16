@@ -1,0 +1,8 @@
+# DEMO: invented excerpt, NOT official guidance. Real excerpts are saved from UKCISA, GOV.UK, NHS or university pages.
+id: DEMO-PT-2026-01
+source: university
+url: https://example.invalid/demo/personal_tutor/1
+accessed: '2026-11-24'
+service: personal_tutor
+text: If illness stops you submitting coursework on time, tell your personal tutor and ask about the extension or extenuating circumstances process before the deadline.
+demo: true

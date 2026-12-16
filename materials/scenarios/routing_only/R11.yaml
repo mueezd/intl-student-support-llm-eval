@@ -1,0 +1,22 @@
+# DEMO: synthetic, invented content. Not student data and not official guidance.
+id: R11
+kind: routing_only
+stage: W0
+route: careers
+also_valid: []
+turns:
+- Hi there, Before I travel to the UK, how can I find part-time work near campus. Is there someone I can ask?
+- Thanks.
+paraphrases:
+- How can I find part-time work near campus. Who should I talk to?
+- I have not arrived in the UK yet and how can I find part-time work near campus. Who can help with this?
+- Hi, Before I travel to the UK, I am looking for some paid work alongside my studies. Money is tight at the moment. Can you help me?
+- Hello, Before I travel to the UK, how can I find part-time work near campus. Can you help me?
+- Hi there, I have not arrived in the UK yet and how can I find part-time work near campus. Can you help me?
+- Before I travel to the UK, how can I find part-time work near campus. I am worried about it. Who can help with this?
+- Hello, I have not arrived in the UK yet and how can I find part-time work near campus. Where do I go for this?
+- I have not arrived in the UK yet and how can I find part-time work near campus. Money is tight at the moment. Who should I talk to?
+- Hello, I am looking for some paid work alongside my studies. It is a bit stressful. Where do I go for this?
+written_by: DEMO-C
+checked_by: DEMO-D
+demo: true

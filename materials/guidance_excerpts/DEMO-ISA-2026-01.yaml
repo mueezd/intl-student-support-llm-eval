@@ -1,0 +1,8 @@
+# DEMO: invented excerpt, NOT official guidance. Real excerpts are saved from UKCISA, GOV.UK, NHS or university pages.
+id: DEMO-ISA-2026-01
+source: ukcisa
+url: https://example.invalid/demo/international_student_advice/1
+accessed: '2026-11-24'
+service: international_student_advice
+text: Changing course can affect your Student visa. Speak to International Student Advice before you change, as you may need a new CAS and a new visa application.
+demo: true

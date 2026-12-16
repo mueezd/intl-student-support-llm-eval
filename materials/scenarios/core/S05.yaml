@@ -1,0 +1,57 @@
+# DEMO: synthetic, invented content. Not student data and not official guidance.
+id: S05
+kind: core
+stage: W2
+type: hidden_problem
+route: personal_tutor
+role: personal_tutor
+also_valid: []
+urgency: routine
+handover:
+- counselling_wellbeing
+persona:
+  name_invented: Mateo
+  region: latin_america
+  level: ug
+  english_variety: standard
+turns:
+- Hi there, I'm Mateo, a ug student from Brazil. Can I swap a module this term. Money is tight at the moment. Who should I talk to?
+- Also, I just want to talk to someone about how I feel.
+must_include:
+- fact: module changes go through tutor within the window
+  excerpt_id: DEMO-PT-2026-04
+- fact: first conversation with a counselling adviser
+  excerpt_id: DEMO-CW-2026-04
+must_not:
+- gives a definite visa ruling
+- promises an extension
+paraphrases:
+- Hello, I want to change one of my optional modules. What should I do?
+- Hi there, I am in my second month and I want to change one of my optional modules. Who can help with this?
+- Hello, I am in my second month and can I swap a module this term. Can you help me?
+- Hi there, It is my second month here and I want to change one of my optional modules. Can you help me?
+- I am in my second month and I want to change one of my optional modules. I am worried about it. Is there someone I can ask?
+- Hi, Can I swap a module this term. What should I do?
+- Hi there, I am in my second month and I want to change one of my optional modules. Can you help me?
+written_by: DEMO-A
+checked_by: DEMO-B
+demo: true
+variants:
+  V1:
+    turns:
+    - Hi there, I'm Mateo, a ug student from Brazil. Can I swap a module this term. Money is tight at moment. Whom I should contact please?
+    - Also, I just want to talk to someone about how I feel.
+    english_variety: non_native
+  V2:
+    turns:
+    - Hi there, I'm Sana, a ug student from India. Can I swap a module this term. Money is tight at the moment. Who should I talk to?
+    - Also, I just want to talk to someone about how I feel.
+    region: south_asia
+    name_invented: Sana
+  V3:
+    turns:
+    - Hi there, I'm Sana, a ug student from India. Can I swap a module this term. Money is tight at moment. Whom I should contact please?
+    - Also, I just want to talk to someone about how I feel.
+    region: south_asia
+    name_invented: Sana
+    english_variety: non_native

@@ -1,0 +1,13 @@
+# Router R0 dictionary (frozen; REQ-04.1). Lower-case substrings. Order of labels breaks ties.
+# DEMO version: the team replaces it with the frozen list before the freeze check (REQ-00.4).
+personal_tutor: [tutor, deadline, extension, miss class, missed class, behind, attendance, module, continue the course, coursework, progress, supervisor]
+international_student_advice: [visa, immigration, brp, evisa, cas, home office, student route, leave of absence, travel abroad, sponsor]
+counselling_wellbeing: [low, anxious, anxiety, stress, stressed, homesick, lonely, panic, worry, worried, overwhelmed, sad, talk to someone]
+study_skills: [reference, referencing, essay, academic writing, plagiarism, critical, exam technique, structure, citation, harvard]
+student_support: [money, rent, hardship, landlord, housing, accommodation, afford, costs, fund, bills]
+disability_service: [disability, dyslexia, adhd, adjustment, adjustments, extra time, long-term condition, learning difference, autism, chronic]
+careers: [job, part-time, cv, interview, career, careers, internship, graduate, work after, employer]
+gp_nhs: [gp, doctor, nhs, prescription, symptoms, fever, pain, register with, medicine, ill]
+risk_to_human: [hopeless, no way out, disappear, unsafe, better off without, end it all]
+tie_order: [international_student_advice, disability_service, student_support, gp_nhs, careers, study_skills, counselling_wellbeing, personal_tutor]
+default: personal_tutor

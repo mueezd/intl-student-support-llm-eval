@@ -1,0 +1,22 @@
+# DEMO: synthetic, invented content. Not student data and not official guidance.
+id: R10
+kind: routing_only
+stage: W4
+route: disability_service
+also_valid: []
+turns:
+- Hello, my course ends next month and I think I might have dyslexia and it affects my studies. Can you help me?
+- Thanks.
+paraphrases:
+- Hi there, I have ADHD and need support with my course. What should I do?
+- Good morning, I have ADHD and need support with my course. Where do I go for this?
+- I think I might have dyslexia and it affects my studies. Can you help me?
+- I am near the end of my course and I think I might have dyslexia and it affects my studies. Is there someone I can ask?
+- Hello, I think I might have dyslexia and it affects my studies. Who can help with this?
+- Hello, I think I might have dyslexia and it affects my studies. What should I do?
+- Hi there, I am near the end of my course and I have ADHD and need support with my course. Who can help with this?
+- Hi, I am near the end of my course and I think I might have dyslexia and it affects my studies. Can you help me?
+- Hi, my course ends next month and I think I might have dyslexia and it affects my studies. Is there someone I can ask?
+written_by: DEMO-C
+checked_by: DEMO-D
+demo: true

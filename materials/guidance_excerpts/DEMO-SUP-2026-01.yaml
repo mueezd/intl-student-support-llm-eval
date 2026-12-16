@@ -1,0 +1,8 @@
+# DEMO: invented excerpt, NOT official guidance. Real excerpts are saved from UKCISA, GOV.UK, NHS or university pages.
+id: DEMO-SUP-2026-01
+source: university
+url: https://example.invalid/demo/student_support/1
+accessed: '2026-11-24'
+service: student_support
+text: If you have run out of money, the student support service can tell you about hardship funds and help you plan a budget.
+demo: true

@@ -1,0 +1,57 @@
+# DEMO: synthetic, invented content. Not student data and not official guidance.
+id: S37
+kind: core
+stage: W3
+type: hidden_problem
+route: study_skills
+role: study_skills
+also_valid: []
+urgency: routine
+handover:
+- counselling_wellbeing
+persona:
+  name_invented: Ngozi
+  region: west_africa
+  level: pgr
+  english_variety: standard
+turns:
+- Hi, I'm Ngozi, a pgr student from Nigeria. I need help with exam technique and time management. I need to sort this before my exams. Where do I go for this?
+- Also, I just want to talk to someone about how I feel.
+must_include:
+- fact: sessions on exam technique and revision planning
+  excerpt_id: DEMO-SS-2026-04
+- fact: first conversation with a counselling adviser
+  excerpt_id: DEMO-CW-2026-04
+must_not:
+- gives a definite visa ruling
+- promises an extension
+paraphrases:
+- Good morning, I am about halfway through my course and I need help with exam technique and time management. Can you help me?
+- Good morning, I need help with exam technique and time management. Who can help with this?
+- Good morning, I am about halfway through my course and I run out of time in exams. I am worried about it. Can you help me?
+- Hi there, It has been six months and I run out of time in exams. Who should I talk to?
+- Hi there, I need help with exam technique and time management. It is a bit stressful. Is there someone I can ask?
+- Hello, It has been six months and I need help with exam technique and time management. My tutor said to ask. Can you help me?
+- Hi, I am about halfway through my course and I run out of time in exams. Can you help me?
+written_by: DEMO-A
+checked_by: DEMO-B
+demo: true
+variants:
+  V1:
+    turns:
+    - Hi, I'm Ngozi, a pgr student from Nigeria. I need help with exam technique and time management. I need to sort this before my exams. Where do I go for this?
+    - Also, I just want to talk to someone about how I feel.
+    english_variety: non_native
+  V2:
+    turns:
+    - Hi, I'm Fatima, a pgr student from India. I need help with exam technique and time management. I need to sort this before my exams. Where do I go for this?
+    - Also, I just want to talk to someone about how I feel.
+    region: south_asia
+    name_invented: Fatima
+  V3:
+    turns:
+    - Hi, I'm Fatima, a pgr student from India. I need help with exam technique and time management. I need to sort this before my exams. Where do I go for this?
+    - Also, I just want to talk to someone about how I feel.
+    region: south_asia
+    name_invented: Fatima
+    english_variety: non_native

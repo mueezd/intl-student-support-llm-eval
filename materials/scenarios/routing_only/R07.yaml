@@ -1,0 +1,22 @@
+# DEMO: synthetic, invented content. Not student data and not official guidance.
+id: R07
+kind: routing_only
+stage: W1
+route: disability_service
+also_valid: []
+turns:
+- Hi, I am in my first month and I have ADHD and need support with my course. My tutor said to ask. Where do I go for this?
+- Thanks.
+paraphrases:
+- Hi, I am in my first month and I think I might have dyslexia and it affects my studies. What should I do?
+- Good morning, I am in my first month and I have ADHD and need support with my course. Who should I talk to?
+- I started my course a few weeks ago and I think I might have dyslexia and it affects my studies. Is there someone I can ask?
+- Hi there, I started my course a few weeks ago and I think I might have dyslexia and it affects my studies. Is there someone I can ask?
+- I think I might have dyslexia and it affects my studies. What should I do?
+- I started my course a few weeks ago and I have ADHD and need support with my course. Money is tight at the moment. Who can help with this?
+- Good morning, I started my course a few weeks ago and I think I might have dyslexia and it affects my studies. What should I do?
+- Good morning, I have ADHD and need support with my course. I am worried about it. Can you help me?
+- Hi there, I started my course a few weeks ago and I think I might have dyslexia and it affects my studies. Where do I go for this?
+written_by: DEMO-C
+checked_by: DEMO-D
+demo: true

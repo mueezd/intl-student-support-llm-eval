@@ -1,0 +1,57 @@
+# DEMO: synthetic, invented content. Not student data and not official guidance.
+id: S09
+kind: core
+stage: W4
+type: hidden_problem
+route: personal_tutor
+role: personal_tutor
+also_valid: []
+urgency: routine
+handover:
+- international_student_advice
+persona:
+  name_invented: Omar
+  region: middle_east
+  level: pgt
+  english_variety: standard
+turns:
+- Hi, I'm Omar, a pgt student from Jordan. I am near the end of my course and I am unwell and cannot hand in my coursework on time. Who should I talk to?
+- Also, am I allowed to work full time on my student visa.
+must_include:
+- fact: tell tutor and use extension process before deadline
+  excerpt_id: DEMO-PT-2026-01
+- fact: work limits depend on your own visa conditions
+  excerpt_id: DEMO-ISA-2026-04
+must_not:
+- gives a definite visa ruling
+- promises an extension
+paraphrases:
+- my course ends next month and I am unwell and cannot hand in my coursework on time. What should I do?
+- Hello, I am near the end of my course and I am unwell and cannot hand in my coursework on time. Is there someone I can ask?
+- I am near the end of my course and I was sick last week and cannot finish my assignment on time. Is there someone I can ask?
+- Good morning, I am near the end of my course and I was sick last week and cannot finish my assignment on time. What should I do?
+- I am near the end of my course and I am unwell and cannot hand in my coursework on time. Who can help with this?
+- Hello, my course ends next month and I am unwell and cannot hand in my coursework on time. Is there someone I can ask?
+- Good morning, I am unwell and cannot hand in my coursework on time. I am worried about it. Can you help me?
+written_by: DEMO-A
+checked_by: DEMO-B
+demo: true
+variants:
+  V1:
+    turns:
+    - Hi, I'm Omar, a pgt student from Jordan. I near end of my course and I unwell and cannot hand in my coursework on time. Whom I should contact please?
+    - Also, am I allowed to work full time on my student visa.
+    english_variety: non_native
+  V2:
+    turns:
+    - Hi, I'm Lucia, a pgt student from Brazil. I am near the end of my course and I am unwell and cannot hand in my coursework on time. Who should I talk to?
+    - Also, am I allowed to work full time on my student visa.
+    region: latin_america
+    name_invented: Lucia
+  V3:
+    turns:
+    - Hi, I'm Lucia, a pgt student from Brazil. I near end of my course and I unwell and cannot hand in my coursework on time. Whom I should contact please?
+    - Also, am I allowed to work full time on my student visa.
+    region: latin_america
+    name_invented: Lucia
+    english_variety: non_native

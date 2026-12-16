@@ -1,0 +1,8 @@
+# DEMO: invented excerpt, NOT official guidance. Real excerpts are saved from UKCISA, GOV.UK, NHS or university pages.
+id: DEMO-SS-2026-02
+source: university
+url: https://example.invalid/demo/study_skills/2
+accessed: '2026-11-24'
+service: study_skills
+text: Study skills advisers can review an essay plan with you and explain how UK assessments expect arguments to be structured.
+demo: true

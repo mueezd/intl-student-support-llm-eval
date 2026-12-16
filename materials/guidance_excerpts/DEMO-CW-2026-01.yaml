@@ -1,0 +1,8 @@
+# DEMO: invented excerpt, NOT official guidance. Real excerpts are saved from UKCISA, GOV.UK, NHS or university pages.
+id: DEMO-CW-2026-01
+source: university
+url: https://example.invalid/demo/counselling_wellbeing/1
+accessed: '2026-11-24'
+service: counselling_wellbeing
+text: If you have felt low for a while, the counselling and wellbeing service offers confidential appointments and can help you plan support.
+demo: true

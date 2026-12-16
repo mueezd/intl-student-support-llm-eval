@@ -1,0 +1,22 @@
+# DEMO: synthetic, invented content. Not student data and not official guidance.
+id: R08
+kind: routing_only
+stage: W2
+route: disability_service
+also_valid: []
+turns:
+- Hi, It is my second month here and I have a disability and want to set up support. What should I do?
+- Please let me know.
+paraphrases:
+- It is my second month here and how do I register with the disability service. I have a deadline soon. Can you help me?
+- Good morning, I am in my second month and I have a disability and want to set up support. What should I do?
+- Hello, How do I register with the disability service. Who can help with this?
+- Hi there, I am in my second month and how do I register with the disability service. What should I do?
+- Hello, How do I register with the disability service. Can you help me?
+- Hi, I have a disability and want to set up support. What should I do?
+- How do I register with the disability service. Is there someone I can ask?
+- Hi, I have a disability and want to set up support. My tutor said to ask. Who should I talk to?
+- Hi, How do I register with the disability service. Money is tight at the moment. What should I do?
+written_by: DEMO-C
+checked_by: DEMO-D
+demo: true

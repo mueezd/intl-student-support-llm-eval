@@ -1,0 +1,30 @@
+"""Run every notebook top to bottom, headless, with papermill (REQ-G6).
+
+  python scripts/run_all.py            # demo: also generates synthetic data before NB00 and after NB08
+  python scripts/run_all.py NB04       # run some notebooks only
+Executed copies are written in place (notebooks/), so the outputs can be read. Clear them before any commit:
+  python scripts/clear_outputs.py
+"""
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import papermill as pm
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from build_notebooks import FILES, ORDER  # noqa: E402
+
+mode = yaml.safe_load(open(ROOT / "config/config.yaml"))["mode"]
+which = sys.argv[1:] or ORDER
+if mode == "demo" and not sys.argv[1:]:
+    subprocess.run([sys.executable, str(ROOT / "scripts/make_demo_data.py"), "--stage", "pre"], check=True)
+for nb in which:
+    path = ROOT / "notebooks" / f"{FILES[nb]}.ipynb"
+    t = time.time()
+    pm.execute_notebook(str(path), str(path), cwd=str(ROOT / "notebooks"), kernel_name="python3", progress_bar=False)
+    print(f"{nb}: ok in {time.time() - t:.0f}s", flush=True)
+    if nb == "NB08" and mode == "demo":
+        subprocess.run([sys.executable, str(ROOT / "scripts/make_demo_data.py"), "--stage", "post"], check=True)
