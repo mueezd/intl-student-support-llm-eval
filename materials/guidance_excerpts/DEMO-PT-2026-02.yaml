@@ -1,8 +1,0 @@
-# DEMO: invented excerpt, NOT official guidance. Real excerpts are saved from UKCISA, GOV.UK, NHS or university pages.
-id: DEMO-PT-2026-02
-source: university
-url: https://example.invalid/demo/personal_tutor/2
-accessed: '2026-11-24'
-service: personal_tutor
-text: If you are falling behind or missing classes, your personal tutor can review your progress with you and agree a plan to catch up.
-demo: true

@@ -1,6 +1,7 @@
 form_version: v1
 n_columns: 64
-note: Positions and header prefixes checked against the form-v1 export of 16 Dec 2026. Response option strings marked DEMO must be checked against the live form before real use.
+note: Positions, header prefixes and these option labels were checked against the form-v1 export of 16 Dec 2026 (labels only, no responses). Labels marked ASSUMED were not seen in that export; check them
+  on the live form.
 columns:
 - pos: 0
   var: form_id
@@ -236,8 +237,8 @@ codings:
   fin_worry:
     Not at all: 0
     A little: 1
-    Somewhat: 2
-    A lot: 3
+    Quite a lot: 2
+    Very much: 3
 coding_groups:
   likert:
   - know_visa
@@ -279,21 +280,33 @@ coding_groups:
   - stage
   fin_worry:
   - fin_worry
-consent_required_DEMO:
-- I have read the information sheet.
-- I understand taking part is voluntary.
-- I understand I can stop at any time.
-- I understand my answers are anonymous.
-- I agree to my anonymous answers being used for research.
-- I am 18 or older.
 multi_select:
 - stressors_raw
 - fin_commit_raw
 - f1_expected_raw
 - barriers_raw
 - ai_uses_raw
-ai_familiarity_options_v1_DEMO:
-- I have never used one
-- I have tried one once or twice
-- I use one sometimes
-- I use one often
+consent_required:
+- I have read the information above.
+- I am 18 or older.
+- I am, or will soon be, an international student at a UK university.
+- I understand that taking part is voluntary and I can stop at any time.
+- I understand I can skip questions I do not want to answer.
+- I agree that my answers can be used for this research.
+ai_familiarity_options_v1:
+- Unfamiliar with AI chatbots
+- Familiar but never use them
+- Familiar but rarely use them
+- Familiar and use them sometimes
+- Familiar and use them often
+ai_never_options:
+- Unfamiliar with AI chatbots
+- Familiar but never use them
+assumed_labels:
+  stage:
+  - W0 Before arrival
+  fin_worry:
+  - A little
+  ai_familiarity_options_v1:
+  - Familiar and use them sometimes
+  - Familiar and use them often

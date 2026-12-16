@@ -245,8 +245,8 @@ codings:
   fin_worry:
     Not at all: 0
     A little: 1
-    Somewhat: 2
-    A lot: 3
+    Quite a lot: 2
+    Very much: 3
 coding_groups:
   likert:
   - know_visa

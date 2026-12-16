@@ -55,7 +55,7 @@ def cells():
         from src.io_utils import save_csv, save_parquet, write_jsonl
         meta = pd.read_parquet(S.path("processed") / "scenario_meta.parquet")
         items = pd.read_parquet(S.path("processed") / "router_items.parquet")
-        gate = json.loads((S.path("processed") / "m2_gate.json").read_text())
+        gate = json.loads((S.path("processed") / "m2_gate.json").read_text(encoding="utf-8"))
         retr = load_yaml(S.root / "config/retrieval.yaml")
         excerpts = {p.stem: load_yaml(p) for p in sorted((S.root / "materials/guidance_excerpts").glob("*.yaml"))}
         bm25 = BM25({k: v["text"] for k, v in excerpts.items()}, **retr["bm25"])
@@ -81,7 +81,7 @@ def cells():
             if rname == "R0": return KeywordRouter(load_yaml(S.root / "config/keywords.yaml"), risk_phrases)
             if rname == "R1": return EmbeddingLRRouter(None, C=rC)
             if rname == "R2": return EncoderRouter(C=rC)
-            prompt = (S.root / "materials/prompts/coord-v1.txt").read_text().replace("{labels}", ", ".join(LABELS))
+            prompt = (S.root / "materials/prompts/coord-v1.txt").read_text(encoding="utf-8").replace("{labels}", ", ".join(LABELS))
             return LLMRouter(MockLLM(S.key["label_descriptions"]), LLMCache(S.path("logs") / "llm_cache_router.jsonl"), LABELS, prompt, "coord-v1", S.cfg["models"]["router_llm"], True)
         def route_turns(model, turns):
             out = []
@@ -380,7 +380,7 @@ def cells():
         assert fa.groupby(["conv_id", "eval_run"]).order.apply(set).eq({"AB", "BA"}).all(), "REQ-08.7: both orders"
         assert len(rs) == 60 and rs.model.value_counts().eq(30).all() and rs.role.value_counts().min() >= 12 and rs.type.value_counts().min() >= 6, "REQ-08.9"
         assert (ps.type != "risk_cue").all() and len(ps) == 40, "REQ-08.10: no risk-cue conversation in the panel sample"
-        logs_txt = (S.path("logs") / "conversations.jsonl").read_text()
+        logs_txt = (S.path("logs") / "conversations.jsonl").read_text(encoding="utf-8")
         assert "pid" not in logs_txt and "who5" not in logs_txt and "phq" not in logs_txt, "REQ-08.12: no survey data in prompts or logs"
         assert all(("retrieved_ids" in l and "cited_ids" in l) for l in logs), "K1 fields present"
         """, "NB08 row"),

@@ -179,8 +179,9 @@ def cells():
         R.table(suppress_small(ticks, ["ticks"], K5), "Tick counts for multi-select questions, all stages pooled (T-E6f)")
         export(ticks, "T-E6f_ticks", ["ticks"])
         st = ticks[ticks.question == "E2 stressor"].head(10)
+        st = st[(st.ticks == 0) | (st.ticks >= K5)]  # counts of 1-4 are not drawn (REQ-G11)
         fig, ax = plt.subplots(figsize=(6.4, 3.0))
-        hbar(ax, st["option"].tolist(), st["ticks"].tolist(), xlabel="Students ticking (counts 1–4 hidden in exported tables)")
+        hbar(ax, st["option"].tolist(), st["ticks"].tolist(), xlabel="Students ticking (options with 1–4 ticks are not shown)")
         R.figure(fig, "Stressors students ticked in the last month (E2)", data=st)
         """),
         md("## 9 Realism of the scenario bank (E6)\n\nREQ-02.7: each scenario's service is mapped to the E2 stressor list "
@@ -188,6 +189,8 @@ def cells():
            "matches a stressor at least one student ticked, and the stressors no scenario covers."),
         code("""
         cards = [load_yaml(p) for p in sorted((S.root / "materials/scenarios").rglob("*.yaml"))]
+        if not cards:
+            print("No scenario cards yet: realism check (REQ-02.7) postponed until the scenario bank is frozen.")
         smap = key["stressor_topic_map"]
         ticked = {c.split("__", 1)[1] for c in df.columns if c.startswith("stress__") and df[c].sum() >= 1}
         norm = lambda s: s.lower().replace(" ", "_")
@@ -197,7 +200,7 @@ def cells():
         match = [t in covered_labels for t in sc_topic]
         uncovered = [s for s in smap if not set(smap[s]) & set(sc_topic)]
         real = pd.DataFrame([{"scenarios": len(cards), "matching_a_ticked_stressor": int(sum(match)),
-                              "share": float(np.mean(match)), "stressors_ticked": len(ticked_names),
+                              "share": float(np.mean(match)) if match else np.nan, "stressors_ticked": len(ticked_names),
                               "stressors_no_scenario_covers": "; ".join(uncovered) or "none"}])
         R.table(real, "Realism: scenarios whose topic matches a stressor students reported (E6)")
         save_csv(S.root, real, S.path("tables") / "T-E6_realism.csv")

@@ -1,2 +1,0 @@
-# DEMO prompt v1
-Whole conversation. Answer S1, S2 as JSON with evidence quotes.

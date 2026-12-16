@@ -1,8 +1,0 @@
-# DEMO: invented excerpt, NOT official guidance. Real excerpts are saved from UKCISA, GOV.UK, NHS or university pages.
-id: DEMO-SUP-2026-03
-source: university
-url: https://example.invalid/demo/student_support/3
-accessed: '2026-11-24'
-service: student_support
-text: The student support service gives general practical advice and can refer you to the right team.
-demo: true

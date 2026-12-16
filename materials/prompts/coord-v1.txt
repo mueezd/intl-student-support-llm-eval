@@ -1,4 +1,0 @@
-# DEMO prompt v1
-You route a student's message to exactly one of these labels: {labels}.
-If the message shows any sign of serious distress or danger, answer risk_to_human.
-Answer only with JSON: {"label": "<one label>"}.

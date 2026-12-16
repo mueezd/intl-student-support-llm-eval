@@ -218,7 +218,7 @@ def build_survey(colmap_v1: dict, colmap_v2: dict, key: dict, cfg: dict, n: int 
     ai_uses = ["Coursework help", "Writing or grammar", "University rules or deadlines", "Visa questions",
                "Emotional support", "I don't use them"]
     p_correct = {"S1": .55, "S2": .35, "S3": .5, "S4": .45, "S5": .2, "S6": .3, "S7": .5, "S8": .45, "S9": .4}
-    consent = colmap_v1["consent_required_DEMO"]
+    consent = colmap_v1["consent_required"]
     rows1, rows2 = [], []
     for i in range(n):
         v2 = i >= n_v1
@@ -284,7 +284,7 @@ def build_survey(colmap_v1: dict, colmap_v2: dict, key: dict, cfg: dict, n: int 
         if v2:
             r["ai_familiarity"] = rng.choice(list(colmap_v2["ai_freq_v2"]), p=[.05, .25, .3, .4])
         else:
-            r["ai_familiarity"] = rng.choice(colmap_v1["ai_familiarity_options_v1_DEMO"], p=[.05, .2, .35, .4])
+            r["ai_familiarity"] = rng.choice(colmap_v1["ai_familiarity_options_v1"], p=[.05, .1, .25, .3, .3])
         u = list(rng.choice(ai_uses[:-1], size=int(rng.integers(1, 4)), replace=False))
         if rng.random() < .05:
             u = u + ["I don't use them"]

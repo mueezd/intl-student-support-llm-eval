@@ -71,7 +71,7 @@ class Report:
         if note:
             display(Markdown(f"<small>Note. {note}</small>"))
         self.items.append({"kind": "table", "number": self.n_tab, "caption": caption,
-                           "file": str(path.relative_to(self.root)) if path else ""})
+                           "file": path.relative_to(self.root).as_posix() if path else ""})
         return tag
 
     # ---- figures ------------------------------------------------------------------
@@ -94,7 +94,7 @@ class Report:
         demo = " *(DEMO: synthetic data, not results)*" if self.demo else ""
         display(Markdown(f"**{tag}.** {caption}{demo}"))
         self.items.append({"kind": "figure", "number": self.n_fig, "caption": caption,
-                           "file": str(base.with_suffix(".png").relative_to(self.root))})
+                           "file": base.with_suffix(".png").relative_to(self.root).as_posix()})
         return tag
 
     def save_index(self) -> Path:

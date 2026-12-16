@@ -62,7 +62,7 @@ def cells():
         md("## 4 Repository safety\n\n### 4.1 What git must ignore\n\nREQ-00.2 and REQ-G8: data, logs, outputs and `.env` must be "
            "listed in `.gitignore`, so no student data or key can be committed."),
         code("""
-        gi = (S.root / ".gitignore").read_text().split()
+        gi = (S.root / ".gitignore").read_text(encoding="utf-8").split()
         need = ["data/", "logs/", "outputs/", ".env"]
         t2 = pd.DataFrame({"entry": need, "present": [n in gi for n in need]})
         R.table(t2, "Required .gitignore entries")
@@ -86,6 +86,10 @@ def cells():
         code("""
         fc = pd.DataFrame(load_yaml(S.root / "config/freeze_checklist.yaml")["items"])
         R.table(fc[["id", "text", "required", "done"]], "Freeze checklist (protocol v1.4, Section 13)")
+        survey_only = S.cfg.get("scope", "full") == "survey_only"
+        if survey_only:  # only the items a survey-only run depends on
+            fc["required"] = fc.id.isin([7, 8])
+            print("scope = survey_only: only items 7 and 8 are required; scenario materials are frozen later.")
         missing = fc[(fc.required) & (~fc.done)]
         if len(missing):
             raise SystemExit(f"Freeze checklist incomplete: items {missing.id.tolist()} (REQ-00.5)")
@@ -112,8 +116,11 @@ def cells():
            "REQ-03.4 later requires at least 5 scenarios for each of the 8 services."),
         code("""
         cards = [load_yaml(p) for p in sorted((S.root / "materials/scenarios").rglob("*.yaml"))]
-        inv = pd.DataFrame([{"label": c["route"], "kind": c["kind"]} for c in cards])
-        tab = inv.pivot_table(index="label", columns="kind", aggfunc="size", fill_value=0).reset_index()
+        if not cards:
+            print("No scenario cards yet: inventory skipped (survey-only run).")
+        inv = pd.DataFrame([{"label": c["route"], "kind": c["kind"]} for c in cards] or [{"label": "personal_tutor", "kind": "core"}]).iloc[:len(cards)]
+        tab = (inv.pivot_table(index="label", columns="kind", aggfunc="size", fill_value=0).reset_index() if len(inv)
+               else pd.DataFrame({"label": S.key["router_labels"], "core": 0}))
         tab = tab.set_index("label").reindex(S.key["router_labels"]).fillna(0).astype(int).reset_index()
         R.table(tab, "Scenario cards per router label and kind")
         fig, ax = plt.subplots(figsize=(6.4, 3.2))
@@ -133,7 +140,8 @@ def cells():
         assert res.returncode == 0, "REQ-00.3: tests failed"
         assert (S.root / "outputs/reports/freeze_manifest.json").exists(), "REQ-00.4: manifest missing"
         assert len(missing) == 0, "REQ-00.5: freeze checklist incomplete"
-        assert len(man["files"]) >= 60 + 2, "manifest should cover all 60 cards and config files"
+        if not survey_only:
+            assert len(man["files"]) >= 60 + 2, "manifest should cover all 60 cards and config files"
         if not S.demo:
             assert S.cfg["ethics_ref"], "REQ-P1: ethics reference required in real mode"
         """, "NB00 row"),

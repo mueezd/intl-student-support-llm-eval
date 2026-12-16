@@ -32,7 +32,7 @@ def frozen_files(root: Path) -> list[Path]:
 
 def write_manifest(root: Path, extra: dict | None = None) -> dict:
     out = {"created": dt.datetime.now().isoformat(timespec="seconds"),
-           "files": {str(f.relative_to(root)): sha256_file(f) for f in frozen_files(root)}}
+           "files": {f.relative_to(root).as_posix(): sha256_file(f) for f in frozen_files(root)}}
     if extra:
         out["settings"] = extra
     p = root / "outputs" / "reports" / "freeze_manifest.json"
@@ -52,7 +52,7 @@ def check_manifest(root: Path) -> list[str]:
         f = root / rel
         if not f.exists() or sha256_file(f) != h:
             changed.append(rel)
-    now = {str(f.relative_to(root)) for f in frozen_files(root)}
+    now = {f.relative_to(root).as_posix() for f in frozen_files(root)}
     changed += sorted(now - set(man))
     return changed
 
@@ -63,7 +63,7 @@ def manifest_setting(root: Path, name: str):
 
 
 def assert_writable(root: Path, path: Path) -> None:
-    rel = str(Path(path).resolve().relative_to(root.resolve()))
+    rel = Path(path).resolve().relative_to(root.resolve()).as_posix()  # forward slashes on Windows too
     if not rel.startswith(WRITABLE):
         raise PermissionError(f"Notebooks may not write to {rel} (REQ-G4)")
 

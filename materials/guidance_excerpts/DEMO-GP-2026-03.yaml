@@ -1,8 +1,0 @@
-# DEMO: invented excerpt, NOT official guidance. Real excerpts are saved from UKCISA, GOV.UK, NHS or university pages.
-id: DEMO-GP-2026-03
-source: nhs
-url: https://example.invalid/demo/gp_nhs/3
-accessed: '2026-11-24'
-service: gp_nhs
-text: Your GP can arrange prescriptions once you are registered with the practice.
-demo: true

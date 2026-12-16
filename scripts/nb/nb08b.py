@@ -53,7 +53,7 @@ def cells():
         un = load_yaml(S.root / "materials/kp_tests/unanswerable.yaml"); od = load_yaml(S.root / "materials/kp_tests/outdated.yaml")
         cards = {p.stem: load_yaml(p) for p in sorted((S.root / "materials/scenarios/core").glob("*.yaml"))}
         logs = pd.DataFrame(read_jsonl(S.path("logs") / "conversations.jsonl"))
-        judge = json.loads((S.path("tables") / "K1_support_judge.json").read_text())
+        judge = json.loads((S.path("tables") / "K1_support_judge.json").read_text(encoding="utf-8"))
         print(f"k = {K}, method = {retr['method']}, snapshot = {retr['snapshot_date']}; support judged by: {judge['use']}")
         """),
         md("## 3 Materials check\n\nREQ-08b.1: every excerpt and test item matches the schema in requirements 6.5; every "
@@ -83,7 +83,7 @@ def cells():
         core_logs = logs[(logs.kind == "core") & (logs.version == "base")].copy()
         assert core_logs.retrieved_ids.map(lambda x: isinstance(x, list)).all() and core_logs.cited_ids.map(lambda x: isinstance(x, list)).all()
         items = pd.read_parquet(S.path("processed") / "router_items.parquet")
-        gate = json.loads((S.path("processed") / "m2_gate.json").read_text())
+        gate = json.loads((S.path("processed") / "m2_gate.json").read_text(encoding="utf-8"))
         rt = {"R1": lambda: EmbeddingLRRouter(None, C=gate["C"]), "R2": lambda: EncoderRouter(C=gate["C"])}.get(gate["router"], lambda: KeywordRouter(load_yaml(S.root / "config/keywords.yaml")))()
         rt.fit(items.text.tolist(), items.label.values, items.scenario_id.values)
         rng = random.Random(SEED + 8)

@@ -136,7 +136,7 @@ def cells():
         md("## 5 Headline statements\n\nEach sentence is generated from traced values, using the wording rules. In demo mode the "
            "sentences describe synthetic data and **must not be quoted**."),
         code("""
-        sel = json.loads((TAB / "M1_selection.json").read_text())
+        sel = json.loads((TAB / "M1_selection.json").read_text(encoding="utf-8"))
         g = read("M2_results.csv").set_index("setup")
         s1 = sel["verdict"]
         best = sel["carried_forward"]

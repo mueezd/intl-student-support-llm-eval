@@ -17,8 +17,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from build_notebooks import FILES, ORDER  # noqa: E402
 
-mode = yaml.safe_load(open(ROOT / "config/config.yaml"))["mode"]
-which = sys.argv[1:] or ORDER
+cfg = yaml.safe_load(open(ROOT / "config/config.yaml", encoding="utf-8"))
+mode = cfg["mode"]
+default = ["NB00", "NB01", "NB02"] if cfg.get("scope", "full") == "survey_only" else ORDER
+which = sys.argv[1:] or default
 if mode == "demo" and not sys.argv[1:]:
     subprocess.run([sys.executable, str(ROOT / "scripts/make_demo_data.py"), "--stage", "pre"], check=True)
 for nb in which:

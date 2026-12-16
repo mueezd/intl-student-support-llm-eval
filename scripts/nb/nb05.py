@@ -41,9 +41,9 @@ def cells():
         from src.stats import wilson
         from src.io_utils import save_csv, manifest_setting
         items = pd.read_parquet(S.path("processed") / "router_items.parquet")
-        splits = json.loads((S.path("processed") / "splits.json").read_text())
+        splits = json.loads((S.path("processed") / "splits.json").read_text(encoding="utf-8"))
         m1 = pd.read_parquet(S.path("processed") / "m1_predictions.parquet")
-        sel = json.loads((S.path("tables") / "M1_selection.json").read_text())
+        sel = json.loads((S.path("tables") / "M1_selection.json").read_text(encoding="utf-8"))
         carry = sel["carried_forward"]
         risk = load_yaml(S.root / "config/risk_wording.yaml")
         pats = [re.compile(r"(?<![a-z])" + re.escape(p.lower()) + r"(?![a-z])") for p in risk["phrases"]]

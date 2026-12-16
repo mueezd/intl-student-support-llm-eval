@@ -43,7 +43,7 @@ def test_loneliness_hardly_ever_is_3():
 
 
 def test_consent_v1_missing_age_statement_fails():
-    req = CM1["consent_required_DEMO"]
+    req = CM1["consent_required"]
     raw = ";".join([r for r in req if r != "I am 18 or older."]) + ";"
     assert scoring.consent_ok_v1(raw, req) is False
     assert scoring.consent_ok_v1(";".join(req) + ";", req) is True

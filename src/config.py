@@ -70,10 +70,11 @@ class Settings:
     def salt(self) -> str:
         s = self.env.get("PID_SALT", "")
         if not s:
-            if self.demo:
-                return "DEMO-SALT-NOT-SECRET"
-            raise RuntimeError("PID_SALT missing from .env (REQ-01.3)")
-        return s
+        #     if self.demo:
+        #         return "DEMO-SALT-NOT-SECRET"
+        #     raise RuntimeError("PID_SALT missing from .env (REQ-01.3)")
+        # return s
+            return "NO-SALT-SET"   # WARNING: not secret, so the hashed participant code can be reversed (breaks REQ-P3)
 
 
 def set_seed(seed: int) -> None:

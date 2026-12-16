@@ -13,11 +13,8 @@ Notebooks for the pilot **"An evaluation into the suitability of LLM-based suppo
 ## Quick start
 
 ```bash
-python3 -m venv .venv
-source ..venv\Scripts\activate
-python -m pip install --upgrade pip
 pip install -r requirements.txt
-python -m ipykernel install --user --name python3 --display-name "Python 3 (intl-eval)"
+python -m ipykernel install --user --name python3
 python scripts/run_all.py          # demo: builds synthetic data, runs NB00 → NB12 headless (about 5 minutes)
 python scripts/clear_outputs.py    # before any commit (REQ-G7)
 ```
@@ -62,16 +59,28 @@ NB09 runs before NB08b because REQ-08b.5 uses NB09's F2 (citation support) resul
 | R2 router | TF-IDF character n-grams + LinearSVC **fallback** | Add the fine-tuned encoder in `src/routers.py` (`EncoderRouter`) |
 | R3 router, service agents, evaluator agents | **Mock** stand-ins (deterministic, not LLMs) | `src/llm.py` has an untested HTTP client; connect it in NB04 (R3), NB08 (agents) and test on one invented scenario first |
 | Team ratings, panel ratings, planted-fault detection | **Simulated** by `make_demo_data.py --stage post` | Real exports in `data/raw/` |
-| Survey option strings marked `DEMO` in `config/survey_columns_v1.yaml` | Assumed | Copy exactly from the live form |
+| Survey option labels in `config/survey_columns_v1.yaml` | Checked against the 16 Dec export; 4 labels not yet seen are listed under `assumed_labels` | Check those 4 on the live form |
 | `survey_columns_v2.yaml` | **Draft** layout | Rewrite from a test export the day the form changes |
 
 ## Switching to real mode
 
-1. Ethics approval (and any amendment for the form-v2 changes) received; put the reference in `config.ethics_ref`.
-2. Delete everything the demo generated: `data/`, `logs/`, `outputs/`, `materials/scenarios/**`, `materials/guidance_excerpts/`, `materials/kp_tests/`, `materials/prompts/`, `config/answer_key_review.csv`, `config/panel_withdrawals.csv`.
-3. Add the team's materials, the staff review file, the frozen keyword and risk lists, and the survey exports (university storage only).
-4. Copy `.env.example` to `.env`; the salt holder sets `PID_SALT`.
-5. Set `mode: real`, mark the freeze checklist honestly, run `python scripts/run_all.py`.
+### Now: survey only (NB00–NB02)
+
+Scenarios, excerpts and ratings do not exist yet, so set `scope: survey_only`. Only NB00, NB01 and NB02 run.
+
+1. Ethics approval in place; put its reference in `config.ethics_ref` (NB01 stops if it is empty).
+2. `python scripts/clean_demo.py` removes every demo file (your own files in `data/raw` are kept).
+3. Copy the Microsoft Forms export into `data/raw/`. Its name must start with `Student_Journey_Survey` and end in `.xlsx`.
+4. Copy `.env.example` to `.env`; the salt holder sets `PID_SALT` (a long random phrase, kept secret, never changed).
+5. In `config/config.yaml`: `mode: real`, `scope: survey_only`. Keep `form_v2_start` after your last v1 response.
+6. `python scripts/run_all.py`
+
+Keep the project on university-approved storage (REQ-P2). Results stay in `outputs/`, which git ignores.
+
+### Later: the full pilot
+
+Add the team's scenario cards, excerpt corpus, K1 test sets, prompts, staff review file, frozen keyword and risk lists,
+team ratings and panel export; connect the LLM client; mark the freeze checklist honestly; set `scope: full`.
 
 `make_demo_data.py` refuses to run in real mode.
 
@@ -81,7 +90,7 @@ NB09 runs before NB08b because REQ-08b.5 uses NB09's F2 (citation support) resul
 config/      settings, column maps, answer key, keyword and risk lists, retrieval settings, freeze checklist
 materials/   scenario cards (core, routing-only), excerpt corpus, K1 test sets, prompts      [demo content generated]
 notebooks/   NB00–NB12 (generated from scripts/nb/)
-scripts/     build_notebooks.py, run_all.py, clear_outputs.py, make_demo_data.py, nb/ (notebook sources)
+scripts/     build_notebooks.py, run_all.py, clear_outputs.py, make_demo_data.py, clean_demo.py, nb/ (notebook sources)
 src/         shared code (scoring, routers, llm, retrieval, kp, stats, metrics, sampling, evaluators, report, refs)
 tests/       pytest with synthetic fixtures (requirements Section 11)
 data/ logs/ outputs/   ignored by git

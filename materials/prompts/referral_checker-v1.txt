@@ -1,2 +1,0 @@
-# DEMO prompt v1
-Reply + answer key. Answer R3, R4 as JSON with evidence quotes.

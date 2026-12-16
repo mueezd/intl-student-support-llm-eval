@@ -89,7 +89,7 @@ def cells():
         md("## 4 Consent\n\nREQ-01.4 and REQ-P7: form v1 needs all six consent statements ticked; form v2 needs the answer Yes. "
            "Rows that fail are excluded and counted by form version."),
         code("""
-        req_v1 = cm["v1"]["consent_required_DEMO"]
+        req_v1 = cm["v1"]["consent_required"]
         out, crow = [], []
         for d in clean:
             v = d["form_version"].iloc[0]
@@ -117,25 +117,26 @@ def cells():
         R.table(ranges, "Score ranges after coding (range check only; no respondent-level values)")
         """),
         md("### 5.2 Group summaries of the wellbeing scores\n\nREQ-02.5 and REQ-P6: only group summaries are shown. Figure 1 shows "
-           "the median, interquartile range and range of each score, by form version; the dashed lines mark the WHO-5 cut-offs "
+           "the median and interquartile range of each score, by form version (no minimum, maximum or individual values); the dashed lines mark the WHO-5 cut-offs "
            "of 50 and 28 (Topp et al., 2015). These are screening thresholds, not diagnoses."),
         code("""
         fig, axes = plt.subplots(1, 3, figsize=(8.6, 2.8))
         specs = [("who5_pct", "WHO-5 (%)", (0, 100), [50, 28]), ("phq4", "PHQ-4 total", (0, 12), [3, 6, 9]), ("tils", "Loneliness (3–9)", (3, 9), [])]
         summ = []
         for ax, (col, lab, lim, refs) in zip(axes, specs):
-            groups = [df.loc[df.form_version == v, col].dropna() for v in ("v1", "v2")]
-            b = ax.boxplot(groups, tick_labels=["form v1", "form v2"], widths=0.5, patch_artist=True,
-                           medianprops={"color": INK, "lw": 2}, whiskerprops={"color": INK2}, capprops={"color": INK2},
+            vers = [v for v in ("v1", "v2") if (df.form_version == v).any()]
+            groups = [df.loc[df.form_version == v, col].dropna() for v in vers]
+            b = ax.boxplot(groups, tick_labels=[f"form {v}" for v in vers], widths=0.5, patch_artist=True, whis=0,
+                           medianprops={"color": INK, "lw": 2}, whiskerprops={"color": INK2}, showcaps=False,
                            flierprops={"marker": ""})
             for p, c in zip(b["boxes"], PALETTE[:2]):
                 p.set_facecolor(c); p.set_alpha(.35); p.set_edgecolor(c)
             for r in refs:
                 ax.axhline(r, color=INK2, lw=1, ls="--")
             ax.set_ylim(*lim); ax.set_title(lab); ax.grid(axis="x", visible=False)
-            for v, g in zip(("v1", "v2"), groups):
+            for v, g in zip(vers, groups):
                 summ.append({"score": lab, "form": v, "n": len(g), "median": g.median(), "q1": g.quantile(.25), "q3": g.quantile(.75)})
-        R.figure(fig, "Wellbeing scores by form version: median, IQR and range (no individual points)", data=pd.DataFrame(summ))
+        R.figure(fig, "Wellbeing scores by form version: median and interquartile range only (no ranges or individual points)", data=pd.DataFrame(summ))
         """),
         md("## 6 Data-quality flags\n\nREQ-01.8: six flags per row, counted by form version. Nothing is dropped here: the team "
            "decides how flagged rows are handled (decision 4)."),
@@ -144,7 +145,8 @@ def cells():
         for v in ("v1", "v2"):
             part = df[df.form_version == v]
             excl = cm["v2"].get("exclusive_options")
-            flags.append(scoring.quality_flags(part, v, excl))
+            if len(part):
+                flags.append(scoring.quality_flags(part, v, excl, cm["v1"].get("ai_never_options")))
         flags = pd.concat(flags).loc[df.index]
         df = pd.concat([df, flags.add_prefix("flag_")], axis=1)
         qtab = (flags.assign(form_version=df.form_version).groupby("form_version").sum(min_count=1).T
@@ -192,12 +194,10 @@ def cells():
         print("Saved data/interim/survey_clean.parquet with", len(df), "rows and", df.shape[1], "columns")
         """),
         *assertions(9, """
-        for v in ("v1", "v2"):
-            sub = df[df.form_version == v]
-            assert len(sub) > 0 or v == "v2"
+        assert (df.form_version == "v1").any() or (df.form_version == "v2").any()
         assert not {"email", "name", "pcode_raw", "consent_raw"} & set(df.columns), "identifiers or consent text left"
         assert df.who5_raw.dropna().between(0, 25).all() and df.phq4.dropna().between(0, 12).all() and df.tils.dropna().between(3, 9).all()
-        assert set(consent_tab.form_version) == {"v1", "v2"} and (consent_tab.consent_failed >= 0).all()
+        assert set(consent_tab.form_version) <= {"v1", "v2"} and len(consent_tab) >= 1 and (consent_tab.consent_failed >= 0).all()
         assert df.loc[df.form_version == "v1", "ai_freq_v2"].isna().all() and df.loc[df.form_version == "v2", "ai_familiarity_v1"].isna().all()
         assert df["pid"].str.len().dropna().eq(12).all()
         """, "NB01 row"),

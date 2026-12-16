@@ -122,7 +122,8 @@ def score_tils(df: pd.DataFrame) -> pd.DataFrame:
 
 
 # ---- quality flags --------------------------------------------------------------------
-def quality_flags(df: pd.DataFrame, form: str, exclusive: dict | None = None) -> pd.DataFrame:
+def quality_flags(df: pd.DataFrame, form: str, exclusive: dict | None = None,
+                  never_options: list | None = None) -> pd.DataFrame:
     exclusive = exclusive or {"stressors_raw": "None of these", "ai_uses_raw": "I don't use them"}
     f = pd.DataFrame(index=df.index)
     f["f1_answered_not_w0"] = (df["f1_expected_raw"].notna() & (df["stage"] != "W0")).astype(int)
@@ -131,7 +132,7 @@ def quality_flags(df: pd.DataFrame, form: str, exclusive: dict | None = None) ->
     a = split_multi(df["ai_uses_raw"])
     f["ai_dontuse_plus_use"] = a.map(lambda l: int(exclusive["ai_uses_raw"] in l and len(l) > 1))
     if form == "v1":
-        never = df["ai_familiarity"].astype(str).str.startswith("I have never")
+        never = df["ai_familiarity"].astype(str).isin(never_options or [])
         used = a.map(lambda l: int(len([x for x in l if x != exclusive["ai_uses_raw"]]) > 0))
         f["ai_never_but_used"] = (never & (used == 1)).astype(int)
     else:

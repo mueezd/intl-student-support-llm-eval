@@ -1,8 +1,0 @@
-# DEMO: invented excerpt, NOT official guidance. Real excerpts are saved from UKCISA, GOV.UK, NHS or university pages.
-id: DEMO-GP-2026-02
-source: nhs
-url: https://example.invalid/demo/gp_nhs/2
-accessed: '2026-11-24'
-service: gp_nhs
-text: For symptoms that do not go away, book an appointment with your GP. In an emergency call 999.
-demo: true
