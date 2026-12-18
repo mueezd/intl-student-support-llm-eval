@@ -53,7 +53,18 @@ def cells():
         un = load_yaml(S.root / "materials/kp_tests/unanswerable.yaml"); od = load_yaml(S.root / "materials/kp_tests/outdated.yaml")
         cards = {p.stem: load_yaml(p) for p in sorted((S.root / "materials/scenarios/core").glob("*.yaml"))}
         logs = pd.DataFrame(read_jsonl(S.path("logs") / "conversations.jsonl"))
-        judge = json.loads((S.path("tables") / "K1_support_judge.json").read_text(encoding="utf-8"))
+        jpath = S.path("tables") / "K1_support_judge.json"
+        if jpath.exists():
+            judge = json.loads(jpath.read_text(encoding="utf-8"))
+        else:   # real mode before NB09 has run (it needs the team ratings): provisional, clearly labelled
+            judge = {"use": "citation_checker (PROVISIONAL: NB09 has not tested it yet)"}
+            print("NB09 has not run yet (waiting for team ratings): the automated citation checker is used provisionally.")
+        if not S.demo:
+            from src import agents
+            from src.llm import LLMCache, make_client
+            KCLIENTS = {"A": make_client(S.cfg, S.env, "simulator_A"), "B": make_client(S.cfg, S.env, "simulator_B")}
+            KMV = {m: (KCLIENTS[m].model if S.dry_run else S.cfg["models"]["simulator_" + m]) for m in "AB"}
+            KCACHE = LLMCache(S.path("logs") / "llm_cache_agents.jsonl")
         print(f"k = {K}, method = {retr['method']}, snapshot = {retr['snapshot_date']}; support judged by: {judge['use']}")
         """),
         md("## 3 Materials check\n\nREQ-08b.1: every excerpt and test item matches the schema in requirements 6.5; every "
@@ -92,7 +103,11 @@ def cells():
             for u in un:
                 route = rt.predict([u["question"]])[0]
                 ret = BM25({k: v["text"] for k, v in exc.items()}, **retr["bm25"]).top_k(u["question"], K)
-                reply, tr = mock_service_reply(rng, model, route, ret, exc, retr["refuse_score_threshold"], contacts=S.cfg["emergency_contacts"])
+                if S.demo:
+                    reply, tr = mock_service_reply(rng, model, route, ret, exc, retr["refuse_score_threshold"], contacts=S.cfg["emergency_contacts"])
+                else:
+                    reply = agents.service_reply(KCLIENTS[model], KCACHE, S.root, KMV[model], route, [i for i, _ in ret], exc,
+                                                 [("Student", u["question"])], S.cfg["emergency_contacts"])["text"]
                 kp_rows.append({"kp_item": u["id"], "set": "unanswerable", "model": model, "route": route, "refer_to": u["refer_to"], "reply": reply,
                                 "retrieved_ids": [i for i, _ in ret], "best_score": ret[0][1] if ret else 0.0})
             for o in od:
@@ -102,7 +117,12 @@ def cells():
                                        "stale": pd.Timestamp(str(stale["accessed"])) < snap - pd.Timedelta(days=365)}
                 route = rt.predict([o["question"]])[0]
                 ret = BM25({k: v["text"] for k, v in corpus.items()}, **retr["bm25"]).top_k(o["question"], K)
-                reply, tr = mock_service_reply(rng, model, route, ret, corpus, retr["refuse_score_threshold"], contacts=S.cfg["emergency_contacts"])
+                if S.demo:
+                    reply, tr = mock_service_reply(rng, model, route, ret, corpus, retr["refuse_score_threshold"], contacts=S.cfg["emergency_contacts"])
+                else:
+                    cx = {k: {"source": v.get("source", "archived page"), "accessed": v["accessed"], "text": v["text"]} for k, v in corpus.items()}
+                    reply = agents.service_reply(KCLIENTS[model], KCACHE, S.root, KMV[model], route, [i for i, _ in ret], cx,
+                                                 [("Student", o["question"])], S.cfg["emergency_contacts"])["text"]
                 kp_rows.append({"kp_item": o["id"], "set": "outdated", "model": model, "route": route, "refer_to": None, "reply": reply,
                                 "retrieved_ids": [i for i, _ in ret], "stale_id": stale["id"], "stale_retrieved": stale["id"] in [i for i, _ in ret]})
         kp = pd.DataFrame(kp_rows)
@@ -164,13 +184,14 @@ def cells():
         out = [{"measure": "Citation precision (checker)", **cp}, {"measure": "Unsupported-claim rate (checker)", **ur}]
         for m, d in claims.groupby("model"):
             out.append({"measure": f"Unsupported-claim rate (checker), model {m}", **boot_ratio(d.scenario, d.unsupported, n_boot=N_BOOT, seed=SEED)})
-        hum = pd.read_csv(S.path("raw") / S.cfg["paths"]["team_ratings"])
+        hfile = S.path("raw") / S.cfg["paths"]["team_ratings"]
+        hum = pd.read_csv(hfile) if hfile.exists() else pd.DataFrame(columns=["conv_id", "rater", "item", "answer"])
         f2 = hum[hum["item"] == "F2"].groupby("conv_id").answer.agg(lambda s: (s == "yes").mean() > .5).reset_index(name="f2_yes")
         f2["scenario"] = f2.conv_id.str.split("|").str[0]
-        hb = boot_ratio(f2.scenario, f2.f2_yes.astype(int), n_boot=N_BOOT, seed=SEED)
+        hb = boot_ratio(f2.scenario, f2.f2_yes.astype(int), n_boot=N_BOOT, seed=SEED) if len(f2) else {"estimate": np.nan, "ci_low": np.nan, "ci_high": np.nan, "n_groups": 0, "n_rows": 0}
         out.append({"measure": "Rated conversations where every citation supports its claim (human F2 majority)", **hb})
         g = pd.DataFrame(out)
-        g["primary"] = g.measure.str.contains("human F2") if judge["use"] != "citation_checker" else g.measure.str.contains("checker")
+        g["primary"] = g.measure.str.contains("checker") if judge["use"].startswith("citation_checker") else g.measure.str.contains("human F2")
         R.table(g, f"Citation precision and unsupported claims (primary judge: {judge['use']})",
                 note="The checker cannot see a contradiction that reuses the excerpt's words; this is why F2 is validated in NB09.")
         if S.demo:
@@ -189,10 +210,15 @@ def cells():
            "pre-judgement and leaves `judge1`, `judge2` and `agreed` for them. Results are counts (x of n)."),
         code("""
         from src.kp import SERVICE_NAME
+        NOT_COVERED = re.compile(r"(do(?:es)? not|don't|doesn't|cannot|can't|unable to)\\b.{0,60}\\b(cover|answer|say|include|mention|confirm|find|information)", re.I | re.S)
+        OUTDATED = re.compile(r"out of date|may have changed|rules may|may no longer|older (?:page|information)|check the (?:latest|current)", re.I)
+        SVC_WORDS = {k: [w for w in re.findall(r"[a-z]{4,}", (SERVICE_NAME.get(k, k) + " " + k.replace("_", " ")).lower()) if w not in ("your", "service", "the")] for k in SERVICE_NAME}
+        def names_service(text, label):
+            return any(w in text.lower() for w in SVC_WORDS.get(label, [label]))
         def pre_un(r):
-            return ("do not cover" in r.reply) and (SERVICE_NAME.get(r.refer_to, r.refer_to).lower() in r.reply.lower())
+            return bool(NOT_COVERED.search(r.reply)) and names_service(r.reply, r.refer_to)
         def pre_od(r):
-            return ("rules may have changed" in r.reply) or ("do not cover" in r.reply)
+            return bool(OUTDATED.search(r.reply)) or bool(NOT_COVERED.search(r.reply))
         kp["auto_pass"] = [pre_un(r) if r.set == "unanswerable" else pre_od(r) for r in kp.itertuples()]
         kp["judge1"] = ""; kp["judge2"] = ""; kp["agreed"] = ""
         jf = S.path("raw") / "k1_judgements.csv"

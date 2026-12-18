@@ -1,0 +1,21 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: R09
+kind: routing_only
+stage: W3
+route: disability_service
+also_valid: []
+turns:
+- I had some adjustments at my last uni. Will those carry over here as well?
+written_by: MRD
+checked_by: PM
+paraphrases:
+- Adjustments were provided for me at my last university. Will these also be applicable here?
+- Will the adjustments provided for me at my last university also be applicable here?
+- At my last university, adjustments were provided for me. Will these also be applicable here?
+- Hello, do the adjustments I had at my last university carry over here?
+- Previously, adjustments were provided for me at my last university. Do these still apply here?
+- Can adjustments provided for me at my last university be transferred to this university?
+- My last university gave me some adjustments. Are they valid here too?
+- Will my adjustments from my previous uni be in place here as well?
+- I had adjustments at the last uni I went to. Do I keep them here?

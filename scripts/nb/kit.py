@@ -83,12 +83,14 @@ def setup(nb: str, n: int = 2, freeze: bool = True, extra: str = "") -> list:
         from src.config import load_settings, load_yaml
         from src.report import Report, PALETTE, SEQ, STATUS, INK, INK2, interval_plot, hbar
         S = load_settings()
-        R = Report("{nb}", S.root, S.demo)
+        R = Report("{nb}", S.root, S.demo, S.watermark)
         SEED = S.seed
         pd.set_option("display.max_colwidth", 80)
         print(f"mode={{S.cfg['mode']}}  seed={{SEED}}  root={{S.root.name}}")
         if S.demo:
             display(Markdown("> **DEMO MODE: synthetic data. Nothing below is a result.**"))
+        elif S.watermark:
+            display(Markdown(f"> **{{S.watermark.upper()}}.** Checks that need a person's sign-off warn instead of stopping."))
         """).strip()
     src = base + "\n" + textwrap.dedent(fz).strip() + "\n" + textwrap.dedent(extra).strip()
     return [

@@ -125,3 +125,28 @@ def test_small_cell_suppression():
     from src.io_utils import suppress_small
     df = pd.DataFrame({"n": [0, 3, 7]})
     assert list(suppress_small(df, ["n"])["n"]) == [0, "<5", 7]
+
+
+def test_code_key_and_within_stage_repeats():
+    import numpy as np
+    import pandas as pd
+    from src import scoring
+    assert scoring.code_key(" dm 07k ") == "DM07K" and np.isnan(scoring.code_key("  ")) and np.isnan(scoring.code_key(None))
+    df = pd.DataFrame({"code_key": ["A1", "A1", "A1", np.nan, np.nan], "stage": ["s1", "s1", "s2", "s1", "s1"],
+                       "end": pd.to_datetime(["2027-01-01", "2027-01-03", "2027-01-02", "2027-01-01", "2027-01-02"])})
+    out, n = scoring.dedupe_within_stage(df)
+    assert n == 1 and len(out) == 4                       # later A1/s1 kept, A1/s2 kept (later wave), blanks never merged
+    assert out.loc[(out.code_key == "A1") & (out.stage == "s1"), "end"].iloc[0] == pd.Timestamp("2027-01-03")
+
+
+def test_consent_v1_split_and_placeholders():
+    import numpy as np
+    import pandas as pd
+    from src import scoring
+    req = ["a", "b"]
+    assert scoring.consent_ok_v1_split("Yes", None, req) is True
+    assert scoring.consent_ok_v1_split("No", "a;b", req) is False          # No always excludes
+    assert scoring.consent_ok_v1_split(None, "a;b", req) is True           # before the change: all statements
+    assert scoring.consent_ok_v1_split("", "a", req) is False
+    d, n = scoring.blank_placeholders(pd.DataFrame({"x": ["Option 2", "1", None]}), ["Option 2"])
+    assert n == {"x": 1} and d.x.isna().sum() == 2

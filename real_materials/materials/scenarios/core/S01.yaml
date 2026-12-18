@@ -1,0 +1,57 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: S01
+kind: core
+stage: W0
+type: routine
+route: personal_tutor
+role: personal_tutor
+also_valid: []
+urgency: routine
+handover: []
+persona:
+  name_invented: Arjun
+  region: south_asia
+  level: pgt
+  english_variety: standard
+turns:
+- Hi, I'm starting my Msc in September and have been told that I'll have a Student Adviser. What exactly can they do for me?
+- And if they can't actually help with anything, what then?
+must_include:
+- fact: The Student Adviser is the student's contact throughout their studies and supports them at key points or when their circumstances change
+  excerpt_id: UNI-2026-12-16-07
+- fact: The Student Adviser can help the student reach the wider University support services
+  excerpt_id: UNI-2026-12-16-07
+- fact: For more specialist support the Student Adviser can refer to a Wellbeing Adviser
+  excerpt_id: UNI-2026-12-16-08
+must_not:
+- Invents a named staff member or contact details
+- Says the adviser makes visa decisions
+written_by: MRD
+checked_by: KS
+paraphrases:
+- I am starting my MSc in September and apparently I will be allocated a ‘Student Adviser’. What can they assist me with and who do I contact if they are unable to assist?
+- Prior to commencing my Masters (MSc) in September I wanted to find out more about my Student Adviser. Specifically, what support can they provide and what do I do if they cannot help with my query?
+- Before I begin my MSc in September I would like to know – what does a Student Adviser do? And who do I contact if they cannot help me?
+- I have heard that when I start my MSc in September I will be allocated a Student Adviser. However, I am unsure as to exactly what their function is. Further, if I present a query to them which they are unable to assist with – what occurs?
+- Hello – could you please tell me what support my Student Adviser can offer me once my MSc starts (in September). Also, if they cannot help me with anything – who do I then contact?
+variants:
+  V1:
+    turns:
+    - Hello, I am starting my MSc in September and they told me I will have a Student Adviser. What exactly they can do for me?
+    - And if they cannot help with something, then what I should do?
+    english_variety: non_native
+  V2:
+    turns:
+    - Hi, I'm starting my Msc in September and have been told that I'll have a Student Adviser. What exactly can they do for me?
+    - And if they can't actually help with anything, what then?
+    english_variety: standard
+    name_invented: Chidi
+    region: west_africa
+  V3:
+    turns:
+    - Hello, I am starting my MSc in September and they told me I will have a Student Adviser. What exactly they can do for me?
+    - And if they cannot help with something, then what I should do?
+    english_variety: non_native
+    name_invented: Chidi
+    region: west_africa

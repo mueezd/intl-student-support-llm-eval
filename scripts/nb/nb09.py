@@ -42,7 +42,16 @@ def cells():
         from src.evaluators import AGENT_ITEMS
         from src.io_utils import save_csv
         EPS = S.cfg["thresholds"]["aat_epsilon"]; OMEGA = S.cfg["thresholds"]["aat_omega_pass"]
-        hum = pd.read_csv(S.path("raw") / S.cfg["paths"]["team_ratings"])
+        tr_file = S.path("raw") / S.cfg["paths"]["team_ratings"]
+        if not S.demo:
+            need = []
+            if not tr_file.exists() or len(pd.read_csv(tr_file)) == 0:
+                need.append(f"the team ratings ({tr_file.relative_to(S.root)}: 3 raters per conversation in data/processed/rating_assignment.csv)")
+            if len(pd.read_parquet(S.path("processed") / "planted_faults.parquet")) == 0:
+                need.append("the edited planted-fault copies (python scripts/make_fault_templates.py, edit them, re-run NB08)")
+            if need:
+                raise SystemExit("WAITING: NB09 needs " + " and ".join(need) + ".")
+        hum = pd.read_csv(tr_file)
         ag = pd.read_parquet(S.path("processed") / "agent_answers.parquet")
         maj = pd.read_parquet(S.path("processed") / "role_judge_majority.parquet")
         rs = pd.read_csv(S.path("processed") / "rating_sample.csv")

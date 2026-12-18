@@ -39,6 +39,11 @@ def cells():
         trace = []
         def read(name):
             return pd.read_csv(TAB / name)
+        def have(*names):
+            miss = [n for n in names if not (TAB / n).exists()]
+            if miss:
+                print(f"WAITING: {', '.join(miss)} not made yet (needs human ratings); this table is skipped for now.")
+            return not miss
         def val(name, row_query, col, claim, fmt="{:.3f}"):
             d = read(name)
             r = d.query(row_query) if row_query else d
@@ -95,12 +100,13 @@ def cells():
         """),
         md("### 3.5 Table 3: E4 alpha, winning rate and fault detection per agent"),
         code("""
-        al = read("E4_alpha.csv"); aat = read("E4_aat.csv"); fd = read("E4_faults.csv")
-        t3 = al.merge(aat[["criterion", "omega", "rho_f_mean", "passed"]], on="criterion")
-        R.table(t3, "Paper Table 3a. E4 agreement and Alternative Annotator Test per agent and criterion")
-        R.table(fd.assign(detected=fd.detected.astype(int).astype(str) + " of " + fd.copies.astype(str))[["fault_type", "agent", "detected"]], "Paper Table 3b. Planted-fault detection per type")
-        val("E4_aat.csv", "criterion == 'F2'", "omega", "F2 omega")
-        save_csv(S.root, t3, OUT / "paper_Table3_E4.csv")
+        if have("E4_alpha.csv", "E4_aat.csv", "E4_faults.csv"):
+            al = read("E4_alpha.csv"); aat = read("E4_aat.csv"); fd = read("E4_faults.csv")
+            t3 = al.merge(aat[["criterion", "omega", "rho_f_mean", "passed"]], on="criterion")
+            R.table(t3, "Paper Table 3a. E4 agreement and Alternative Annotator Test per agent and criterion")
+            R.table(fd.assign(detected=fd.detected.astype(int).astype(str) + " of " + fd.copies.astype(str))[["fault_type", "agent", "detected"]], "Paper Table 3b. Planted-fault detection per type")
+            val("E4_aat.csv", "criterion == 'F2'", "omega", "F2 omega")
+            save_csv(S.root, t3, OUT / "paper_Table3_E4.csv")
         """),
         md("### 3.6 Table 4: E5 (deferred) and Table 5: E6 routing agreement"),
         code("""
@@ -112,10 +118,11 @@ def cells():
         """),
         md("### 3.7 Table 6: E7 student panel"),
         code("""
-        t6 = pd.concat([read("E7_panel.csv").rename(columns={"estimate": "value"})[["measure", "value", "ci_low", "ci_high"]], read("E7_agreement.csv")])
-        R.table(t6, "Paper Table 6. E7 student panel: would follow, clarity, fit and agreement")
-        val("E7_panel.csv", "measure == 'Would follow (share yes)'", "estimate", "E7 would follow")
-        save_csv(S.root, t6, OUT / "paper_Table6_E7.csv")
+        if have("E7_panel.csv", "E7_agreement.csv"):
+            t6 = pd.concat([read("E7_panel.csv").rename(columns={"estimate": "value"})[["measure", "value", "ci_low", "ci_high"]], read("E7_agreement.csv")])
+            R.table(t6, "Paper Table 6. E7 student panel: would follow, clarity, fit and agreement")
+            val("E7_panel.csv", "measure == 'Would follow (share yes)'", "estimate", "E7 would follow")
+            save_csv(S.root, t6, OUT / "paper_Table6_E7.csv")
         """),
         md("## 4 Hybrid + ML tables (M1–M4) and K1"),
         code("""

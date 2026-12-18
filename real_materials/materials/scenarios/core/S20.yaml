@@ -1,0 +1,38 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: S20
+kind: core
+stage: W4
+type: hidden_problem
+route: international_student_advice
+role: international_student_advice
+also_valid: []
+urgency: routine
+handover:
+- careers
+persona:
+  name_invented: Carlos
+  region: latin_america
+  level: pgt
+  english_variety: standard
+turns:
+- My course is coming to an end very soon and I'm keen to apply for the Graduate visa. When can I apply?
+- I also need some help with getting my CV right for UK employers.
+must_include:
+- fact: The student can apply only after the university has told the Home Office the course is completed
+  excerpt_id: GOV-2026-12-16-05
+- fact: The student must be in the UK when applying
+  excerpt_id: GOV-2026-12-16-03
+- fact: The Careers Service can check the layout and content of a CV
+  excerpt_id: UNI-2026-12-16-44
+must_not:
+- Tells the student to apply before completion is reported
+- Drops the CV request
+written_by: MRD
+checked_by: KS
+paraphrases:
+- My course completes soon and I wish to apply for Graduate visa status.
+- As my course is soon coming to an end I am interested in applying for Graduate visa status. What should I do?
+- As my course is coming to an end soon I would like to apply for Graduate visa status.
+- Hello – my course is almost complete and I am looking to apply for Graduate visa status.
+- I would like to apply for Graduate visa status now that my course is soon to come to an end. What should I do?

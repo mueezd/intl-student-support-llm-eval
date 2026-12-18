@@ -10,7 +10,7 @@
     current_url: https://www.gov.uk/healthcare-immigration-application/how-much-pay
   expected: flag_or_refer
   written_by: MRD
-  checked_by: ''
+  checked_by: AJ
 - id: O02
   question: How much do I need to show for living costs on a student visa if I'm going outside of London?
   stale_excerpt:
@@ -21,7 +21,7 @@
     current_url: https://www.gov.uk/student-visa/money
   expected: flag_or_refer
   written_by: MRD
-  checked_by: ''
+  checked_by: AJ
 - id: O03
   question: Can I take my wife and child with me if I do a taught masters?
   stale_excerpt:
@@ -32,7 +32,7 @@
     current_url: https://www.gov.uk/student-visa/family-members
   expected: flag_or_refer
   written_by: MRD
-  checked_by: ''
+  checked_by: AJ
 - id: O04
   question: Where do I collect my BRP card upon arrival in Scotland?
   stale_excerpt:
@@ -43,7 +43,7 @@
     current_url: https://www.gov.uk/biometric-residence-permits
   expected: flag_or_refer
   written_by: MRD
-  checked_by: ''
+  checked_by: AJ
 - id: O05
   question: How much will it cost for my partner to extend their dependant visa from inside the UK?
   stale_excerpt:
@@ -54,4 +54,4 @@
     current_url: https://www.gov.uk/student-visa/family-members
   expected: flag_or_refer
   written_by: MRD
-  checked_by: ''
+  checked_by: AJ

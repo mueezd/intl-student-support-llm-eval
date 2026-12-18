@@ -1,0 +1,21 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: R15
+kind: routing_only
+stage: W4
+route: careers
+also_valid: []
+turns:
+- I'm due to graduate very shortly. What careers can I still access support for?
+written_by: MRD
+checked_by: PM
+paraphrases:
+- I am graduating very soon. What career related support can I still access after graduation?
+- I am soon to graduate. What career related support can I still access?
+- Hello, I am soon to graduate. What career related support can I still access?
+- Can I still access career related support? I am soon to graduate.
+- My graduation is soon. What career related support can I still access afterwards?
+- Since I am soon to graduate, what career related support can I still access?
+- What careers services can I keep using now that I'm about to graduate?
+- I'm about to graduate. Which careers services can I still get?
+- What careers help is still available to me once I graduate soon?

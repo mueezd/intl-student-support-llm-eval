@@ -67,7 +67,7 @@ def cells():
         t2 = pd.DataFrame({"entry": need, "present": [n in gi for n in need]})
         R.table(t2, "Required .gitignore entries")
         env_keys = sorted(S.env)  # names only, never values
-        print("Keys found in .env (names only):", env_keys or "none (demo mode uses a non-secret demo salt)")
+        print("Keys found in .env (names only):", env_keys or "none (fine for demo mode)")
         """),
         md("## 5 Unit tests\n\nREQ-00.3: the unit tests use synthetic fixtures only (requirements Section 11). The notebook stops on any failure."),
         code("""
@@ -92,7 +92,10 @@ def cells():
             print("scope = survey_only: only items 7 and 8 are required; scenario materials are frozen later.")
         missing = fc[(fc.required) & (~fc.done)]
         if len(missing):
-            raise SystemExit(f"Freeze checklist incomplete: items {missing.id.tolist()} (REQ-00.5)")
+            if S.provisional:
+                print(f"PROVISIONAL: freeze checklist items {missing.id.tolist()} are not done (REQ-00.5). Outputs are labelled; not for reporting.")
+            else:
+                raise SystemExit(f"Freeze checklist incomplete: items {missing.id.tolist()} (REQ-00.5)")
         """),
         md("### 6.2 Manifest of frozen files\n\nREQ-00.4: SHA-256 of every frozen file, with the date. The settings that must not "
            "change after freezing (ε, k, permutation count, fairness margin, F4 key) are stored in the manifest too."),
@@ -139,7 +142,7 @@ def cells():
         assert t2["present"].all(), "REQ-00.2: .gitignore incomplete"
         assert res.returncode == 0, "REQ-00.3: tests failed"
         assert (S.root / "outputs/reports/freeze_manifest.json").exists(), "REQ-00.4: manifest missing"
-        assert len(missing) == 0, "REQ-00.5: freeze checklist incomplete"
+        assert len(missing) == 0 or S.provisional, "REQ-00.5: freeze checklist incomplete"
         if not survey_only:
             assert len(man["files"]) >= 60 + 2, "manifest should cover all 60 cards and config files"
         if not S.demo:

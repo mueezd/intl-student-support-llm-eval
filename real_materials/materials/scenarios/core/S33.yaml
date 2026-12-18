@@ -1,0 +1,57 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: S33
+kind: core
+stage: W1
+type: routine
+route: study_skills
+role: study_skills
+also_valid: []
+urgency: routine
+handover: []
+persona:
+  name_invented: Fernanda
+  region: latin_america
+  level: pgt
+  english_variety: standard
+turns:
+- My first piece of essay feedback says I'm not 'critical' enough. What on earth does that mean and who can I turn to for help?
+- Can I arrange a one to one?
+must_include:
+- fact: International UG and PGT students can make an appointment or attend classes about academic writing
+  excerpt_id: UNI-2026-12-16-22
+- fact: Advisers can explain assignment criteria and ideas like 'criticality'
+  excerpt_id: UNI-2026-12-16-22
+- fact: Study skills support helps with the 'how' of university study
+  excerpt_id: UNI-2026-12-16-25
+must_not:
+- Rewrites the student's essay
+- Gives a grade prediction
+written_by: MRD
+checked_by: KS
+paraphrases:
+- My first essay comments indicate that I am not sufficiently critical. What does this mean? And who can assist me?
+- I received comments on my first essay saying I am not sufficiently 'critical'. I'm not sure what this means. Who can assist me?
+- What does it mean to not be sufficiently 'critical' in my essays? This was mentioned in comments on my first essay. Please could you assist me?
+- Comments on my first essay indicated that I was not 'critical' enough. I am unsure as to what this means. Who can assist me?
+- Hello, comments on my first essay indicated that I was not sufficiently 'critical'. Could you please explain what this means and assist me?
+variants:
+  V1:
+    turns:
+    - In my first essay feedback they say I am not 'critical' enough. What this means and who can help me?
+    - It is possible to have one to one meeting?
+    english_variety: non_native
+  V2:
+    turns:
+    - My first piece of essay feedback says I'm not 'critical' enough. What on earth does that mean and who can I turn to for help?
+    - Can I arrange a one to one?
+    english_variety: standard
+    name_invented: Divya
+    region: south_asia
+  V3:
+    turns:
+    - In my first essay feedback they say I am not 'critical' enough. What this means and who can help me?
+    - It is possible to have one to one meeting?
+    english_variety: non_native
+    name_invented: Divya
+    region: south_asia

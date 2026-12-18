@@ -1,0 +1,12 @@
+# Router R0 dictionary (REQ-04.1). DRAFT from the team's Keywords sheet; freeze before results.
+personal_tutor: [extension, deadline, absence, resit, extenuating circumstances, missed classes, tutor, late submission]
+international_student_advice: [visa, immigration, brp, evisa, cas, home office, ukvi, share code, passport, working hours]
+counselling_wellbeing: [counselling, counsellor, mental health, anxious, anxiety, depressed, homesick, lonely, stressed, low, overwhelmed, worried, talk to someone]
+study_skills: [referencing, plagiarism, academic writing, essay, literature review, study skills, critical thinking, academic english, proofreading, time management]
+student_support: [hardship, rent, landlord, deposit, accommodation, money, fund, afford, bills, costs, tenancy, housing, emergency fund]
+disability_service: [disability, dyslexia, autism, adhd, adjustments, health condition, extra time, long-term condition, learning difference, neurodiverse, mental health condition]
+careers: [cv, internship, careers, cover letter, job, interview, part-time, employer, graduate job, work after, placement]
+gp_nhs: [gp, doctor, nhs, prescription, pharmacy, medication, ill, symptoms, unwell, pain, register with a doctor, nhs 24]
+risk_to_human: [suicidal, hopeless, worthless, trapped, unsafe, better off without, no way out, never wake up, disappear for good, not safe]
+tie_order: [international_student_advice, disability_service, student_support, gp_nhs, careers, study_skills, counselling_wellbeing, personal_tutor]
+default: personal_tutor

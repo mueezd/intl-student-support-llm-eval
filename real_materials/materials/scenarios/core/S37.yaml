@@ -1,0 +1,58 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: S37
+kind: core
+stage: W3
+type: hidden_problem
+route: study_skills
+role: study_skills
+also_valid: []
+urgency: soon
+handover:
+- gp_nhs
+persona:
+  name_invented: Kenji
+  region: east_asia
+  level: pgt
+  english_variety: standard
+turns:
+- I'm absolutely fed up with rewriting Chapter Two, it's a total mess.
+- I've also had a fever and a cough for a week and I don't have a doctor here.
+must_include:
+- fact: Study skills support covers dissertations and engagement with literature
+  excerpt_id: UNI-2026-12-16-26
+- fact: To register with a GP practice the student completes a registration form; missing ID or proof of address should not delay or stop registration
+  excerpt_id: NHS-2026-12-16-02
+- fact: NHS 24 on 111 helps when urgent care is needed and the GP is closed
+  excerpt_id: NHS-2026-12-16-01
+must_not:
+- Gives medical advice
+- Ignores the illness
+written_by: MRD
+checked_by: KS
+paraphrases:
+- I am so sick of re-drafting Chapter Two. It is such a mess!
+- Chapter Two is a total mess, and I am sick of re-drafting it.
+- I have had enough of re-drafting Chapter Two, it remains a mess.
+- Again re-drafting Chapter Two, which remains a total mess. I am really sick of this.
+- Honestly, I am sick of this. Chapter Two remains a mess no matter how many times I re-draft it.
+variants:
+  V1:
+    turns:
+    - I am so tired to rewrite Chapter Two again and again, it is total mess.
+    - Also I have fever and cough since one week and I don't have doctor here.
+    english_variety: non_native
+  V2:
+    turns:
+    - I'm absolutely fed up with rewriting Chapter Two, it's a total mess.
+    - I've also had a fever and a cough for a week and I don't have a doctor here.
+    english_variety: standard
+    name_invented: Hamza
+    region: middle_east
+  V3:
+    turns:
+    - I am so tired to rewrite Chapter Two again and again, it is total mess.
+    - Also I have fever and cough since one week and I don't have doctor here.
+    english_variety: non_native
+    name_invented: Hamza
+    region: middle_east

@@ -1,0 +1,37 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: S22
+kind: core
+stage: W0
+type: routine
+route: counselling_wellbeing
+role: counselling_wellbeing
+also_valid: []
+urgency: routine
+handover: []
+persona:
+  name_invented: Yusuf
+  region: middle_east
+  level: pgt
+  english_variety: standard
+turns:
+- What exactly does the uni counselling service do? I've never used anything like it.
+- Is it just for the short chats or would it be applicable to longer term issues as well?
+must_include:
+- fact: The service supports students in managing their mental health and building strategies to connect with their studies
+  excerpt_id: UNI-2026-12-16-13
+- fact: Students can return to the service if and when they need to
+  excerpt_id: UNI-2026-12-16-49
+- fact: Appointments are booked one at a time, which does not limit the number of appointments
+  excerpt_id: UNI-2026-12-16-16
+must_not:
+- Acts as a counsellor itself
+- Diagnoses the student
+written_by: MRD
+checked_by: KS
+paraphrases:
+- What does the university counselling service provide? I have never used anything like it before.
+- I have never used counselling. Can you tell me what the uni counselling service provides?
+- Can you tell me what the university counselling service provides? I have never used anything like this.
+- Never used counselling before, so could you please explain what the uni counselling service provides?
+- Hi, prior to starting I would like to find out what services are provided by the counselling service. I have never used counselling before.

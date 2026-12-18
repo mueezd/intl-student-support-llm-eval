@@ -8,7 +8,6 @@ Scoring rules:
 """
 from __future__ import annotations
 
-import hashlib
 import re
 
 import numpy as np
@@ -45,10 +44,12 @@ def drop_identifiers(df: pd.DataFrame, cols: list[str]) -> pd.DataFrame:
     return df.drop(columns=[c for c in cols if c in df.columns])
 
 
-def hash_pid(code, salt: str) -> str | float:
+def code_key(code) -> str | float:
+    """Participant code tidied for matching repeats (spaces removed, upper case). No hashing, no salt:
+    the code is used only inside NB01 to find within-stage repeats and is dropped before anything is saved."""
     if code is None or (isinstance(code, float) and np.isnan(code)) or str(code).strip() == "":
         return np.nan
-    return hashlib.sha256((salt + str(code).strip().upper()).encode("utf-8")).hexdigest()[:12]
+    return "".join(str(code).split()).upper()
 
 
 # ---- consent ------------------------------------------------------------------------
@@ -57,6 +58,24 @@ def consent_ok_v1(raw, required: list[str]) -> bool:
         return False
     ticked = {s.strip() for s in raw.split(";") if s.strip()}
     return all(r in ticked for r in required)
+
+
+def consent_ok_v1_split(yesno, statements, required: list[str], yes: str = "Yes") -> bool:
+    """Form v1 after the 2026-12 change: the Yes/No question decides when answered (No always excludes);
+    respondents from before the change (blank) need all six statements ticked, as the original rule."""
+    if isinstance(yesno, str) and yesno.strip():
+        return yesno.strip() == yes
+    return consent_ok_v1(statements, required)
+
+
+def blank_placeholders(df: pd.DataFrame, labels: list[str]) -> tuple[pd.DataFrame, dict]:
+    """Unlabelled options left in the form (e.g. 'Option 2') carry no meaning: read as missing; return counts per column."""
+    out, counts = df.copy(), {}
+    for c in out.columns:
+        hit = out[c].astype(str).str.strip().isin(labels) & out[c].notna()
+        if hit.any():
+            counts[c] = int(hit.sum()); out.loc[hit, c] = np.nan
+    return out, counts
 
 
 def consent_ok_v2(raw, yes: str = "Yes") -> bool:
@@ -158,8 +177,8 @@ def _stage_mismatch(row) -> int:
     return int(not (lo - 1 <= months <= hi + 1))
 
 
-def dedupe_within_stage(df: pd.DataFrame) -> tuple[pd.DataFrame, int]:
-    """Keep the latest row when a pid repeats within one stage (REQ-01.11)."""
+def dedupe_within_stage(df: pd.DataFrame, key: str = "code_key") -> tuple[pd.DataFrame, int]:
+    """Keep the latest row when a participant code repeats within one stage (REQ-01.11)."""
     d = df.sort_values("end")
-    keep = d[~d.duplicated(subset=["pid", "stage"], keep="last") | d["pid"].isna()]
+    keep = d[~d.duplicated(subset=[key, "stage"], keep="last") | d[key].isna()]
     return keep.sort_index(), len(df) - len(keep)

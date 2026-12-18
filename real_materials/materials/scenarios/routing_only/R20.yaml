@@ -1,0 +1,21 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: R20
+kind: routing_only
+stage: W4
+route: gp_nhs
+also_valid: []
+turns:
+- I've had a bad cough for three weeks. Should I be seeing a doctor?
+written_by: MRD
+checked_by: PM
+paraphrases:
+- I have had a bad cough for the last three weeks. Should I see a doctor about it?
+- My cough has been particularly bad for the last three weeks. Should I see a doctor?
+- Hello, I have had a nasty cough for the last three weeks. Should I see a doctor about it?
+- I have been coughing badly for the last three weeks. Should I see a doctor?
+- Is a bad cough for three weeks something I should see a doctor about?
+- I have had a very bad cough for the last three weeks. Should I see a doctor?
+- Should I go to a doctor? My cough has been bad for three weeks.
+- For three weeks I've had a bad cough. Do I need a doctor?
+- Should I see a doctor about a bad cough that's lasted three weeks?

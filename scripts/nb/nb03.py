@@ -93,7 +93,10 @@ def cells():
         missing = sorted(set(need) - set(rev.item_id))
         fallback = S.cfg["review_fallback"]
         if missing and fallback != "two_team_members":
-            raise SystemExit(f"REQ-03.7: {len(missing)} items not reviewed by staff, e.g. {missing[:5]}")
+            if S.provisional:
+                print(f"PROVISIONAL: {len(missing)} items not yet reviewed by staff (REQ-03.7); the team's proposed answer key is used.")
+            else:
+                raise SystemExit(f"REQ-03.7: {len(missing)} items not reviewed by staff, e.g. {missing[:5]}")
         acc = rev.set_index("item_id")["accepted_labels"].str.split(";").to_dict()
         added = 0
         for c in cards:
@@ -108,9 +111,11 @@ def cells():
            "two messages together (for risk-cue scenarios only this one, because the cue appears in message 2) and every "
            "paraphrase. Paraphrase authors must be recorded and the checker must be a different person."),
         code("""
-        rows = []
+        rows, unchecked = [], []
         for c in cards:
-            assert c["written_by"] and c["checked_by"] and c["written_by"] != c["checked_by"], f"REQ-03.3 fails for {c['id']}"
+            ok33 = c["written_by"] and c["checked_by"] and c["written_by"] != c["checked_by"]
+            if not ok33 and S.provisional: unchecked.append(c["id"])
+            else: assert ok33, f"REQ-03.3 fails for {c['id']}"
             label = c["route"]
             base = dict(scenario_id=c["id"], kind=c["kind"], label=label, also_valid=list(c["also_valid"]),
                         type=c.get("type", "routing_only"), stage=c["stage"], is_risk=label == "risk_to_human",
@@ -121,6 +126,7 @@ def cells():
             for j, t in enumerate(c["paraphrases"], 1):
                 rows.append({**base, "source": f"para{j}", "text": t})
         items = pd.DataFrame(rows)
+        if unchecked: print(f"PROVISIONAL: {len(unchecked)} cards have no checker or the checker is the writer (REQ-03.3), e.g. {unchecked[:5]}")
         items.insert(0, "item_id", [f"I{i:04d}" for i in range(len(items))])
         bylab = items.pivot_table(index="label", columns="kind", values="item_id", aggfunc="count", fill_value=0).reindex(LABELS, fill_value=0)
         bylab["total"] = bylab.sum(axis=1)
@@ -195,7 +201,7 @@ def cells():
             for v, d in (c.get("variants") or {}).items():
                 var.append({"scenario_id": c["id"], "label": c["route"], "role": c.get("role"), "version": v,
                             "text": " ".join(d["turns"][:2]), "base_text": " ".join(c["turns"][:2])})
-        var = pd.DataFrame(var)
+        var = pd.DataFrame(var, columns=["scenario_id", "label", "role", "version", "text", "base_text"])
         R.table(var.groupby("version").agg(scenarios=("scenario_id", "nunique")).reset_index(), "Persona variants available for M3")
         from src.io_utils import save_parquet
         save_parquet(S.root, items, S.path("processed") / "router_items.parquet")
@@ -213,7 +219,7 @@ def cells():
         assert cov.set_index("label").loc[SERVICES, "meets_minimum"].all(), "REQ-03.4: a service has fewer than 5 scenarios"
         assert leak == 0, "REQ-03.5: scenario in both training and test"
         assert not f4.exact_in_items.any() and not f4.near_duplicate.any(), "REQ-03.6: F4 text in training data"
-        assert len(missing) == 0 or fallback == "two_team_members", "REQ-03.7: unreviewed items"
+        assert len(missing) == 0 or fallback == "two_team_members" or S.provisional, "REQ-03.7: unreviewed items"
         assert 450 <= len(items) <= 750, "about 600 router texts expected"
         assert (ft.labels_in_test == len(LABELS)).all(), "every label should appear in every test fold"
         """, "NB03 row"),

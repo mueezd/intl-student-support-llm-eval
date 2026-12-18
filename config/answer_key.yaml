@@ -51,6 +51,7 @@ survey_option_map:
   "GP or NHS": gp_nhs
   "Friends or family": friends_family
   "AI chatbot": ai_chatbot
+  "An AI chatbot": ai_chatbot
   "I would not seek help": would_not_seek_help
   "I don't know": dont_know
 

@@ -35,6 +35,11 @@ PROMPTS = {
 
 
 def pre():
+    real = [p for p in (ROOT / "materials").rglob("*.yaml")
+            if p.read_text(encoding="utf-8", errors="ignore").splitlines()[:1] and "DEMO" not in p.read_text(encoding="utf-8", errors="ignore").splitlines()[0]]
+    if real:
+        raise SystemExit(f"materials/ holds {len(real)} non-demo files (e.g. {real[0].name}): demo data would be mixed with real "
+                         "materials. Use a fresh copy of the project for the demo.")
     cfg = load_yaml(ROOT / "config/config.yaml")
     key = load_yaml(ROOT / "config/answer_key.yaml")
     seed = int(cfg["seed"])

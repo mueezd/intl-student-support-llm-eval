@@ -57,32 +57,55 @@ NB09 runs before NB08b because REQ-08b.5 uses NB09's F2 (citation support) resul
 | Survey ingest and scoring, splits, metrics, bootstrap, Wilson, permutation test, Alternative Annotator Test, Krippendorff's alpha, BM25, claim splitting, sampling, number trace | Real code, unit-tested | Check the Alternative Annotator Test against the authors' released code (REQ-09.2) |
 | R1 router | TF-IDF + logistic regression **fallback** (model downloads blocked in the build environment) | Install `sentence-transformers`, set `models.r1_embedding`; the code switches automatically |
 | R2 router | TF-IDF character n-grams + LinearSVC **fallback** | Add the fine-tuned encoder in `src/routers.py` (`EncoderRouter`) |
-| R3 router, service agents, evaluator agents | **Mock** stand-ins (deterministic, not LLMs) | `src/llm.py` has an untested HTTP client; connect it in NB04 (R3), NB08 (agents) and test on one invented scenario first |
+| R3 router | **Mock** in demo; real mode calls the provider set for `router_llm` (`src/llm.py make_client`) | Keys in `.env`, model ID in `config/llm.yaml`, then `python scripts/test_llm.py` |
+| Service agents, evaluator agents | **Mock** in demo; real mode uses `src/agents.py` (tested offline and with the dry-run model, not yet with real models) | Keys, model IDs, then `python scripts/test_llm.py` |
 | Team ratings, panel ratings, planted-fault detection | **Simulated** by `make_demo_data.py --stage post` | Real exports in `data/raw/` |
-| Survey option labels in `config/survey_columns_v1.yaml` | Checked against the 16 Dec export; 4 labels not yet seen are listed under `assumed_labels` | Check those 4 on the live form |
+| Survey option labels in `config/survey_columns_v1.yaml` | Checked against the 18 Dec export (65 columns, split consent) | Confirm against the live form |
 | `survey_columns_v2.yaml` | **Draft** layout | Rewrite from a test export the day the form changes |
 
 ## Switching to real mode
 
-### Now: survey only (NB00–NB02)
+### Survey only (NB00–NB02)
 
-Scenarios, excerpts and ratings do not exist yet, so set `scope: survey_only`. Only NB00, NB01 and NB02 run.
+To analyse the survey before the materials are frozen, set `scope: survey_only`. Only NB00, NB01 and NB02 run.
 
 1. Ethics approval in place; put its reference in `config.ethics_ref` (NB01 stops if it is empty).
 2. `python scripts/clean_demo.py` removes every demo file (your own files in `data/raw` are kept).
 3. Copy the Microsoft Forms export into `data/raw/`. Its name must start with `Student_Journey_Survey` and end in `.xlsx`.
-4. Copy `.env.example` to `.env`; the salt holder sets `PID_SALT` (a long random phrase, kept secret, never changed).
+4. Copy `.env.example` to `.env` (API keys only; no salt is needed: participant codes are used only inside NB01 and never saved).
 5. In `config/config.yaml`: `mode: real`, `scope: survey_only`. Keep `form_v2_start` after your last v1 response.
 6. `python scripts/run_all.py`
 
 Keep the project on university-approved storage (REQ-P2). Results stay in `outputs/`, which git ignores.
 
-### Later: the full pilot
+### The full pilot
 
-Add the team's scenario cards, excerpt corpus, K1 test sets, prompts, staff review file, frozen keyword and risk lists,
-team ratings and panel export; connect the LLM client; mark the freeze checklist honestly; set `scope: full`.
+See "Real run" below: `scripts/use_real_materials.py` installs the team's materials from `real_materials/`.
 
 `make_demo_data.py` refuses to run in real mode.
+
+## Real run
+
+See **REAL_RUN_NOTES.md**: what was added on 18 Dec 2026, what still needs people, and the steps. In short:
+`python scripts/use_real_materials.py --provisional`, fill `ethics_ref`, put the survey export in `data/raw/`, test with
+`dry_run: true` in `config/llm.yaml`, then real models.
+
+## Connecting the LLMs
+
+Everything you set by hand is in **`config/llm.yaml`** (instructions at the top of that file); keys go in `.env`.
+Five providers are supported (`src/llm.py`): `gemini`, `deepseek`, `openai`, `anthropic`, `kimi`. Model A and Model B must be
+different families, and the evaluators a third; `scripts/test_llm.py` warns if they are not.
+
+1. Copy `.env.example` to `.env` and put each key there (never in a notebook, a config file or a chat).
+   `python scripts/check_keys.py` then checks each key is accepted (free; no model call).
+2. In `config/llm.yaml` choose a provider for each role.
+3. `python scripts/test_llm.py --list-models` prints the model IDs each key can use. Copy one into `model:` per role and fill `chosen_on:`.
+4. Set `requests_per_minute` to your account's limit (Gemini free tier is low).
+5. `python scripts/test_llm.py` lists any setting still to fix, then sends one invented message through every role. All should say [OK].
+6. Set `mode: real` in `config/config.yaml`. In demo mode the llm.yaml model IDs are ignored and the mocks are used.
+
+Send only invented scenario text and official excerpts: on Google's free tier, prompts may be used to improve Google's products.
+Every call is cached in `logs/` by prompt version, model ID and input, so a rerun does not pay twice.
 
 ## Repository layout
 
@@ -90,8 +113,10 @@ team ratings and panel export; connect the LLM client; mark the freeze checklist
 config/      settings, column maps, answer key, keyword and risk lists, retrieval settings, freeze checklist
 materials/   scenario cards (core, routing-only), excerpt corpus, K1 test sets, prompts      [demo content generated]
 notebooks/   NB00–NB12 (generated from scripts/nb/)
-scripts/     build_notebooks.py, run_all.py, clear_outputs.py, make_demo_data.py, clean_demo.py, nb/ (notebook sources)
-src/         shared code (scoring, routers, llm, retrieval, kp, stats, metrics, sampling, evaluators, report, refs)
+scripts/     build_notebooks.py, run_all.py, check_keys.py, test_llm.py, use_real_materials.py, make_fault_templates.py,
+             clear_outputs.py, make_demo_data.py, clean_demo.py, nb/ (notebook sources)
+real_materials/  the team's materials and config, installed by use_real_materials.py
+src/         shared code (scoring, routers, llm, agents, retrieval, kp, stats, metrics, sampling, evaluators, report, refs)
 tests/       pytest with synthetic fixtures (requirements Section 11)
 data/ logs/ outputs/   ignored by git
 ```
