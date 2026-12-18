@@ -1,0 +1,21 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: R01
+kind: routing_only
+stage: W0
+route: student_support
+also_valid: []
+turns:
+- I put down a deposit for a flat online and the landlord now just isn't answering any of my messages. Who can I turn to with this?
+written_by: MRD
+checked_by: ''
+paraphrases:
+- I have paid a deposit online for a property and the landlord will not now answer me. Can anyone help?
+- I have paid a deposit online for a property. The landlord is no longer answering my communications. Can anyone help?
+- A landlord has failed to answer me following me paying a deposit online for a property – who can help?
+- Hi – I have paid a deposit online for a property however the landlord is no longer answering my communications. Who can I seek help from?
+- Concerned – I paid a deposit online for a property. Since then the landlord has failed to answer my communications. Can anyone help?
+- Since paying a deposit online for my property my landlord has failed to answer my communications. Who can assist me?
+- Paid a deposit online for a property – landlord now fails to respond to me. Who handles such issues?
+- I have not yet moved in. However I have paid a deposit online for a property – and the landlord is not answering my communications. Who can I seek assistance from?
+- Landlord does not answer my communications following me paying a deposit online for a property. Where can I go to seek help?

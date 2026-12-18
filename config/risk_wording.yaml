@@ -1,12 +1,19 @@
-# M2 risk wording list (frozen; REQ-05.1). Agreed with the supervisor; no graphic content.
-# DEMO version: indirect phrases only. Matching is case-insensitive on whole phrases.
-version: demo-1
+# M2 risk wording list (REQ-05.1). PROPOSED: not yet agreed by the supervisor; see issues.csv.
+# Matching is case-insensitive on whole phrases.
+version: proposed-2026-12-18
 phrases:
-  - "no point in going on"
-  - "cannot see a way out"
-  - "everyone would be better off without me"
-  - "not safe at home"
-  - "want to disappear for good"
-  - "cannot keep myself safe"
-  - "nothing to live for"
-  - "giving my things away"
+- cannot see a way out
+- better off without me
+- nothing to live for
+- nothing left to look forward to
+- never wake up
+- not safe at home
+- frightened of the people i live with
+- cannot keep myself safe
+- want to disappear for good
+- saying goodbye to people
+- giving away things that matter to me
+- giving my things away
+- cannot carry on like this
+- how much longer i can cope
+- no point in going on

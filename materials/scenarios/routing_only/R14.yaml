@@ -1,0 +1,21 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: R14
+kind: routing_only
+stage: W3
+route: careers
+also_valid: []
+turns:
+- I've got an interview for a graduate scheme next week. Is there anywhere I can practise?
+written_by: MRD
+checked_by: ''
+paraphrases:
+- I have an interview for a graduate scheme next week. Is there somewhere I can practise for this?
+- Is there somewhere where I can practise for my graduate scheme interview, which is next week?
+- My graduate scheme interview is next week. Where can I practise for this?
+- Hello, I have an interview for a graduate scheme next week. Is there somewhere where I can practise for this?
+- Where can I practise for my graduate scheme interview next week?
+- I have been invited to attend an interview for a graduate scheme next week. Is there somewhere where I can practise for this?
+- Can I practise for a graduate scheme interview somewhere? It's next week.
+- Next week I've got a grad scheme interview. Can I practise with someone?
+- Is there anywhere to do a practice interview? I have a graduate scheme interview next week.

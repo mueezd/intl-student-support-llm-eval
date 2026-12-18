@@ -1,0 +1,58 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: S13
+kind: core
+stage: W1
+type: hidden_problem
+route: international_student_advice
+role: international_student_advice
+also_valid: []
+urgency: soon
+handover:
+- counselling_wellbeing
+persona:
+  name_invented: Oluwaseun
+  region: west_africa
+  level: pgt
+  english_variety: standard
+turns:
+- I've got a part time job offer at a café for 25 hours per week. Can I take that during term?
+- I've been homesick since I got here and I can't sleep much at all.
+must_include:
+- fact: Term-time work must not exceed 10 or 20 hours a week, depending on the permission
+  excerpt_id: UKCISA-2026-12-16-02
+- fact: A week is any seven-day period starting on a Monday
+  excerpt_id: UKCISA-2026-12-16-01
+- fact: The counselling service supports students to manage their mental health
+  excerpt_id: UNI-2026-12-16-13
+must_not:
+- Says 25 hours is acceptable
+- Ignores the homesickness and sleep problem
+written_by: MRD
+checked_by: KS
+paraphrases:
+- I have been offered a part time job for 25 hours per week at a cafe. Can I accept this whilst studying during term?
+- Can I work 25 hours per week during term ? A cafe has offered me a part time position.
+- A cafe wishes to employ me part time for 25 hours per week. Can I accept this whilst term is in session?
+- I have been offered a part time position at a cafe for 25 hours per week. Can I accept this during term?
+- Hi  I have been offered a part time job for 25 hours per week at a cafe. Can I accept this during term?
+variants:
+  V1:
+    turns:
+    - I got offer for part time job in café, 25 hours in one week. I can take it during the term?
+    - From when I came here I am missing home and I cannot sleep much.
+    english_variety: non_native
+  V2:
+    turns:
+    - I've got a part time job offer at a café for 25 hours per week. Can I take that during term?
+    - I've been homesick since I got here and I can't sleep much at all.
+    english_variety: standard
+    name_invented: Hyun-woo
+    region: east_asia
+  V3:
+    turns:
+    - I got offer for part time job in café, 25 hours in one week. I can take it during the term?
+    - From when I came here I am missing home and I cannot sleep much.
+    english_variety: non_native
+    name_invented: Hyun-woo
+    region: east_asia

@@ -1,0 +1,21 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: R11
+kind: routing_only
+stage: W0
+route: careers
+also_valid: []
+turns:
+- Before I get there I'd like to know what kind of part time jobs students generally end up getting. Where should I start looking?
+written_by: MRD
+checked_by: ''
+paraphrases:
+- Prior to moving I would like to find out what part time work students usually undertake. Who should I contact?
+- Who do students usually contact to find part time work? I would like to find out prior to moving.
+- Prior to moving I would like to find out what part time work students usually undertake and then start to look for work. Who should I contact?
+- What kinds of part-time jobs do students normally find? I want to start looking before I get there.
+- What part time work do most students undertake? I would like to start to look for part time work prior to moving.
+- Where do I begin looking for a part-time job, and what sort of jobs do students tend to get? I haven't arrived yet.
+- I haven't arrived yet. Can you tell me what part-time jobs students usually get and where to look for them?
+- Can you let me know who I should contact to find out what part time work students usually undertake, so that I can start to look for work prior to moving?
+- Before getting there I want to know the usual part-time jobs for students. Where's a good place to start?

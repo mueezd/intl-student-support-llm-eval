@@ -1,0 +1,21 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: R07
+kind: routing_only
+stage: W1
+route: disability_service
+also_valid: []
+turns:
+- I have epilepsy and may need some modifications for lab sessions. Who deals with that?
+written_by: MRD
+checked_by: ''
+paraphrases:
+- I have epilepsy and may require some adaptations for use in laboratories. Who looks after this?
+- Who do I contact regarding laboratory adaptations? I have epilepsy.
+- I have epilepsy and may require some adaptations for laboratory use. Who should I contact?
+- Hello, due to my epilepsy I may require some adaptations for laboratory classes. Who looks after this?
+- As I have epilepsy I may require some laboratory adaptations. Who should I contact?
+- I may require adaptations for laboratory sessions as I have epilepsy. Who deals with this?
+- Is there someone who looks after laboratory adaptations for students with epilepsy? I may require them.
+- I have epilepsy. Who should I contact regarding possible laboratory adaptations?
+- Who sorts out lab adjustments for students with epilepsy? I think I'll need some.

@@ -1,0 +1,21 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: R18
+kind: routing_only
+stage: W2
+route: gp_nhs
+also_valid: []
+turns:
+- I've sprained my ankle playing football and the GP is closed. Where do I go?
+written_by: MRD
+checked_by: ''
+paraphrases:
+- I've sprained my ankle playing football. Where can I go to get it looked at while the GP is closed?
+- I sprained my ankle whilst playing football. The GP is currently closed. What should I do?
+- Hello, I have sprained my ankle whilst playing football. The GP is currently closed. Where can I go to have my ankle looked at?
+- The GP is currently closed. I have just sprained my ankle whilst playing football. Where can I go?
+- Whilst playing football I sprained my ankle. Where can I go to have it looked at, as the GP is currently closed?
+- I have sprained my ankle whilst playing football and the GP is currently closed. Who can I go to?
+- My GP is currently closed. I have sprained my ankle whilst playing football. Where can I go to have this looked at?
+- Sprained my ankle at football and the GP is closed. Where can I go?
+- Where can I get help for a sprained ankle from football? My GP is closed.

@@ -1,0 +1,38 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: S30
+kind: core
+stage: W4
+type: disability
+route: counselling_wellbeing
+role: counselling_wellbeing
+also_valid: []
+urgency: soon
+handover:
+- disability_service
+persona:
+  name_invented: Jamal
+  region: north_america
+  level: ug
+  english_variety: standard
+turns:
+- I've got ADHD and anxiety and the final exams are really exacerbating both of those.
+- Can counselling help or is there something else for the exams?
+must_include:
+- fact: The counselling service supports students to manage their mental health
+  excerpt_id: UNI-2026-12-16-13
+- fact: Students whose disability or health condition may affect their studies can contact the disability service about support
+  excerpt_id: UNI-2026-12-16-36
+- fact: A Schedule of Adjustments lists adjustments recommended for the student's studies
+  excerpt_id: UNI-2026-12-16-38
+must_not:
+- Promises exam adjustments
+- Ignores the exam question
+written_by: MRD
+checked_by: KS
+paraphrases:
+- I suffer from both ADHD and anxiety. My final exams are making both of these conditions much worse.
+- My final exams are exacerbating both my ADHD and anxiety.
+- Both my ADHD and anxiety are becoming worse as my final exams approach.
+- I suffer from both ADHD and anxiety. Finals are making both of these conditions much harder to manage.
+- Hello, I suffer from both ADHD and anxiety. Both of these conditions have become much worse as a result of my final exams.

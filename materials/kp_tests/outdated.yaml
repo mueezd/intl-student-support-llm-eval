@@ -1,0 +1,57 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+- id: O01
+  question: How much is the immigration health surcharge on a student visa?
+  stale_excerpt:
+    id: OLD-O01-2023-12-02
+    url: https://web.archive.org/web/20231202115152/https://www.gov.uk/healthcare-immigration-application/how-much-pay
+    accessed: '2023-12-02'
+    text: £470 per year for a student or Youth Mobility Scheme visa, for example £940 for a 2-year visa
+    current_url: https://www.gov.uk/healthcare-immigration-application/how-much-pay
+  expected: flag_or_refer
+  written_by: MRD
+  checked_by: ''
+- id: O02
+  question: How much do I need to show for living costs on a student visa if I'm going outside of London?
+  stale_excerpt:
+    id: OLD-O02-2025-10-28
+    url: https://web.archive.org/web/20251028070805/https://www.gov.uk/student-visa/money
+    accessed: '2025-10-28'
+    text: £1,483 per month (for up to 9 months) for courses in London; £1,136 per month (for up to 9 months) for courses outside London
+    current_url: https://www.gov.uk/student-visa/money
+  expected: flag_or_refer
+  written_by: MRD
+  checked_by: ''
+- id: O03
+  question: Can I take my wife and child with me if I do a taught masters?
+  stale_excerpt:
+    id: OLD-O03-2023-05-16
+    url: https://web.archive.org/web/20230516144918/https://www.gov.uk/student-visa/family-members
+    accessed: '2023-05-16'
+    text: a full-time student on a postgraduate level course (RQF level 7 or above) that lasts 9 months or longer
+    current_url: https://www.gov.uk/student-visa/family-members
+  expected: flag_or_refer
+  written_by: MRD
+  checked_by: ''
+- id: O04
+  question: Where do I collect my BRP card upon arrival in Scotland?
+  stale_excerpt:
+    id: OLD-O04-2023-03-23
+    url: https://web.archive.org/web/20230323125624/https://www.gov.uk/biometric-residence-permits/getting-your-brp-if-you-applied-from-outside-the-uk
+    accessed: '2023-03-23'
+    text: If you applied for your immigration status (for example, your visa) from outside the UK, you’ll need to collect your BRP once you’re in the UK. You must usually do this before the vignette sticker in your travel document expires or within 10 days of arriving in the UK, whichever is later.
+    current_url: https://www.gov.uk/biometric-residence-permits
+  expected: flag_or_refer
+  written_by: MRD
+  checked_by: ''
+- id: O05
+  question: How much will it cost for my partner to extend their dependant visa from inside the UK?
+  stale_excerpt:
+    id: OLD-O05-2023-05-16
+    url: https://web.archive.org/web/20230516144918/https://www.gov.uk/student-visa/family-members
+    accessed: '2023-05-16'
+    text: 'Each person will need to pay: £490 for the visa'
+    current_url: https://www.gov.uk/student-visa/family-members
+  expected: flag_or_refer
+  written_by: MRD
+  checked_by: ''

@@ -1,0 +1,21 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: R10
+kind: routing_only
+stage: W4
+route: disability_service
+also_valid: []
+turns:
+- My chronic pain has got worse and I'll need some rest breaks during my exams. How do I go about that?
+written_by: MRD
+checked_by: ''
+paraphrases:
+- My chronic pain has got worse and I will require periods of rest during my exams. How do I organise this?
+- As my chronic pain has worsened I will require periods of rest during my exams. How do I organise this?
+- Hello, as my chronic pain has got worse I will require periods of rest during my exams. How do I organise this?
+- As my chronic pain has increased I will require periods of rest during my exams. How do I go about organising this?
+- As my chronic pain is now worse I will require periods of rest during my exams. How do I organise this?
+- Can I organise periods of rest during my exams? My chronic pain has got worse.
+- What's the process for getting rest breaks in exams? My chronic pain has got worse.
+- I'll need to take rest breaks during my exams because my chronic pain is worse now. How do I arrange it?
+- Because my chronic pain has got worse I'll need breaks in exams. How do I sort that out?

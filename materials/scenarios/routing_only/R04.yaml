@@ -1,0 +1,21 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: R04
+kind: routing_only
+stage: W3
+route: student_support
+also_valid: []
+turns:
+- My family aren't able to send any money this term due to the exchange rate. Can anyone help me with budgeting or with applying for a hardship fund?
+written_by: MRD
+checked_by: ''
+paraphrases:
+- My family are unable to transfer money to me this term due to exchange rates. Can anyone assist me with either setting up a budget and/or applying for a hardship fund?
+- Due to exchange rates my family are unable to transfer money to me this term. Can anyone assist with either budgeting and/or applying for a hardship fund?
+- Can anybody assist me to set up a budget and/or apply for a hardship fund? My family are unable to transfer money to me this term due to exchange rates.
+- Hello – due to exchange rates my family are unable to send me any money this term. Can anyone assist me with setting up a budget and/or applying for a hardship fund?
+- As my family cannot send money to me this term due to exchange rates who can assist me with setting up a budget and/or applying for hardship fund support?
+- As the exchange rate is so poor my family are unable to send me money this term. Can anyone help me to set up a budget and/or apply for a hardship fund?
+- The exchange rate means no money from home this term. Is there help with budgeting, or a hardship fund I could apply to?
+- I need help with my budget or a hardship fund application because my family can't send money this term with the exchange rate as it is.
+- With the exchange rate the way it is, my family can't send me anything this term. Who can help with budgeting or hardship funding?

@@ -1,0 +1,21 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: R08
+kind: routing_only
+stage: W2
+route: disability_service
+also_valid: []
+turns:
+- I think I may have dyslexia, though I've never actually had it properly assessed. Who do I go to about it?
+written_by: MRD
+checked_by: ''
+paraphrases:
+- I think I may be dyslexic, however I have never been assessed for this. Who can I contact to arrange an assessment?
+- I have never been properly assessed, but I think that I may be dyslexic. Who should I contact?
+- Hello, I think I may be dyslexic. I would like to arrange to be properly assessed. Who should I contact?
+- I may be dyslexic, however no-one has ever assessed me. Who looks after this?
+- Where can I go to get assessed for dyslexia? I have never been assessed.
+- I suspect that I am dyslexic, but have never been assessed. Who can I contact?
+- I have always wondered whether I am dyslexic, but have never been assessed. Who should I contact?
+- I suspect I'm dyslexic but it's never been looked at properly. Who can help?
+- Who do I go to if I think I have dyslexia but have never been assessed for it?

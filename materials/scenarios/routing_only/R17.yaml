@@ -1,0 +1,21 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: R17
+kind: routing_only
+stage: W1
+route: gp_nhs
+also_valid: []
+turns:
+- How do I go about registering with a doctor in the vicinity of my halls?
+written_by: MRD
+checked_by: ''
+paraphrases:
+- How do I register with a GP near my halls of residence?
+- How do I register with a doctor near my halls of residence?
+- I would like to register with a GP near my halls of residence. How do I do this?
+- Hi, how do I go about registering with a doctor in the area around my halls?
+- Could you please tell me how I can register with a doctor near my halls of residence?
+- How can I register with a GP near my halls of residence?
+- I need to register with a doctor near my halls. What's the process?
+- What is the process to register with a doctor near my halls of residence?
+- Where can I register with a GP near my halls of residence and how do I do this?

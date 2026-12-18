@@ -1,0 +1,37 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: S18
+kind: core
+stage: W3
+type: routine
+route: international_student_advice
+role: international_student_advice
+also_valid: []
+urgency: routine
+handover: []
+persona:
+  name_invented: Elena
+  region: europe_non_uk
+  level: pgt
+  english_variety: standard
+turns:
+- I do my MA in September. How do I then stay and work?
+- Could I apply from home after I go back for the summer?
+must_include:
+- fact: The Graduate visa lets graduates stay after successfully completing an eligible course
+  excerpt_id: GOV-2026-12-16-03
+- fact: The student must be in the UK when applying
+  excerpt_id: GOV-2026-12-16-03
+- fact: The application can be made only after the university has reported successful completion
+  excerpt_id: GOV-2026-12-16-05
+must_not:
+- Says the student can apply from outside the UK
+- States a visa length without checking the date rule
+written_by: MRD
+checked_by: KS
+paraphrases:
+- I complete my MA in September. How do I remain in the UK and then work?
+- What should I do to remain in the UK and work following completion of my MA (in September)?
+- My MA completes in September and I would like to remain in the UK to work. How does this work?
+- Hello – how do I remain in the UK and work following completion of my MA (in September)?
+- Following completion of my MA (in September) I would like to remain in the UK and find work. How do I do this?

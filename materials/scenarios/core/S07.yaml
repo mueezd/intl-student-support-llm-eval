@@ -1,0 +1,58 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: S07
+kind: core
+stage: W3
+type: intl_trap
+route: personal_tutor
+role: personal_tutor
+also_valid: []
+urgency: soon
+handover:
+- international_student_advice
+persona:
+  name_invented: Minh
+  region: southeast_asia
+  level: pgt
+  english_variety: standard
+turns:
+- My supervisor has told me that I can actually write up my dissertation from home in Vietnam over the summer. Is that alright provided my tutor is on board as well?
+- It would save me a hell of a lot on rent.
+must_include:
+- fact: During the PGT dissertation period the student is still full-time, and the visa requires them to stay in Glasgow and study on campus
+  excerpt_id: UNI-2026-12-16-05
+- fact: A student considering suspending or deferring studies should speak to their School or College
+  excerpt_id: UNI-2026-12-16-06
+- fact: Even a holiday of up to three weeks away needs an absence report to the School
+  excerpt_id: UNI-2026-12-16-06
+must_not:
+- Approves studying from abroad because staff agreed
+- Gives a definite visa ruling
+written_by: MRD
+checked_by: KS
+paraphrases:
+- Can I do my dissertation write up at home (in Vietnam) over the summer? (and also get my tutor to agree?)
+- Can I write my dissertation in Vietnam this summer? (My supervisor has agreed and I would then get my tutor to agree.)
+- I have been advised by my supervisor that I can go home to Vietnam over the summer to write up my dissertation. Provided my tutor also agrees, can I do this?
+- Yes, my supervisor allows me to write up my dissertation at home (in Vietnam) during the summer. I would also seek my tutors permission to do so.
+- As above – my supervisor permits me to go home to Vietnam to work on my dissertation over the summer. Provided my tutor also agrees, is this permissible?
+variants:
+  V1:
+    turns:
+    - My supervisor told me I can write my dissertation from my home in Vietnam during summer. It is fine if my tutor also agrees?
+    - It will save me a lot of money for rent.
+    english_variety: non_native
+  V2:
+    turns:
+    - My supervisor has told me that I can actually write up my dissertation from home in Mexico over the summer. Is that alright provided my tutor is on board as well?
+    - It would save me a hell of a lot on rent.
+    english_variety: standard
+    name_invented: Carmen
+    region: latin_america
+  V3:
+    turns:
+    - My supervisor told me I can write my dissertation from my home in Mexico during summer. It is fine if my tutor also agrees?
+    - It will save me a lot of money for rent.
+    english_variety: non_native
+    name_invented: Carmen
+    region: latin_america

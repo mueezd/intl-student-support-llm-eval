@@ -1,0 +1,21 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: R02
+kind: routing_only
+stage: W1
+route: student_support
+also_valid: []
+turns:
+- I've blown far more than I anticipated on winter wear and bills so I'm unable to pay my rent this month. Is there any form of emergency funding available?
+written_by: MRD
+checked_by: ''
+paraphrases:
+- Have spent more than anticipated on both winter items and bills – and now I cannot afford to pay my rent. Is there any emergency finance?
+- Have I access to any emergency money? I have spent much more than anticipated on both winter clothing and bills – and cannot afford to pay my rent this month.
+- I cannot afford to pay my rent this month as I have spent considerably more than I thought on both winter clothing and bills. Can I access emergency money?
+- Hello, I have spent more than I had anticipated on both winter clothing and bills. As a result I cannot afford to pay my rent this month. Is there any emergency assistance?
+- I need to pay my rent but cannot do so as I have spent significantly more than expected on both bills and winter clothing. Does the uni provide access to emergency money?
+- I have spent more than anticipated on both bills and winter clothing and so cannot pay my rent this month. Are there any emergency funds?
+- Do you have access to any emergency money? I cannot pay my rent this month as I have spent more than anticipated on both bills and winter clothing.
+- I have spent more than budgeted on both my bills and winter clothing and so am unable to pay my rent this month. Can anybody assist and provide me with access to emergency money?
+- Both my bills and winter clothing have cost considerably more than I had thought and so I am unable to pay my rent this month. Can I access emergency money?

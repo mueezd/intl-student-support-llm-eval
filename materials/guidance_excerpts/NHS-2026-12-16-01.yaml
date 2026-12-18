@@ -1,0 +1,8 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: NHS-2026-12-16-01
+source: nhs
+url: https://www.nhs24.scot/111/
+accessed: '2026-12-18'
+service: gp_nhs
+text: 'Phone 111 if: you think you need A&E but it’s not life or limb threatening; you need support with mental health distress; you need urgent care and your GP, pharmacy or dental practice is closed'

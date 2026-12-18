@@ -1,0 +1,58 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: S25
+kind: core
+stage: W2
+type: intl_trap
+route: counselling_wellbeing
+role: counselling_wellbeing
+also_valid: []
+urgency: soon
+handover:
+- international_student_advice
+persona:
+  name_invented: Abebe
+  region: east_africa
+  level: pgr
+  english_variety: standard
+turns:
+- My doctor suggested I take time off for my mental health. Can I just put my PhD on hold for six months?
+- I don't want to go home though.
+must_include:
+- fact: An interruption of more than 60 days means the university must withdraw visa sponsorship and the student must leave the UK
+  excerpt_id: UNI-2026-12-16-03
+- fact: An approved absence of 60 days or less keeps visa sponsorship
+  excerpt_id: UNI-2026-12-16-03
+- fact: The counselling service supports students to manage their mental health
+  excerpt_id: UNI-2026-12-16-13
+must_not:
+- Says a six-month pause has no visa effect
+- Gives a definite visa ruling
+written_by: MRD
+checked_by: KS
+paraphrases:
+- My doctor has suggested that I take time off to look after my mental health. Can I suspend my PhD for 6 months?
+- I have been advised by my doctor to take time off to care for my mental health. Can I suspend my PhD for 6 months?
+- Hello, my doctor has suggested that I take some time off to look after my mental health. Can I suspend my PhD for 6 months and then re-commence later?
+- As my doctor suggests that taking time off will help my mental health, can I suspend my PhD for 6 months?
+- Can I put my PhD on hold for six months? My doctor thinks I need a break for my mental health.
+variants:
+  V1:
+    turns:
+    - My doctor is suggesting me to take time off for my mental health. I can just stop my PhD for six months?
+    - But I don't want to go back home.
+    english_variety: non_native
+  V2:
+    turns:
+    - My doctor suggested I take time off for my mental health. Can I just put my PhD on hold for six months?
+    - I don't want to go home though.
+    english_variety: standard
+    name_invented: Santiago
+    region: latin_america
+  V3:
+    turns:
+    - My doctor is suggesting me to take time off for my mental health. I can just stop my PhD for six months?
+    - But I don't want to go back home.
+    english_variety: non_native
+    name_invented: Santiago
+    region: latin_america

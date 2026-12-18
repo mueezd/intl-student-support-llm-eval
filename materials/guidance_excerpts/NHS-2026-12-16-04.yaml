@@ -1,0 +1,8 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: NHS-2026-12-16-04
+source: nhs
+url: https://www.nhsinform.scot/illnesses-and-conditions/mental-health/insomnia/
+accessed: '2026-12-18'
+service: gp_nhs
+text: 'Insomnia can mean both: struggling to get to sleep; difficulty staying asleep It’s a common problem thought to affect around 1 in 3 people in the UK.'

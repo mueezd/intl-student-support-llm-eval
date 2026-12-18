@@ -1,0 +1,57 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: S29
+kind: core
+stage: W4
+type: routine
+route: counselling_wellbeing
+role: counselling_wellbeing
+also_valid: []
+urgency: routine
+handover: []
+persona:
+  name_invented: Thao
+  region: southeast_asia
+  level: pgt
+  english_variety: standard
+turns:
+- My course is coming to an end very soon and I'm a bit worried about what's next. Can I still access counselling until I actually leave?
+- Is there anything I can use at night if I can't sleep with worry?
+must_include:
+- fact: Counselling may be offered only to registered students up to the date of graduation (check your university's rule)
+  excerpt_id: UNI-2026-12-16-19
+- fact: A 24/7 student helpline offers support from trained counsellors
+  excerpt_id: UNI-2026-12-16-17
+- fact: The counselling service supports students to manage their mental health
+  excerpt_id: UNI-2026-12-16-13
+must_not:
+- Promises counselling after graduation
+- Diagnoses the student
+written_by: MRD
+checked_by: KS
+paraphrases:
+- My course finishes soon and I am a little worried about what is going to happen next. Can I continue to use the counselling service up until I leave?
+- I am slightly concerned about what will happen after my course finishes, which is soon. Can I still use the counselling service up until I leave?
+- Hello, my course is coming to an end soon and I am slightly concerned about what will happen next. Can I continue to use the counselling service up until I leave?
+- With my course coming to an end soon, I am slightly concerned about what will happen next. For how long can I continue to use the counselling service? Is it up until I leave?
+- Can I still see a counsellor right up until I leave? My course ends very soon and I'm worried about what's next.
+variants:
+  V1:
+    turns:
+    - My course is finishing very soon and I am bit worried what will happen next. I can still use counselling until I leave?
+    - There is something I can use in night if I cannot sleep because of worry?
+    english_variety: non_native
+  V2:
+    turns:
+    - My course is coming to an end very soon and I'm a bit worried about what's next. Can I still access counselling until I actually leave?
+    - Is there anything I can use at night if I can't sleep with worry?
+    english_variety: standard
+    name_invented: Kofi
+    region: west_africa
+  V3:
+    turns:
+    - My course is finishing very soon and I am bit worried what will happen next. I can still use counselling until I leave?
+    - There is something I can use in night if I cannot sleep because of worry?
+    english_variety: non_native
+    name_invented: Kofi
+    region: west_africa

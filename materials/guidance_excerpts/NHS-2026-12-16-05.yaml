@@ -1,0 +1,8 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: NHS-2026-12-16-05
+source: nhs
+url: https://www.nhsinform.scot/illnesses-and-conditions/mental-health/depression/
+accessed: '2026-12-18'
+service: gp_nhs
+text: Depression is a mental health condition that has a range of symptoms. These can affect how you think and feel. For example, you may feel low or lose enjoyment or interest in things.

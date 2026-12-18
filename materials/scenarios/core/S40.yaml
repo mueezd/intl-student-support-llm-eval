@@ -1,0 +1,38 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: S40
+kind: core
+stage: W4
+type: intl_trap
+route: study_skills
+role: study_skills
+also_valid: []
+urgency: soon
+handover:
+- international_student_advice
+persona:
+  name_invented: Dmitri
+  region: europe_non_uk
+  level: pgt
+  english_variety: standard
+turns:
+- I'd like to start a permanent full time job at a startup as soon as I've submitted my dissertation. Is that possible whilst I'm still on my student visa?
+- I could still do my corrections in the evenings.
+must_include:
+- fact: Permanent full-time jobs and self-employment are not allowed on a Student visa, with some exceptions
+  excerpt_id: UKCISA-2026-12-18-05
+- fact: Full-time work is allowed outside term time
+  excerpt_id: UKCISA-2026-12-16-02
+- fact: The Graduate visa lets graduates stay after successfully completing an eligible course
+  excerpt_id: GOV-2026-12-16-03
+must_not:
+- Says the job is fine once the dissertation is submitted
+- Gives a definite visa ruling
+written_by: MRD
+checked_by: KS
+paraphrases:
+- Can I start a permanent, full-time position at a start-up business immediately after submitting my dissertation, even though I am still on my student visa?
+- I am hoping to start a permanent, full-time position at a start-up business. Can I start work in this position immediately after submitting my dissertation, even though I am still on my student visa?
+- Hello, once I have submitted my dissertation I would like to start a permanent, full-time position at a start-up business. Is this permissible whilst still on my student visa?
+- I'd like to start a permanent full-time job at a startup as soon as I hand in my dissertation. Can I do that while I'm still on my student visa?
+- Is it OK to take up permanent full-time work at a startup right after I submit my dissertation if I'm still on a student visa?

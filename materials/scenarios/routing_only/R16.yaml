@@ -1,0 +1,21 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: R16
+kind: routing_only
+stage: W0
+route: gp_nhs
+also_valid: []
+turns:
+- I'm on medication daily. How do I get a prescription when I'm in Scotland?
+written_by: MRD
+checked_by: ''
+paraphrases:
+- I take medication daily. How do I get a prescription when I move to Scotland?
+- How do I obtain a prescription for my daily medication when I move to Scotland?
+- I take medication daily. How do I obtain a prescription for my medication in Scotland?
+- Hello, I take medication daily. How do I obtain prescriptions when I move to Scotland?
+- How do I obtain prescriptions in Scotland for my daily medication?
+- I need to obtain prescriptions for my daily medication. How do I do this when I move to Scotland?
+- Once I move to Scotland how do I obtain a prescription for my daily medication?
+- What's the process for getting a prescription in Scotland? I'm on daily medication.
+- I take medication daily. Who do I contact to obtain prescriptions in Scotland?
