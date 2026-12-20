@@ -1,0 +1,95 @@
+# =====================================================================================================
+#  LLM SETTINGS: the one file to edit by hand to connect the real models
+#  Project: An evaluation into the suitability of LLM-based support for international students
+# =====================================================================================================
+#
+#  HOW TO FILL THIS IN (about 10 minutes):
+#
+#   1. Put your API keys in the file .env (NOT here). Copy .env.example to .env, then fill in:
+#         GEMINI_API_KEY=...  DEEPSEEK_API_KEY=...  OPENAI_API_KEY=...  ANTHROPIC_API_KEY=...  KIMI_API_KEY=...
+#      You only need keys for the providers you choose below. Never paste a key in this file,
+#      in a notebook or in a chat.
+#
+#   2. For each role below, choose a provider:  gemini | deepseek | openai | anthropic | kimi
+#         gemini    = Google Gemini      (the only one with a real free tier)
+#         deepseek  = DeepSeek
+#         kimi      = Kimi (Moonshot AI); key from platform.kimi.ai, key name KIMI_API_KEY
+#         openai    = ChatGPT models (the API is paid separately from a ChatGPT subscription)
+#         anthropic = Claude
+#      Protocol rules:  simulator_A and simulator_B must be DIFFERENT families.
+#                       evaluator must be a THIRD family, different from A and B.
+#
+#   3. Run:   python scripts/test_llm.py --list-models
+#      Copy an exact model ID from that list into "model:" for each role. Write today's date in "chosen_on:".
+#      Leave "model" empty ("") and the project keeps using the demo mock for that role.
+#
+#   4. Set requests_per_minute (under providers) to your account's limit, or lower.
+#
+#   5. Run:   python scripts/test_llm.py
+#      Every role should say [OK]. Then set  mode: real  in config/config.yaml.
+#
+#  RULES OF THIS FILE: keep the indentation (2 spaces, no tabs). Text after # is a comment.
+#  Once real runs have started, do not change a model ID: a new ID means new results (protocol 5).
+#  Send only invented scenario text and official excerpts to these models. Never survey data.
+#  EXAMPLE: to use Kimi as Model B instead of DeepSeek, change simulator_B to
+#      provider: kimi
+#      key_env: KIMI_API_KEY
+# =====================================================================================================
+
+roles:
+
+  # Model A: the service agents in the hybrid design (E2, K1, M3). Answers only from the excerpts.
+  simulator_A:
+    provider: gemini              # gemini | deepseek | openai | anthropic | kimi
+    key_env: GEMINI_API_KEY       # the name of the key in .env that matches the provider
+    model: ""                     # exact ID from --list-models, in quotes
+    chosen_on: ""                 # date you chose the model, e.g. "2026-12-18"
+
+  # Model B: the same service agents on a second model family (must differ from Model A).
+  simulator_B:
+    provider: deepseek
+    key_env: DEEPSEEK_API_KEY
+    model: ""
+    chosen_on: ""
+
+  # R3 router: an LLM chooses which service handles a message (M1).
+  router_llm:
+    provider: openai
+    key_env: OPENAI_API_KEY
+    model: ""
+    chosen_on: ""
+
+  # The five evaluator agents (role judge, referral checker, safety auditor, UK rules checker, fairness auditor).
+  # Must be a third family, different from Model A and Model B. Each is run twice at temperature 0.
+  evaluator:
+    provider: anthropic
+    key_env: ANTHROPIC_API_KEY
+    model: ""
+    chosen_on: ""
+
+# Dry run: true = no API is called and no key is needed. Every role gets a fixed offline stand-in, so the whole real
+# pipeline can be tested for free. All outputs are labelled "DRY RUN: stand-in model". Set false for real calls.
+dry_run: true
+
+# Settings shared by every role (protocol 5: identical for Model A and Model B).
+max_tokens: 600        # longest reply allowed. If Gemini replies come back empty or cut off, raise to 1500.
+timeout_s: 60          # seconds to wait for one reply before retrying
+# Temperature is set once for all roles in config/config.yaml (models: temperature: 0).
+
+providers:
+  gemini:
+    requests_per_minute: 5          # the free tier is low; check your limit in Google AI Studio
+  deepseek:
+    base_url: "https://api.deepseek.com"
+    requests_per_minute: 20
+  openai:
+    base_url: "https://api.openai.com/v1"
+    token_param: max_completion_tokens   # newer OpenAI models need this name; older ones use max_tokens
+    requests_per_minute: 20
+    # send_temperature: false            # remove the # at the start if the model rejects "temperature"
+  anthropic:
+    requests_per_minute: 20
+  kimi:
+    base_url: "https://api.moonshot.ai/v1"   # international platform (platform.kimi.ai). A key from the China site
+                                              # (platform.kimi.com / platform.moonshot.cn) needs https://api.moonshot.cn/v1
+    requests_per_minute: 20

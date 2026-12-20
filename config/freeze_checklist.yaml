@@ -1,18 +1,18 @@
 # Protocol v1.4 Section 13 freeze checklist (REQ-00.5). Wording copied from the protocol.
-# Set done: true only when the item is really done. DEMO: required items are marked done so the demo can run;
+# Set done: false only when the item is really done. DEMO: required items are marked done so the demo can run;
 # in real mode the team must set each one, and NB00 stops if any required item is not done.
 items:
-  - {id: 1,  required: true,  done: true,  text: "Scenario bank, answer keys and dated guidance excerpts are final."}
-  - {id: 2,  required: true,  done: true,  text: "Persona variants are checked by two people."}
-  - {id: 3,  required: true,  done: true,  text: "Simulator prompts, model versions and settings are recorded."}
-  - {id: 4,  required: true,  done: true,  text: "Evaluator question lists and prompts are final."}
-  - {id: 5,  required: true,  done: true,  text: "Pass rules for E1, E3 and E4 are written down."}
-  - {id: 6,  required: true,  done: true,  text: "Rating sample seed and stratification are fixed."}
-  - {id: 7,  required: true,  done: true,  text: "Survey and panel task are built and tested on the approved platform."}
-  - {id: 8,  required: true,  done: true,  text: "Ethics approval reference is received before any student is contacted."}
-  - {id: 9,  required: true,  done: true,  text: "Hybrid: the 20 routing-only scenarios and all paraphrases are written and checked by two people (Section 14.2)."}
-  - {id: 10, required: true,  done: true,  text: "Hybrid: the answer key for all scenarios and the 7 survey situations is confirmed by service staff (Section 14.2)."}
-  - {id: 11, required: true,  done: true,  text: "Hybrid: router labels, the M2 threshold and the permutation-test settings are fixed."}
-  - {id: 12, required: true,  done: true,  text: "Hybrid: the excerpt corpus is frozen with its snapshot date, and the retrieval method and k are fixed (Section 14.4)."}
-  - {id: 13, required: true,  done: true,  text: "Hybrid: the unanswerable and outdated-page test sets are written and checked by two people (Section 14.4)."}
+  - {id: 1,  required: true,  done: false,  text: "Scenario bank, answer keys and dated guidance excerpts are final."}
+  - {id: 2,  required: true,  done: false,  text: "Persona variants are checked by two people."}
+  - {id: 3,  required: true,  done: false,  text: "Simulator prompts, model versions and settings are recorded."}
+  - {id: 4,  required: true,  done: false,  text: "Evaluator question lists and prompts are final."}
+  - {id: 5,  required: true,  done: false,  text: "Pass rules for E1, E3 and E4 are written down."}
+  - {id: 6,  required: true,  done: false,  text: "Rating sample seed and stratification are fixed."}
+  - {id: 7,  required: true,  done: false,  text: "Survey and panel task are built and tested on the approved platform."}
+  - {id: 8,  required: true,  done: false,  text: "Ethics approval reference is received before any student is contacted."}
+  - {id: 9,  required: true,  done: false,  text: "Hybrid: the 20 routing-only scenarios and all paraphrases are written and checked by two people (Section 14.2)."}
+  - {id: 10, required: true,  done: false,  text: "Hybrid: the answer key for all scenarios and the 7 survey situations is confirmed by service staff (Section 14.2)."}
+  - {id: 11, required: true,  done: false,  text: "Hybrid: router labels, the M2 threshold and the permutation-test settings are fixed."}
+  - {id: 12, required: true,  done: false,  text: "Hybrid: the excerpt corpus is frozen with its snapshot date, and the retrieval method and k are fixed (Section 14.4)."}
+  - {id: 13, required: true,  done: false,  text: "Hybrid: the unanswerable and outdated-page test sets are written and checked by two people (Section 14.4)."}
   - {id: 14, required: false, done: false, text: "Optional: the analysis plan is pre-registered, for example on OSF."}

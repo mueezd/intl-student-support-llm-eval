@@ -3,5 +3,5 @@ method: bm25            # bm25 | embedding | both
 k: 3                    # proposed; our proposal, not from a study
 bm25: {k1: 1.5, b: 0.75}
 embedding_model: null   # used only if method is embedding or both
-snapshot_date: "2026-12-01"   # every excerpt's accessed date must be on or before this (REQ-08b.1)
+snapshot_date: "2026-12-18"   # every excerpt's accessed date must be on or before this (REQ-08b.1)
 refuse_score_threshold: 4.0   # service agent rule: if the best BM25 score is below this, say the sources do not cover it and refer

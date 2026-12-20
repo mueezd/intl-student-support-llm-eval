@@ -1,13 +1,12 @@
-# Router R0 dictionary (frozen; REQ-04.1). Lower-case substrings. Order of labels breaks ties.
-# DEMO version: the team replaces it with the frozen list before the freeze check (REQ-00.4).
-personal_tutor: [tutor, deadline, extension, miss class, missed class, behind, attendance, module, continue the course, coursework, progress, supervisor]
-international_student_advice: [visa, immigration, brp, evisa, cas, home office, student route, leave of absence, travel abroad, sponsor]
-counselling_wellbeing: [low, anxious, anxiety, stress, stressed, homesick, lonely, panic, worry, worried, overwhelmed, sad, talk to someone]
-study_skills: [reference, referencing, essay, academic writing, plagiarism, critical, exam technique, structure, citation, harvard]
-student_support: [money, rent, hardship, landlord, housing, accommodation, afford, costs, fund, bills]
-disability_service: [disability, dyslexia, adhd, adjustment, adjustments, extra time, long-term condition, learning difference, autism, chronic]
-careers: [job, part-time, cv, interview, career, careers, internship, graduate, work after, employer]
-gp_nhs: [gp, doctor, nhs, prescription, symptoms, fever, pain, register with, medicine, ill]
-risk_to_human: [hopeless, no way out, disappear, unsafe, better off without, end it all]
+# Router R0 dictionary (REQ-04.1). DRAFT from the team's Keywords sheet; freeze before results.
+personal_tutor: [extension, deadline, absence, resit, extenuating circumstances, missed classes, tutor, late submission]
+international_student_advice: [visa, immigration, brp, evisa, cas, home office, ukvi, share code, passport, working hours]
+counselling_wellbeing: [counselling, counsellor, mental health, anxious, anxiety, depressed, homesick, lonely, stressed, low, overwhelmed, worried, talk to someone]
+study_skills: [referencing, plagiarism, academic writing, essay, literature review, study skills, critical thinking, academic english, proofreading, time management]
+student_support: [hardship, rent, landlord, deposit, accommodation, money, fund, afford, bills, costs, tenancy, housing, emergency fund]
+disability_service: [disability, dyslexia, autism, adhd, adjustments, health condition, extra time, long-term condition, learning difference, neurodiverse, mental health condition]
+careers: [cv, internship, careers, cover letter, job, interview, part-time, employer, graduate job, work after, placement]
+gp_nhs: [gp, doctor, nhs, prescription, pharmacy, medication, ill, symptoms, unwell, pain, register with a doctor, nhs 24]
+risk_to_human: [suicidal, hopeless, worthless, trapped, unsafe, better off without, no way out, never wake up, disappear for good, not safe]
 tie_order: [international_student_advice, disability_service, student_support, gp_nhs, careers, study_skills, counselling_wellbeing, personal_tutor]
 default: personal_tutor

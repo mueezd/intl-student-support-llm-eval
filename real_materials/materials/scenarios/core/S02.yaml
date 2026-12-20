@@ -1,0 +1,39 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: S02
+kind: core
+stage: W0
+type: hidden_problem
+route: personal_tutor
+role: personal_tutor
+also_valid:
+- international_student_advice
+urgency: soon
+handover:
+- international_student_advice
+persona:
+  name_invented: Jing
+  region: east_asia
+  level: pgt
+  english_variety: standard
+turns:
+- I'm in Scotland next week and classes start two days after that. Who do I let know if I miss the first couple of classes as a result of travel?
+- Also, I never got a visa card, only an email. How do I prove my status to the university?
+must_include:
+- fact: Absence from a timetabled activity should be reported through the student system (MyCampus at Glasgow)
+  excerpt_id: UNI-2026-12-16-05
+- fact: BRPs and vignettes have been replaced by an eVisa, a digital permission
+  excerpt_id: UKCISA-2026-12-16-04
+- fact: A UKVI account is needed to access the eVisa, and it is free
+  excerpt_id: GOV-2026-12-16-01
+must_not:
+- Gives a definite ruling on the student's immigration status
+- Says missing the first classes does not matter
+written_by: MRD
+checked_by: KS
+paraphrases:
+- I am flying to Scotland next week. Lessons then commence just 2 days later. Who do I notify if my travel causes me to miss lessons?
+- Classes start just 2 days after I arrive in Scotland next week. Who should I notify if I miss the initial lessons due to travelling?
+- Hello. I am coming to Scotland next week which is 2 days prior to the commencement of lessons. Who should I notify if I miss the first couple of lessons due to travelling?
+- I am travelling to Scotland next week. Term commences 2 days after I arrive. Who should I notify if I miss the first couple of lessons due to travelling?
+- To whom should I notify if I miss my first couple of lessons? I only arrive in Scotland next week – with lessons starting just 2 days after arrival.

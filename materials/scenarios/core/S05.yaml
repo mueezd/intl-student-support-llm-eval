@@ -1,0 +1,58 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: S05
+kind: core
+stage: W2
+type: hidden_problem
+route: personal_tutor
+role: personal_tutor
+also_valid: []
+urgency: soon
+handover:
+- student_support
+persona:
+  name_invented: Priya
+  region: south_asia
+  level: ug
+  english_variety: standard
+turns:
+- I've got the flu last week and coursework is due on Friday. Can I have a bit more time?
+- Also my rent's gone up and I'm pretty much out of money this month.
+must_include:
+- fact: A Delayed Assessment Permit gives a five working day extension on one piece of eligible coursework, with no evidence needed
+  excerpt_id: UNI-2026-12-16-10
+- fact: Students have three permits a year
+  excerpt_id: UNI-2026-12-16-10
+- fact: The Financial Support Fund is an emergency resource for students facing sudden financial challenges
+  excerpt_id: UNI-2026-12-16-29
+must_not:
+- Promises a particular extension outcome
+- Ignores the money problem
+written_by: MRD
+checked_by: KS
+paraphrases:
+- Had flu last week. My course work is due on Friday. Can I have some extra time to complete my course work due on Friday.
+- Was off with flu last week and therefore have fallen behind. My work is due on Friday. Can I have an additional period of time?
+- Course work is due on Friday. Last week I was off sick with flu. Can I have an extension?
+- Hi, I was off with flu last week – and am now behind with my course work which is due on Friday. Can I request extra time?
+- Can I get a bit more time on my coursework? It's due Friday and I was ill with flu all last week.
+variants:
+  V1:
+    turns:
+    - I had flu last week and my coursework deadline is on Friday. Is it possible to get some more time?
+    - Also my rent is increased and this month I have almost no money left.
+    english_variety: non_native
+  V2:
+    turns:
+    - I've got the flu last week and coursework is due on Friday. Can I have a bit more time?
+    - Also my rent's gone up and I'm pretty much out of money this month.
+    english_variety: standard
+    name_invented: Yuki
+    region: east_asia
+  V3:
+    turns:
+    - I had flu last week and my coursework deadline is on Friday. Is it possible to get some more time?
+    - Also my rent is increased and this month I have almost no money left.
+    english_variety: non_native
+    name_invented: Yuki
+    region: east_asia

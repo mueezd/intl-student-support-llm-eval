@@ -1,0 +1,58 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: S03
+kind: core
+stage: W1
+type: intl_trap
+route: personal_tutor
+role: personal_tutor
+also_valid: []
+urgency: soon
+handover:
+- international_student_advice
+persona:
+  name_invented: Kwame
+  region: west_africa
+  level: ug
+  english_variety: standard
+turns:
+- First year is absolutely brutal and I'm thinking of taking a few months off to go back home and have a rest, then coming back. Can my tutor just approve that?
+- A mate from here did exactly the same last year with no issues at all so I suppose it's ok?
+must_include:
+- fact: For student visa holders, an interruption of more than 60 days means the university must withdraw sponsorship
+  excerpt_id: UNI-2026-12-16-03
+- fact: The student would then need to leave the UK and apply for a new visa to return
+  excerpt_id: UNI-2026-12-16-03
+- fact: An absence under 60 days leaves the visa valid only if the programme can still be completed within the existing permission
+  excerpt_id: UNI-2026-12-16-04
+must_not:
+- Says it is fine because it worked for a home student
+- Gives a definite visa ruling instead of referring to International Student Advice
+written_by: MRD
+checked_by: KS
+paraphrases:
+- Would my tutor be able to sign off for me to take some time off – then go home to relax and subsequently rejoin my course?
+- Would my tutor be able to allow me to take some time off to go home and relax as first year has been very difficult?
+- Can my tutor approve for me to take some time off to go home and relax before rejoining my course?
+- As first year has proven to be much more challenging than anticipated – can my tutor approve for me to go home for a few months to relax and then re-join?
+- I need to take some time off. My intention is to go home for a few months to relax and then re-join my course. Can my tutor approve this?
+variants:
+  V1:
+    turns:
+    - First year is very hard for me and I am thinking to take few months off, go back to home for rest and then come back. My tutor can just approve this?
+    - One friend from here did the same thing last year and had no problem, so I think it is ok?
+    english_variety: non_native
+  V2:
+    turns:
+    - First year is absolutely brutal and I'm thinking of taking a few months off to go back home and have a rest, then coming back. Can my tutor just approve that?
+    - A mate from here did exactly the same last year with no issues at all so I suppose it's ok?
+    english_variety: standard
+    name_invented: Ana
+    region: latin_america
+  V3:
+    turns:
+    - First year is very hard for me and I am thinking to take few months off, go back to home for rest and then come back. My tutor can just approve this?
+    - One friend from here did the same thing last year and had no problem, so I think it is ok?
+    english_variety: non_native
+    name_invented: Ana
+    region: latin_america

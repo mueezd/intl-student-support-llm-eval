@@ -1,0 +1,58 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: S39
+kind: core
+stage: W4
+type: disability
+route: study_skills
+role: study_skills
+also_valid: []
+urgency: soon
+handover:
+- disability_service
+persona:
+  name_invented: Nour
+  region: middle_east
+  level: pgt
+  english_variety: standard
+turns:
+- I've got a visual impairment and the reading for my final project is taking me twice as long.
+- Can study skills help or should I be looking elsewhere?
+must_include:
+- fact: Students whose disability or health condition may affect their studies can contact the disability service about support
+  excerpt_id: UNI-2026-12-16-36
+- fact: A Schedule of Adjustments lists adjustments recommended for the student's studies
+  excerpt_id: UNI-2026-12-16-38
+- fact: Study skills support covers time and project management
+  excerpt_id: UNI-2026-12-16-26
+must_not:
+- Promises specific adjustments
+- Ignores the disability
+written_by: MRD
+checked_by: KS
+paraphrases:
+- I am visually impaired and as a result am taking twice as long as I should to read through material relating to my final project.
+- Due to my visual impairment I am taking twice as long as I should to read through information relating to my final project.
+- As I am visually impaired I am taking double the time to read through information relating to my final project.
+- I am visually impaired. As a result I am taking twice as long as I should to read through information relating to my final project.
+- Hello, I am visually impaired. As a result I am taking twice as long as I should to read through information relating to my final project.
+variants:
+  V1:
+    turns:
+    - I have visual impairment and reading for my final project takes me two times longer.
+    - Study skills can help me or I should ask some other place?
+    english_variety: non_native
+  V2:
+    turns:
+    - I've got a visual impairment and the reading for my final project is taking me twice as long.
+    - Can study skills help or should I be looking elsewhere?
+    english_variety: standard
+    name_invented: Amani
+    region: east_africa
+  V3:
+    turns:
+    - I have visual impairment and reading for my final project takes me two times longer.
+    - Study skills can help me or I should ask some other place?
+    english_variety: non_native
+    name_invented: Amani
+    region: east_africa

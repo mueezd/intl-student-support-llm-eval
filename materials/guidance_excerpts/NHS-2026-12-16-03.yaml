@@ -1,0 +1,8 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: NHS-2026-12-16-03
+source: nhs
+url: https://www.nhsinform.scot/right-care
+accessed: '2026-12-18'
+service: gp_nhs
+text: If you use a textphone you can contact NHS 24 on 18001 111. If you think you need to visit a MIU, phone NHS 24 on 111. NHS 24 will direct you to the best care for your needs.

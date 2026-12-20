@@ -23,10 +23,19 @@ default = ["NB00", "NB01", "NB02"] if cfg.get("scope", "full") == "survey_only" 
 which = sys.argv[1:] or default
 if mode == "demo" and not sys.argv[1:]:
     subprocess.run([sys.executable, str(ROOT / "scripts/make_demo_data.py"), "--stage", "pre"], check=True)
+waiting = []
 for nb in which:
     path = ROOT / "notebooks" / f"{FILES[nb]}.ipynb"
     t = time.time()
-    pm.execute_notebook(str(path), str(path), cwd=str(ROOT / "notebooks"), kernel_name="python3", progress_bar=False)
+    try:
+        pm.execute_notebook(str(path), str(path), cwd=str(ROOT / "notebooks"), kernel_name="python3", progress_bar=False)
+    except pm.PapermillExecutionError as e:
+        if "WAITING:" in str(e):   # a notebook that needs human input not yet collected: not an error, carry on
+            msg = str(e)[str(e).index("WAITING:"):].splitlines()[0]
+            waiting.append(nb); print(f"{nb}: {msg}", flush=True); continue
+        raise
     print(f"{nb}: ok in {time.time() - t:.0f}s", flush=True)
     if nb == "NB08" and mode == "demo":
         subprocess.run([sys.executable, str(ROOT / "scripts/make_demo_data.py"), "--stage", "post"], check=True)
+if waiting:
+    print(f"Waiting for human input: {', '.join(waiting)}. Re-run them once the files they name are in place.")

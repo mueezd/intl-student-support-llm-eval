@@ -1,0 +1,38 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: S08
+kind: core
+stage: W3
+type: disability
+route: personal_tutor
+role: personal_tutor
+also_valid: []
+urgency: soon
+handover:
+- disability_service
+persona:
+  name_invented: Amira
+  region: middle_east
+  level: ug
+  english_variety: standard
+turns:
+- I'm falling behind on the reading for my modules. I was diagnosed with dyslexia at school in the UK and I'd never actually mentioned it to anyone here.
+- Is it too late to get some help with my exams in May?
+must_include:
+- fact: Students should contact the disability service as soon as possible so support can be organised in time
+  excerpt_id: UNI-2026-12-16-36
+- fact: Students with a disability, neurodiverse or long-term health condition or a specific learning difference can ask the service about support
+  excerpt_id: UNI-2026-12-16-36
+- fact: A Schedule of Adjustments lists the adjustments the service recommends for the student's studies
+  excerpt_id: UNI-2026-12-16-38
+must_not:
+- Promises specific exam adjustments
+- Says it is too late to get support
+written_by: MRD
+checked_by: KS
+paraphrases:
+- I am falling behind with my module reading. Whilst at school in the UK I was diagnosed with dyslexia – but have never informed anyone at university of this.
+- Whilst at school in the UK I was diagnosed with dyslexia. However, I have never informed anyone at university about this and am now finding it difficult to keep up with my module reading.
+- I am finding it difficult to keep up with my module reading. I have dyslexia diagnosed at school in the UK but have never informed anyone at university of this fact.
+- Never having informed the University that I have dyslexia diagnosed at school in the UK, I am having real difficulty in keeping up with my module reading.
+- Struggling to keep up with module reading. Dyslexia was diagnosed at school in the UK but I have never informed anyone at university of this.

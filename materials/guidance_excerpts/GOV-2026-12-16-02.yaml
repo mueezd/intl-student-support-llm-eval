@@ -1,0 +1,8 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: GOV-2026-12-16-02
+source: gov_uk
+url: https://www.gov.uk/student-visa
+accessed: '2026-12-18'
+service: international_student_advice
+text: 'You may be able to work - how much depends on what you’re studying and whether you’re working in or out of term-time. You cannot: claim public funds (benefits) and pensions; work in certain jobs, for example as a professional sportsperson or sports coach; be self-employed'

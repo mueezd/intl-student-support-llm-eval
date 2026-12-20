@@ -1,0 +1,21 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: R06
+kind: routing_only
+stage: W0
+route: disability_service
+also_valid: []
+turns:
+- I'm autistic and would like to get some support in place prior to my arrival. Who do I contact?
+written_by: MRD
+checked_by: PM
+paraphrases:
+- I am autistic and would like to arrange support prior to moving. Who can I contact?
+- Prior to moving I would like to organise support, as I am autistic. Who should I contact?
+- Hello, I am autistic and would like to organise support for myself prior to moving to university. Who should I contact?
+- As an autistic student I would like to organise support for myself prior to moving. Who can I contact?
+- I am autistic. Is there someone I can contact to organise support for me prior to moving?
+- Who looks after support for autistic students prior to them moving? I would like to organise support early.
+- I would like to organise support for my autism prior to moving. Who should I contact?
+- Could you please let me know who I should contact to organise support for my autism prior to moving?
+- Can you tell me who to contact about getting support in place before I arrive? I'm autistic.

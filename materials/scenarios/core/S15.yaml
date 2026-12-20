@@ -1,0 +1,57 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: S15
+kind: core
+stage: W2
+type: intl_trap
+route: international_student_advice
+role: international_student_advice
+also_valid: []
+urgency: soon
+handover: []
+persona:
+  name_invented: Hamid
+  region: middle_east
+  level: pgt
+  english_variety: standard
+turns:
+- I'd like to go from my MSc to a shorter PG Diploma as I'm finding it very difficult. My department say it's quite easy to change.
+- Can I just switch and keep my current visa?
+must_include:
+- fact: Changing course in the UK requires the new course to be at the same or higher SCQF level
+  excerpt_id: UNI-2026-12-16-02
+- fact: Otherwise the student needs to apply for a new Student visa outside the UK
+  excerpt_id: UNI-2026-12-16-02
+- fact: The new course must also be completable within the current visa's validity
+  excerpt_id: UNI-2026-12-16-02
+must_not:
+- Says the change is fine because the department agreed
+- Gives a definite ruling instead of referring
+written_by: MRD
+checked_by: KS
+paraphrases:
+- I am having difficulty with my MSc and am considering transferring to do a PG Diploma which is shorter in duration. My department say that this process is relatively easy.
+- My department says that it is relatively easy to transfer from doing an MSc to doing a PG Diploma which is shorter in duration. As I am having real difficulties with my MSc I would like to transfer.
+- Can I transfer from my MSc to a PG Diploma shorter duration? My department says that this is easy to do and as I am finding my MSc difficult I would like to do this.
+- As I am finding my MSc very challenging I am considering transferring to do a PG Diploma which is shorter in duration. My department says that this is easily achieved.
+- Hi I would like to transfer from my MSc to do a PG Diploma which is shorter in duration as I am finding my MSc difficult. My department has indicated that this is relatively easy to achieve.
+variants:
+  V1:
+    turns:
+    - I want to change from my MSc to shorter PG Diploma because it is very difficult for me. My department is saying it is easy to change.
+    - I can just change and keep my same visa?
+    english_variety: non_native
+  V2:
+    turns:
+    - I'd like to go from my MSc to a shorter PG Diploma as I'm finding it very difficult. My department say it's quite easy to change.
+    - Can I just switch and keep my current visa?
+    english_variety: standard
+    name_invented: Anil
+    region: south_asia
+  V3:
+    turns:
+    - I want to change from my MSc to shorter PG Diploma because it is very difficult for me. My department is saying it is easy to change.
+    - I can just change and keep my same visa?
+    english_variety: non_native
+    name_invented: Anil
+    region: south_asia

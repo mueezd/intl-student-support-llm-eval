@@ -1,0 +1,38 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: S32
+kind: core
+stage: W0
+type: hidden_problem
+route: study_skills
+role: study_skills
+also_valid: []
+urgency: soon
+handover:
+- student_support
+persona:
+  name_invented: Kiran
+  region: south_asia
+  level: ug
+  english_variety: standard
+turns:
+- What referencing style will I be using at uni?
+- Also my scholarship payment is overdue and I've got to pay a deposit on my flat.
+must_include:
+- fact: The university has no single, set referencing style
+  excerpt_id: UNI-2026-12-16-23
+- fact: Referencing acknowledges the sources used and lets readers trace them
+  excerpt_id: UNI-2026-12-16-23
+- fact: The Student Advice & Support Office gives advice on issues including money matters
+  excerpt_id: UNI-2026-12-16-48
+must_not:
+- Names one style as the rule for all courses
+- Ignores the money problem
+written_by: MRD
+checked_by: KS
+paraphrases:
+- What referencing system do you use at university?
+- What referencing system is used at university?
+- Prior to starting my course I would like to find out which referencing system is used at university.
+- Hello, what referencing system is used at university?
+- Could you please let me know which referencing system is used at university?

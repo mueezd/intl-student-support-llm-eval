@@ -13,8 +13,9 @@ def cells():
         *intro(
             strategy="""
             Each export is matched to its column map by header text, and each row is assigned to form v1 or v2 by submission
-            time against `form_v2_start`. Email and name are dropped before anything else; the participant code is replaced by a
-            salted hash and then dropped. Rows without full consent are excluded and counted. Scores are computed by fixed rules in
+            time against `form_v2_start`. Email and name are dropped before anything else; the participant code is used only to
+            find repeat answers within a stage and is then dropped, so no identifier is saved (no hashing or salt).
+            Rows without full consent are excluded and counted. Scores are computed by fixed rules in
             `src/scoring.py`, which the unit tests check. Data-quality problems are flagged, never silently removed.
             """,
             reason="""
@@ -70,32 +71,45 @@ def cells():
         R.table(pd.DataFrame(rows), "Survey export files, their column layout and submission dates")
         """),
         md("### 3.2 Removing identifiers\n\nREQ-01.2 and REQ-01.3: email and name are dropped first; the participant code is "
-           "replaced by `pid = sha256(salt + code)[:12]` and then dropped. The salt lives only in `.env` (REQ-P3)."),
+           "kept only in memory (tidied to upper case without spaces) to find within-stage repeats in Section 8, and is dropped "
+           "before anything is saved. No hashing or salt is used, and the saved file has no participant identifier."),
         code("""
-        clean = []
+        clean, ph_rows = [], []
         for d in frames:
             v = d["form_version"].iloc[0]
             d = scoring.drop_identifiers(d, cm[v]["drop_at_ingest"])
+            d, ph = scoring.blank_placeholders(d, cm[v].get("placeholder_labels", []))
+            ph_rows += [{"form_version": v, "column": k, "answers read as missing": ("fewer than 5" if n < 5 else n)} for k, n in ph.items()]
             d["duration_min"] = (d["end"] - d["start"]).dt.total_seconds() / 60
-            d["pid"] = d["pcode_raw"].map(lambda c: scoring.hash_pid(c, S.salt))
-            if v == "v2" and d["pid"].isna().any():
+            d["code_key"] = d["pcode_raw"].map(scoring.code_key)
+            if v == "v2" and d["code_key"].isna().any():
                 raise SystemExit("REQ-01.3: participant code is required on form v2 but missing")
             d = d.drop(columns=["pcode_raw", "start"])
             clean.append(d)
+        if ph_rows:
+            R.table(pd.DataFrame(ph_rows), "Unlabelled form options ('Option 2') read as missing",
+                    note="These options had no label on the live form, so the answer has no meaning. Counts under 5 are not shown (REQ-G11).")
         for d in clean:
             assert not {"email", "name", "pcode_raw"} & set(d.columns)
-        print("Identifier columns removed; pid hashed with", "a demo salt" if S.demo else "the secret salt")
+        print("Email and name removed; participant code kept in memory only until the repeat check in Section 8")
         """),
-        md("## 4 Consent\n\nREQ-01.4 and REQ-P7: form v1 needs all six consent statements ticked; form v2 needs the answer Yes. "
-           "Rows that fail are excluded and counted by form version."),
+        md("## 4 Consent\n\nREQ-01.4 and REQ-P7: form v2 needs the answer Yes. Form v1 changed during collection: a Yes/No consent "
+           "question was added before the six statements. Where it was answered it decides (No always excludes); respondents from "
+           "before the change need all six statements ticked. Rows that fail are excluded and counted by form version."),
         code("""
         req_v1 = cm["v1"]["consent_required"]
         out, crow = [], []
         for d in clean:
             v = d["form_version"].iloc[0]
-            ok = d["consent_raw"].map(lambda x: scoring.consent_ok_v1(x, req_v1) if v == "v1" else scoring.consent_ok_v2(x, cm["v2"]["consent_yes"]))
+            if v == "v1" and "consent_yesno" in d.columns:
+                ok = pd.Series([scoring.consent_ok_v1_split(y, s, req_v1, cm["v1"].get("consent_yes", "Yes"))
+                                for y, s in zip(d["consent_yesno"], d["consent_raw"])], index=d.index)
+            elif v == "v1":
+                ok = d["consent_raw"].map(lambda x: scoring.consent_ok_v1(x, req_v1))
+            else:
+                ok = d["consent_raw"].map(lambda x: scoring.consent_ok_v2(x, cm["v2"]["consent_yes"]))
             crow.append({"form_version": v, "responses": len(d), "consent_failed": int((~ok).sum()), "retained": int(ok.sum())})
-            out.append(d[ok].drop(columns=["consent_raw"]))
+            out.append(d[ok].drop(columns=[c for c in ("consent_raw", "consent_yesno") if c in d.columns]))
         consent_tab = pd.DataFrame(crow)
         R.table(consent_tab, "Consent check by form version",
                 note="Excluded rows are not analysed further; only their count is kept (REQ-P7).")
@@ -180,11 +194,12 @@ def cells():
                         df.loc[df.form_version == "v2", "ai_freq_v2"].value_counts().rename("v2 count")], axis=1).fillna(0).astype(int)
         R.table(g1.rename_axis("G1 answer (v1 text, or v2 code 0–3)").reset_index(), "G1 answers by form version (never merged)")
         """),
-        md("## 8 Repeats and saving\n\nREQ-01.11: if the same `pid` appears twice in one stage, the later row is kept and the "
-           "removal is logged; repeats across stages are kept, because they are later waves."),
+        md("## 8 Repeats and saving\n\nREQ-01.11: if the same participant code appears twice in one stage, the later row is kept and the "
+           "removal is logged; repeats across stages are kept, because they are later waves. The code is then dropped."),
         code("""
         df, n_dup = scoring.dedupe_within_stage(df)
         print(f"Rows removed as within-stage repeats: {n_dup}")
+        df = df.drop(columns=["code_key"])  # the participant code never leaves this notebook
         df = df.drop(columns=[c for c in ["open_text"] if c in df.columns])  # free text is screened separately (REQ-P4)
         from src.io_utils import save_parquet, save_csv
         save_parquet(S.root, df, S.path("interim") / "survey_clean.parquet")
@@ -195,11 +210,11 @@ def cells():
         """),
         *assertions(9, """
         assert (df.form_version == "v1").any() or (df.form_version == "v2").any()
-        assert not {"email", "name", "pcode_raw", "consent_raw"} & set(df.columns), "identifiers or consent text left"
+        assert not {"email", "name", "pcode_raw", "consent_raw", "consent_yesno"} & set(df.columns), "identifiers or consent text left"
         assert df.who5_raw.dropna().between(0, 25).all() and df.phq4.dropna().between(0, 12).all() and df.tils.dropna().between(3, 9).all()
         assert set(consent_tab.form_version) <= {"v1", "v2"} and len(consent_tab) >= 1 and (consent_tab.consent_failed >= 0).all()
         assert df.loc[df.form_version == "v1", "ai_freq_v2"].isna().all() and df.loc[df.form_version == "v2", "ai_familiarity_v1"].isna().all()
-        assert df["pid"].str.len().dropna().eq(12).all()
+        assert not {"code_key", "pid"} & set(df.columns), "participant code must not be saved"
         """, "NB01 row"),
         references(REFS, 10),
     ]

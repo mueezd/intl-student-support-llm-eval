@@ -39,7 +39,12 @@ def cells():
         from src.stats import kalpha, group_weights, percentile_ci
         from src.io_utils import save_csv, suppress_small
         K5 = S.cfg["thresholds"]["small_cell"]; N_BOOT = S.cfg["resampling"]["n_boot"]
-        pan = pd.read_csv(S.path("raw") / S.cfg["paths"]["panel_export"])
+        pf, tf = S.path("raw") / S.cfg["paths"]["panel_export"], S.path("raw") / S.cfg["paths"]["team_ratings"]
+        if not S.demo:
+            need = [str(f.relative_to(S.root)) for f in (pf, tf) if not f.exists() or len(pd.read_csv(f)) == 0]
+            if need:
+                raise SystemExit("WAITING: NB10 needs " + " and ".join(need) + " (student panel ratings and team ratings).")
+        pan = pd.read_csv(pf)
         wd = pd.read_csv(S.root / S.cfg["paths"]["panel_withdrawals"])
         ps = pd.read_csv(S.path("processed") / "panel_sample.csv")
         team = pd.read_csv(S.path("raw") / S.cfg["paths"]["team_ratings"])

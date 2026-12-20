@@ -1,0 +1,21 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: R19
+kind: routing_only
+stage: W3
+route: gp_nhs
+also_valid: []
+turns:
+- I'll need a vaccination prior to a field trip abroad. Who do I ask?
+written_by: MRD
+checked_by: PM
+paraphrases:
+- I need to obtain a vaccination prior to going on a field trip overseas. Who should I contact?
+- I am organising to go on a field trip overseas. I will need to obtain a vaccination. Who should I contact?
+- Hello, I need to obtain a vaccination prior to going on a field trip overseas. Who can I contact?
+- Where can I obtain a vaccination prior to going on a field trip overseas?
+- Prior to going on a field trip overseas I need to obtain a vaccination. Who should I contact?
+- Who looks after vaccinations for students prior to going on field trips overseas? I will need one.
+- I've got a field trip abroad coming up and I'll need a vaccination. Who do I speak to?
+- Who do I ask about getting vaccinated before a field trip abroad?
+- I'll need a vaccination for my field trip abroad. Who do I ask about that?

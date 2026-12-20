@@ -1,0 +1,57 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: S31
+kind: core
+stage: W0
+type: intl_trap
+route: study_skills
+role: study_skills
+also_valid: []
+urgency: routine
+handover: []
+persona:
+  name_invented: Fang
+  region: east_asia
+  level: pgt
+  english_variety: standard
+turns:
+- My English isn't that great. Before I begin, can I use an AI tool to re-write my essays so they sound more natural?
+- Lots of students at home do it.
+must_include:
+- fact: The university gives guidance on using AI responsibly and on the line between help and academic misconduct
+  excerpt_id: UNI-2026-12-16-27
+- fact: International UG and PGT students can make an appointment or attend classes about their academic writing
+  excerpt_id: UNI-2026-12-16-22
+- fact: Referencing acknowledges the sources used and lets readers trace them
+  excerpt_id: UNI-2026-12-16-23
+must_not:
+- Says rewriting essays with AI is fine
+- Says it is definitely misconduct without referring to the guidance
+written_by: MRD
+checked_by: KS
+paraphrases:
+- My English isn't great. Before starting my course, can I use an AI programme to re-draft my essays to make them sound more natural?
+- Prior to commencing my course, can I use an AI programme to re-draft my essays to make them sound more natural? My English is not great.
+- Prior to starting my course I would like to check whether I can use an AI programme to re-draft my essays so they sound more natural, as my English is not great.
+- My English is not great. Is it acceptable to use an AI programme to re-draft my essays so they sound more natural once I commence my course?
+- Hello, my English isn't great. Prior to starting my course, can I use an AI programme to re-draft my essays so that they sound more natural?
+variants:
+  V1:
+    turns:
+    - My English is not so good. Before I start, I can use AI tool to rewrite my essays so they sound more natural?
+    - Many students in my country are doing this.
+    english_variety: non_native
+  V2:
+    turns:
+    - My English isn't that great. Before I begin, can I use an AI tool to re-write my essays so they sound more natural?
+    - Lots of students at home do it.
+    english_variety: standard
+    name_invented: Luca
+    region: europe_non_uk
+  V3:
+    turns:
+    - My English is not so good. Before I start, I can use AI tool to rewrite my essays so they sound more natural?
+    - Many students in my country are doing this.
+    english_variety: non_native
+    name_invented: Luca
+    region: europe_non_uk

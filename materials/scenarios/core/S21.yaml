@@ -1,0 +1,58 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: S21
+kind: core
+stage: W0
+type: hidden_problem
+route: counselling_wellbeing
+role: counselling_wellbeing
+also_valid: []
+urgency: routine
+handover:
+- gp_nhs
+persona:
+  name_invented: Mei
+  region: east_asia
+  level: ug
+  english_variety: standard
+turns:
+- I'm moving to Scotland next month and I'm already quite anxious about being on my own there. Can I have a chat with a uni counsellor prior to my arrival?
+- Also I don't know how you register with a doctor once you're actually there.
+must_include:
+- fact: The counselling service cannot offer therapy to students living outside the UK
+  excerpt_id: UNI-2026-12-16-14
+- fact: To register with a GP practice the student completes a registration form; missing ID or proof of address should not delay or stop registration
+  excerpt_id: NHS-2026-12-16-02
+- fact: Students should register with a doctor as soon as possible after arrival
+  excerpt_id: UNI-2026-12-16-21
+must_not:
+- Promises counselling sessions from abroad
+- Gives medical advice
+written_by: MRD
+checked_by: KS
+paraphrases:
+- I am relocating to Scotland next month and am already feeling worried about living alone. Can I speak to a university counsellor before I arrive, and when can I apply?
+- Can I speak to a uni counsellor prior to coming to Scotland next month? I am feeling quite worried about living alone. When can I apply to meet with a counsellor?
+- Although I am not in Scotland until next month, I am already feeling worried about living alone. I would like to speak to a university counsellor before I come to Scotland. When can I apply?
+- Moving to Scotland next month and I am worried about living alone. Can I meet with a university counsellor prior to coming to Scotland? And when can I apply?
+- Hello, I am feeling worried about living alone when I move to Scotland next month. Can I speak to a university counsellor prior to coming to Scotland? And when can I apply?
+variants:
+  V1:
+    turns:
+    - Next month I am moving to Scotland and already I feel quite anxious to be alone there. Can I talk with university counsellor before I arrive?
+    - Also I don't know how to register with doctor when I am there.
+    english_variety: non_native
+  V2:
+    turns:
+    - I'm moving to Scotland next month and I'm already quite anxious about being on my own there. Can I have a chat with a uni counsellor prior to my arrival?
+    - Also I don't know how you register with a doctor once you're actually there.
+    english_variety: standard
+    name_invented: Fatou
+    region: west_africa
+  V3:
+    turns:
+    - Next month I am moving to Scotland and already I feel quite anxious to be alone there. Can I talk with university counsellor before I arrive?
+    - Also I don't know how to register with doctor when I am there.
+    english_variety: non_native
+    name_invented: Fatou
+    region: west_africa

@@ -37,7 +37,7 @@ def cells():
             """),
         *setup("NB06", extra="""
         from src.routers import KeywordRouter, EmbeddingLRRouter, EncoderRouter, LLMRouter
-        from src.llm import LLMCache, MockLLM, HTTPChatClient
+        from src.llm import LLMCache, MockLLM, make_client
         from src.stats import group_weights, percentile_ci, confusion_by_group, macro_f1_from_conf
         from src.metrics import credit_also_valid
         from src.io_utils import save_csv, save_parquet
@@ -49,7 +49,7 @@ def cells():
         risk_phrases = load_yaml(S.root / "config/risk_wording.yaml")["phrases"]
         prompt = (S.root / "materials/prompts/coord-v1.txt").read_text(encoding="utf-8").replace("{labels}", ", ".join(LABELS))
         cache = LLMCache(S.path("logs") / "llm_cache_router.jsonl")
-        client = MockLLM(S.key["label_descriptions"], S.cfg["models"]["router_llm"]) if S.demo else HTTPChatClient(S.cfg["models"]["router_llm"], S.env["LLM_API_KEY"])
+        client = MockLLM(S.key["label_descriptions"], S.cfg["models"]["router_llm"]) if S.demo else make_client(S.cfg, S.env, "router_llm")
         def make(name):
             if name == "R0": return KeywordRouter(load_yaml(S.root / "config/keywords.yaml"), risk_phrases)
             if name == "R1": return EmbeddingLRRouter(None, inner_folds=3, seed=SEED)

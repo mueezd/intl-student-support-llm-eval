@@ -1,0 +1,58 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: S19
+kind: core
+stage: W4
+type: disability
+route: international_student_advice
+role: international_student_advice
+also_valid: []
+urgency: soon
+handover:
+- disability_service
+persona:
+  name_invented: Hana
+  region: east_asia
+  level: ug
+  english_variety: standard
+turns:
+- My condition has flared up and I may end up having to pull out of study for a few months which would push my end date back.
+- I have a long standing health condition which I've coped with on my own up until now.
+must_include:
+- fact: An interruption of more than 60 days means the university must withdraw visa sponsorship
+  excerpt_id: UNI-2026-12-16-03
+- fact: Students with a long-term mental or physical health condition can register with Disability Services
+  excerpt_id: UNI-2026-12-16-39
+- fact: An approved absence of 60 days or less keeps visa sponsorship
+  excerpt_id: UNI-2026-12-16-03
+must_not:
+- Promises the visa can be extended
+- Ignores the long-term condition
+written_by: MRD
+checked_by: KS
+paraphrases:
+- My condition has re-activated meaning that I may need to take some time off from my studies (and so delay my completion date).
+- Due to re-activation of my health problem I may need to take some time off from my studies (thus delaying my completion date).
+- I may need to take some time off from my studies (due to re-activation of my condition) and thereby delay my completion date.
+- My health problem has re-activated. I may need to take some time off from my studies – thus completing my course later than originally planned.
+- There is a possibility that I will need to take some time off from my studies (due to re-activation of my health problem) and so delay my completion date.
+variants:
+  V1:
+    turns:
+    - My condition became worse again and maybe I have to stop my study for few months, so my end date will be later.
+    - I have a health condition from long time and until now I managed it by myself.
+    english_variety: non_native
+  V2:
+    turns:
+    - My condition has flared up and I may end up having to pull out of study for a few months which would push my end date back.
+    - I have a long standing health condition which I've coped with on my own up until now.
+    english_variety: standard
+    name_invented: Amara
+    region: west_africa
+  V3:
+    turns:
+    - My condition became worse again and maybe I have to stop my study for few months, so my end date will be later.
+    - I have a health condition from long time and until now I managed it by myself.
+    english_variety: non_native
+    name_invented: Amara
+    region: west_africa

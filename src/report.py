@@ -45,8 +45,9 @@ def _fmt(v):
 class Report:
     """Keeps the figure and table counters for one notebook."""
 
-    def __init__(self, nb: str, root: Path, demo: bool):
+    def __init__(self, nb: str, root: Path, demo: bool, mark: str | None = None):
         self.nb, self.root, self.demo = nb, root, demo
+        self.mark = mark if mark is not None else ("DEMO: synthetic data, not results" if demo else None)
         self.n_fig = 0
         self.n_tab = 0
         self.items: list[dict] = []
@@ -59,7 +60,7 @@ class Report:
 
         self.n_tab += 1
         tag = f"Table {self.n_tab}"
-        demo = " *(DEMO: synthetic data, not results)*" if self.demo else ""
+        demo = f" *({self.mark})*" if self.mark else ""
         path = None
         if save:
             path = self.root / "outputs" / "tables" / f"{self.nb}_table{self.n_tab:02d}_{_slug(caption)}.csv"
@@ -81,8 +82,8 @@ class Report:
 
         self.n_fig += 1
         tag = f"Figure {self.n_fig}"
-        if self.demo:
-            fig.text(0.995, 1.0, "DEMO: synthetic data, not results", ha="right", va="bottom",
+        if self.mark:
+            fig.text(0.995, 1.0, self.mark, ha="right", va="bottom",
                      fontsize=7, color=INK2)
         base = self.root / "outputs" / "figures" / f"{self.nb}_fig{self.n_fig:02d}_{_slug(caption)}"
         base.parent.mkdir(parents=True, exist_ok=True)
@@ -91,7 +92,7 @@ class Report:
             data.to_csv(base.with_suffix(".csv"), index=False)
         display(fig)
         plt.close(fig)
-        demo = " *(DEMO: synthetic data, not results)*" if self.demo else ""
+        demo = f" *({self.mark})*" if self.mark else ""
         display(Markdown(f"**{tag}.** {caption}{demo}"))
         self.items.append({"kind": "figure", "number": self.n_fig, "caption": caption,
                            "file": base.with_suffix(".png").relative_to(self.root).as_posix()})

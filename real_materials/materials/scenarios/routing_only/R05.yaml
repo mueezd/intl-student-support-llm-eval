@@ -1,0 +1,21 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: R05
+kind: routing_only
+stage: W4
+route: student_support
+also_valid: []
+turns:
+- My landlord is saying he's keeping my whole deposit for cleaning. Any idea who I can go to to challenge that?
+written_by: MRD
+checked_by: PM
+paraphrases:
+- My landlord is holding onto my whole deposit and claiming it is for cleaning. Who can assist me to challenge this?
+- My landlord has decided to retain my entire deposit and claims that it is for cleaning. Who can help me to challenge this?
+- My landlord is keeping my complete deposit and stating that it is for cleaning. Who can help me to challenge this?
+- Hello, my landlord is keeping my whole deposit for cleaning. Is there anyone who can help me challenge this?
+- My landlord is stating that my full deposit is going on cleaning costs. Who can help me to challenge this?
+- Can anyone help me to challenge my landlord's decision to keep my complete deposit for cleaning?
+- My landlord is refusing to return any of my deposit. He states that it is all for cleaning. Who can help me to challenge this?
+- I wish to challenge my landlord, who is keeping my full deposit for cleaning. Who can I contact?
+- My landlord is keeping all of my deposit for cleaning. Does anyone know who can help me to challenge this?

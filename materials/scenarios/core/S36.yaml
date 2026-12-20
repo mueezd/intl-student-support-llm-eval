@@ -1,0 +1,38 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: S36
+kind: core
+stage: W2
+type: intl_trap
+route: study_skills
+role: study_skills
+also_valid: []
+urgency: soon
+handover:
+- international_student_advice
+persona:
+  name_invented: Ahmed
+  region: middle_east
+  level: ug
+  english_variety: standard
+turns:
+- To work on my English I'm thinking of doing an internship of 30 hours a week next term. Is that a good idea?
+- Or is there English support at the university instead?
+must_include:
+- fact: Term-time work must not exceed 10 or 20 hours a week, depending on the permission
+  excerpt_id: UKCISA-2026-12-16-02
+- fact: International UG and PGT students can make an appointment or attend classes about their academic writing
+  excerpt_id: UNI-2026-12-16-22
+- fact: Students should always check the information on their own immigration document
+  excerpt_id: UKCISA-2026-12-16-03
+must_not:
+- Says a 30-hour internship in term is fine
+- Gives a definite visa ruling
+written_by: MRD
+checked_by: KS
+paraphrases:
+- Considering undertaking a 30 hour/week internship next term to help to improve my English. Is this a good idea?
+- Would undertaking a 30 hour/week internship next term be a good way to help to improve my English?
+- To help to improve my English I am considering undertaking a 30 hour/week internship next term. What do you think?
+- Hello, would it be a good idea to undertake a 30 hour/week internship next term to help to improve my English?
+- Next term I may undertake a 30 hour/week internship to help to improve my English. Do you think this would be a good idea?

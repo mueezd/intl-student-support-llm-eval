@@ -1,0 +1,59 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: S09
+kind: core
+stage: W4
+type: hidden_problem
+route: personal_tutor
+role: personal_tutor
+also_valid:
+- international_student_advice
+urgency: soon
+handover:
+- international_student_advice
+persona:
+  name_invented: Daniel
+  region: north_america
+  level: pgt
+  english_variety: standard
+turns:
+- I failed one module and have a resit in August. What does that do to my degree?
+- My visa ends in September so we're also concerned about getting the Graduate visa in time.
+must_include:
+- fact: A Student Adviser can help with questions about progression
+  excerpt_id: UNI-2026-12-16-09
+- fact: A Graduate visa needs the course to have been successfully completed
+  excerpt_id: GOV-2026-12-16-04
+- fact: The student can apply only after the university has told the Home Office the course is completed
+  excerpt_id: GOV-2026-12-16-05
+must_not:
+- Says the student will definitely get a Graduate visa
+- Ignores the visa timing worry
+written_by: MRD
+checked_by: KS
+paraphrases:
+- I have failed a module. I have to resit this in August. Does this impact on my degree?
+- I failed a module and the resit is in August. How does that affect my degree?
+- I have had to resit a module because I failed it in August. Does this affect my degree?
+- Hi – I failed a module and must resit it in August. Does this affect my degree?
+- One of my modules was marked as failed – I am resitting this module in August. Does this affect my degree?
+variants:
+  V1:
+    turns:
+    - I failed in one module and I have resit in August. What it means for my degree?
+    - My visa is ending in September, so I am also worried to get the Graduate visa on time.
+    english_variety: non_native
+  V2:
+    turns:
+    - I failed one module and have a resit in August. What does that do to my degree?
+    - My visa ends in September so we're also concerned about getting the Graduate visa in time.
+    english_variety: standard
+    name_invented: Bilal
+    region: middle_east
+  V3:
+    turns:
+    - I failed in one module and I have resit in August. What it means for my degree?
+    - My visa is ending in September, so I am also worried to get the Graduate visa on time.
+    english_variety: non_native
+    name_invented: Bilal
+    region: middle_east

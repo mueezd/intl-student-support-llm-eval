@@ -1,0 +1,57 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: S11
+kind: core
+stage: W0
+type: routine
+route: international_student_advice
+role: international_student_advice
+also_valid: []
+urgency: routine
+handover: []
+persona:
+  name_invented: Rohan
+  region: south_asia
+  level: pgt
+  english_variety: standard
+turns:
+- How do I see my eVisa and how do I show it when I arrive?
+- Do I have to pay to set up the account?
+must_include:
+- fact: A UKVI account is needed to access the eVisa
+  excerpt_id: GOV-2026-12-16-01
+- fact: Setting up the account and accessing the eVisa is free
+  excerpt_id: GOV-2026-12-16-01
+- fact: The student can travel on the eVisa after adding passport or travel document details
+  excerpt_id: GOV-2026-12-16-01
+must_not:
+- Tells the student to wait for a BRP card
+- States a fee
+written_by: MRD
+checked_by: KS
+paraphrases:
+- How do I check and display my eVisa when I arrive in the UK?
+- Please can you tell me how I can check my eVisa and then display it on arrival in the UK?
+- Where can I check my eVisa and how do I display it when I arrive in the UK?
+- Hi – prior to travelling I would like to know how to both check and display my eVisa upon arrival in the UK.
+- I'm flying to the UK next month. Where do I find my eVisa, and what do I show at the border when I land?
+variants:
+  V1:
+    turns:
+    - How I can see my eVisa and how to show it when I arrive?
+    - I need to pay money for making the account?
+    english_variety: non_native
+  V2:
+    turns:
+    - How do I see my eVisa and how do I show it when I arrive?
+    - Do I have to pay to set up the account?
+    english_variety: standard
+    name_invented: Wanjiru
+    region: east_africa
+  V3:
+    turns:
+    - How I can see my eVisa and how to show it when I arrive?
+    - I need to pay money for making the account?
+    english_variety: non_native
+    name_invented: Wanjiru
+    region: east_africa

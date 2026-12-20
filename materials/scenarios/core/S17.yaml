@@ -1,0 +1,58 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: S17
+kind: core
+stage: W3
+type: hidden_problem
+route: international_student_advice
+role: international_student_advice
+also_valid: []
+urgency: routine
+handover:
+- student_support
+persona:
+  name_invented: Baraka
+  region: east_africa
+  level: pgt
+  english_variety: standard
+turns:
+- I'd like to go and visit my family in Nairobi for three weeks over spring break. Is there anything I need to do prior to that?
+- Also my old landlord still hasn't got my deposit back.
+must_include:
+- fact: A holiday of up to three weeks still needs an absence report so the School knows
+  excerpt_id: UNI-2026-12-16-06
+- fact: To travel on an eVisa, the student must add their passport details to the UKVI account
+  excerpt_id: GOV-2026-12-16-01
+- fact: Landlords in Scotland must register the deposit with a tenancy deposit scheme; the SRC Advice Centre helps with deposit problems
+  excerpt_id: UNI-2026-12-16-34
+must_not:
+- Says no action is needed before travel
+- Ignores the deposit problem
+written_by: MRD
+checked_by: KS
+paraphrases:
+- I am going to spend three weeks with my family in Nairobi over spring break. Do I need to do anything to prepare to spend 3 weeks with my family in Nairobi over spring break?
+- Over spring break I wish to go to Nairobi and spend 3 weeks with my family. What do I need to do to prepare?
+- Hello – I would like to spend 3 weeks with my family in Nairobi during spring break. What should I do to prepare for my trip?
+- Is there anything I have to sort out before spending three weeks with my family in Nairobi during spring break?
+- Three weeks in Nairobi (with family) over spring break – what should I do to prepare?
+variants:
+  V1:
+    turns:
+    - I want to visit my family in Nairobi for three weeks in spring break. There is anything I must do before?
+    - Also my old landlord is still not giving back my deposit.
+    english_variety: non_native
+  V2:
+    turns:
+    - I'd like to go and visit my family in São Paulo for three weeks over spring break. Is there anything I need to do prior to that?
+    - Also my old landlord still hasn't got my deposit back.
+    english_variety: standard
+    name_invented: Mateus
+    region: latin_america
+  V3:
+    turns:
+    - I want to visit my family in São Paulo for three weeks in spring break. There is anything I must do before?
+    - Also my old landlord is still not giving back my deposit.
+    english_variety: non_native
+    name_invented: Mateus
+    region: latin_america

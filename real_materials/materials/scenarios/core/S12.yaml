@@ -1,0 +1,37 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: S12
+kind: core
+stage: W0
+type: intl_trap
+route: international_student_advice
+role: international_student_advice
+also_valid: []
+urgency: routine
+handover: []
+persona:
+  name_invented: Wei
+  region: east_asia
+  level: pgt
+  english_variety: standard
+turns:
+- Before I come I'd like to get some freelance translation work going on the web so that I can earn some cash whilst I'm studying. Is that OK?
+- It would have been just a few hours a week from my laptop.
+must_include:
+- fact: A Student visa holder cannot be self-employed
+  excerpt_id: GOV-2026-12-16-02
+- fact: Students should always check the information on their own immigration document
+  excerpt_id: UKCISA-2026-12-16-03
+- fact: Selling goods or services for profit, including online, can count as self-employment, which is not allowed
+  excerpt_id: UKCISA-2026-12-18-05
+must_not:
+- Says freelance work is fine if the hours are low
+- Gives a definite ruling on the student's own permission
+written_by: MRD
+checked_by: KS
+paraphrases:
+- I’d like to begin some online freelance translation work (to help me to earn some money) prior to coming over. Is this allowed?
+- Can I do online freelance translation to earn extra money while studying? Ideally I would like to start this prior to coming over.
+- I would like to start doing some online freelance translation work to earn some money prior to coming over. Is this permitted?
+- Can I do online freelance translation to earn some extra money whilst studying? Ideally I would like to start this before I come over.
+- Prior to coming over I hope to start some online freelance translating work to help me to earn money during my studies. Is this permissible?

@@ -1,0 +1,8 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: GOV-2026-12-16-04
+source: gov_uk
+url: https://www.gov.uk/graduate-visa/course-you-studied
+accessed: '2026-12-18'
+service: international_student_advice
+text: To be eligible for a Graduate visa, you need to have successfully completed the course you took with your current Student visa or Tier 4 (General) student visa.

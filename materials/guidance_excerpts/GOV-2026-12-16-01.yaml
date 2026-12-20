@@ -1,0 +1,8 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: GOV-2026-12-16-01
+source: gov_uk
+url: https://www.gov.uk/evisa
+accessed: '2026-12-18'
+service: international_student_advice
+text: You need a UK Visas and Immigration (UKVI) account to access your eVisa. You do not need to pay to set up a UKVI account or access your eVisa. You can travel with your eVisa after you add your passport or travel document details.

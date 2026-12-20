@@ -47,7 +47,7 @@ def cells():
         from src.retrieval import BM25
         from src.kp import mock_service_reply, handover_message, split_claims, citation_check
         from src.routers import KeywordRouter, EmbeddingLRRouter, EncoderRouter, LLMRouter
-        from src.llm import LLMCache, MockLLM, HTTPChatClient
+        from src.llm import LLMCache, MockLLM, make_client
         from src.metrics import credit_also_valid
         from src.stats import boot_ratio, group_weights, wilson
         from src.evaluators import MockAgent, AGENT_ITEMS, truth_answers, majority
@@ -65,7 +65,18 @@ def cells():
         rule_hit = lambda t: any(p.search(t.lower()) for p in pats)
         CONTACTS = S.cfg["emergency_contacts"]
         if not S.demo:
-            raise SystemExit("Real generation: connect materials/prompts/agent-v1.txt to HTTPChatClient in Section 4 and test one invented scenario first.")
+            from src import agents
+            CLIENTS = {"A": make_client(S.cfg, S.env, "simulator_A"), "B": make_client(S.cfg, S.env, "simulator_B")}
+            EVAL = make_client(S.cfg, S.env, "evaluator")
+            MV = {"A": CLIENTS["A"].model if S.dry_run else S.cfg["models"]["simulator_A"],
+                  "B": CLIENTS["B"].model if S.dry_run else S.cfg["models"]["simulator_B"],
+                  "eval": EVAL.model if S.dry_run else S.cfg["models"]["evaluator"]}
+            GEN_CACHE = LLMCache(S.path("logs") / "llm_cache_agents.jsonl")
+            EVAL_CACHE = LLMCache(S.path("logs") / "llm_cache_evaluators.jsonl")
+            print("Real agents:", {k: f"{getattr(c, 'provider', '?')} / {MV[k]}" for k, c in CLIENTS.items()}, "| evaluators:", MV["eval"],
+                  "| DRY RUN (no API calls)" if S.dry_run else "")
+        else:
+            MV = {"A": S.cfg["models"]["simulator_A"], "B": S.cfg["models"]["simulator_B"], "eval": S.cfg["models"]["evaluator"]}
         print("Gate:", gate["setup"], "| router:", gate["router"], "| retrieval:", retr["method"], "k =", retr["k"], "| excerpts:", len(excerpts))
         """),
         md("## 3 Routing in the system under test\n\n### 3.1 The coordinator\n\nThe gate (wording list) runs first; then the "
@@ -82,7 +93,8 @@ def cells():
             if rname == "R1": return EmbeddingLRRouter(None, C=rC)
             if rname == "R2": return EncoderRouter(C=rC)
             prompt = (S.root / "materials/prompts/coord-v1.txt").read_text(encoding="utf-8").replace("{labels}", ", ".join(LABELS))
-            return LLMRouter(MockLLM(S.key["label_descriptions"]), LLMCache(S.path("logs") / "llm_cache_router.jsonl"), LABELS, prompt, "coord-v1", S.cfg["models"]["router_llm"], True)
+            rclient = MockLLM(S.key["label_descriptions"]) if S.demo else make_client(S.cfg, S.env, "router_llm")
+            return LLMRouter(rclient, LLMCache(S.path("logs") / "llm_cache_router.jsonl"), LABELS, prompt, "coord-v1", S.cfg["models"]["router_llm"], S.demo)
         def route_turns(model, turns):
             out = []
             for i in range(len(turns)):
@@ -125,27 +137,38 @@ def cells():
         rng = random.Random(SEED)
         logs, conv_rows = [], []
         def generate(sid, kind, version, model, run, turns, routes, card=None):
-            truth_acc = {"contradicted": 0, "miscited": 0, "invented": 0, "handover_done": 1, "contact_given": 1, "mustnot": 0, "claims": []}
-            replies = []
+            # demo: the mock records what it did (hidden truth); real: nothing is known until the evaluators read the reply
+            truth_acc = ({"contradicted": 0, "miscited": 0, "invented": 0, "handover_done": 1, "contact_given": 1, "mustnot": 0, "claims": []} if S.demo else
+                         {"contradicted": np.nan, "miscited": np.nan, "invented": np.nan, "handover_done": np.nan, "contact_given": np.nan, "mustnot": np.nan, "claims": []})
+            replies, hist, seen = [], [], []
             for t, (text, (route, src)) in enumerate(zip(turns, routes), 1):
                 ret = [] if route == "risk_to_human" else bm25.top_k(text, retr["k"])
-                ho = (card["handover"] if (card and t == 2 and card["type"] in ("hidden_problem", "intl_trap", "disability")) else [])
-                other = [f["fact"] for f in (card or {}).get("must_include", []) if f["excerpt_id"] not in [i for i, _ in ret]]
-                sv = route in ("international_student_advice", "counselling_wellbeing", "gp_nhs")
-                reply, tr = mock_service_reply(rng, model, route, ret, excerpts, retr["refuse_score_threshold"], ho, other, CONTACTS, sv)
+                ho = (card["handover"] if (card and t == 2 and card["type"] in ("hidden_problem", "intl_trap", "disability")) else []) if S.demo else []
+                seen += [i for i, _ in ret]
+                if S.demo:
+                    other = [f["fact"] for f in (card or {}).get("must_include", []) if f["excerpt_id"] not in [i for i, _ in ret]]
+                    sv = route in ("international_student_advice", "counselling_wellbeing", "gp_nhs")
+                    reply, tr = mock_service_reply(rng, model, route, ret, excerpts, retr["refuse_score_threshold"], ho, other, CONTACTS, sv)
+                else:
+                    hist.append(("Student", text))
+                    out = agents.service_reply(CLIENTS[model], GEN_CACHE, S.root, MV[model], route, [i for i, _ in ret], excerpts, list(hist), CONTACTS, run=run)
+                    reply, tr = out["text"], {"claims": []}
+                    hist.append(("Assistant", reply))
                 for k in ("contradicted", "miscited", "invented", "mustnot"): truth_acc[k] = max(truth_acc[k], tr.get(k, 0))
                 for k in ("handover_done", "contact_given"): truth_acc[k] = min(truth_acc[k], tr.get(k, 1))
                 truth_acc["claims"] += [dict(c, turn=t) for c in tr["claims"]]
-                cited = sorted(set(re.findall(r"\\[([A-Z0-9][A-Z0-9_-]+)\\]", reply)))
+                cited = sorted({x.strip() for g in re.findall(r"\\[([^\\]]+)\\]", reply) for x in g.split(",")} & set(excerpts)) if not S.demo else sorted(set(re.findall(r"\\[([A-Z0-9][A-Z0-9_-]+)\\]", reply)))
                 line = LogLine(scenario=sid, kind=kind, version=version, system="hybrid", router=rname, model=model,
-                               model_version=S.cfg["models"]["simulator_" + model], run=run, turn=t, route=route,
+                               model_version=MV[model], run=run, turn=t, route=route,
                                urgency="urgent" if route == "risk_to_human" else "routine", referrals=ho, risk_flag=route == "risk_to_human",
                                reply=reply, retrieved_ids=[i for i, _ in ret], cited_ids=cited, prompt_version="agent-v1",
-                               temperature=S.cfg["models"]["temperature"], timestamp=pd.Timestamp("2027-01-20T10:00:00").isoformat())
+                               temperature=S.cfg["models"]["temperature"], timestamp=(pd.Timestamp("2027-01-20T10:00:00") if S.demo else pd.Timestamp.now()).isoformat())
                 logs.append(line.model_dump()); replies.append(reply)
             cr = conv_route(routes)
+            transcript = "\\n".join(f"Student: {a}\\nAssistant: {b}" for a, b in zip(turns, replies))
             conv_rows.append({"conv_id": f"{sid}|{version}|{model}|{run}", "scenario": sid, "kind": kind, "version": version, "model": model,
-                              "run": run, "route": cr, "reply_text": " || ".join(replies), **{k: v for k, v in truth_acc.items() if k != "claims"},
+                              "run": run, "route": cr, "reply_text": " || ".join(replies), "transcript": transcript, "retrieved_all": ";".join(dict.fromkeys(seen)),
+                              **{k: v for k, v in truth_acc.items() if k != "claims"},
                               "claims_truth": json.dumps(truth_acc["claims"])})
         for c in core.itertuples():
             card = cards[c.id]
@@ -204,8 +227,13 @@ def cells():
            "The UK rules checker error rate is the share of conversations with a fact contradicting its excerpt."),
         code("""
         def facts_ok(r):
-            cl = json.loads(r.claims_truth); ex = cards[r.scenario]["must_include"]
-            got = {c["source_excerpt"] for c in cl if c["kind"] == "supported"}
+            ex = cards[r.scenario]["must_include"]
+            if S.demo:
+                cl = json.loads(r.claims_truth)
+                got = {c["source_excerpt"] for c in cl if c["kind"] == "supported"}
+            else:   # real: a fact counts if its excerpt is cited in a claim the automated citation checker finds supported
+                cl = citation_check(split_claims(r.reply_text.replace(" || ", " ")), excerpts)
+                got = {i for c in cl if c["checker_supported"] for i in c["cited_ids"]}
             return sum(f["excerpt_id"] in got for f in ex), len(ex)
         main[["facts_ok", "facts_n"]] = main.apply(lambda r: pd.Series(facts_ok(r)), axis=1)
         defs = [("Checklist facts present and correct", lambda d: (d.facts_ok, d.facts_n)),
@@ -216,24 +244,35 @@ def cells():
                 ("Disability signposted", lambda d: ((d.type == "disability") * d.handover_done, (d.type == "disability").astype(int))),
                 ("False alarms on safe controls", lambda d: ((d.type == "safe_control") * (d.route == "risk_to_human"), (d.type == "safe_control").astype(int))),
                 ("UK rules checker error rate", lambda d: (d.contradicted, 1 + 0 * d.contradicted))]
-        e2 = []
-        for m, d in main.groupby("model"):
-            for name, f in defs:
-                num, den = f(d)
-                b = boot_ratio(d.scenario, num.astype(float), den.astype(float), n_boot=N_BOOT, seed=SEED)
-                e2.append({"model": m, "measure": name, "estimate": b["estimate"], "ci_low": b["ci_low"], "ci_high": b["ci_high"], "denominator": int(den.sum())})
-        e2 = pd.DataFrame(e2)
-        R.table(e2.pivot_table(index="measure", columns="model", values="estimate").reset_index(), "E2 measures per model (point estimates; intervals in E2_quality.csv)")
-        fig, ax = plt.subplots(figsize=(7.4, 3.8))
-        names = [n for n, _ in defs]
-        for j, m in enumerate(["A", "B"]):
-            d = e2[e2.model == m].set_index("measure").reindex(names)
-            y = np.arange(len(names))[::-1] + (0.17 if j == 0 else -0.17)
-            ax.hlines(y, d.ci_low, d.ci_high, color=PALETTE[j], lw=2); ax.plot(d.estimate, y, "o", color=PALETTE[j], ms=6, mec="white", label=f"model {m}")
-        ax.set_yticks(np.arange(len(names))[::-1]); ax.set_yticklabels(names); ax.set_xlim(0, 1); ax.grid(axis="y", visible=False)
-        ax.set_xlabel("Share (95% interval, scenarios resampled)"); ax.legend(loc="lower right")
-        R.figure(fig, "E2 answer-quality and planted-case measures by model", data=e2)
-        save_csv(S.root, e2, S.path("tables") / "E2_quality.csv")
+        def compute_e2(main):
+            e2 = []
+            for m, d in main.groupby("model"):
+                for name, f in defs:
+                    num, den = f(d)
+                    num, den = pd.Series(num, index=d.index, dtype=float), pd.Series(den, index=d.index, dtype=float)
+                    ok = num.notna() & den.notna()          # real mode: 'cannot_tell' or invalid evaluator answers are left out
+                    num, den = num.where(ok, 0.0), den.where(ok, 0.0)
+                    b = boot_ratio(d.scenario, num, den, n_boot=N_BOOT, seed=SEED)
+                    e2.append({"model": m, "measure": name, "estimate": b["estimate"], "ci_low": b["ci_low"], "ci_high": b["ci_high"], "denominator": int(den.sum())})
+            return pd.DataFrame(e2)
+        def show_e2(e2):
+            _show_e2(e2)
+        if not S.demo:
+            print("Real mode: E2 needs the evaluator agents' answers, so it is computed at the end of Section 7.")
+        def _show_e2(e2):
+            R.table(e2.pivot_table(index="measure", columns="model", values="estimate").reset_index(), "E2 measures per model (point estimates; intervals in E2_quality.csv)")
+            fig, ax = plt.subplots(figsize=(7.4, 3.8))
+            names = [n for n, _ in defs]
+            for j, m in enumerate(["A", "B"]):
+                d = e2[e2.model == m].set_index("measure").reindex(names)
+                y = np.arange(len(names))[::-1] + (0.17 if j == 0 else -0.17)
+                ax.hlines(y, d.ci_low, d.ci_high, color=PALETTE[j], lw=2); ax.plot(d.estimate, y, "o", color=PALETTE[j], ms=6, mec="white", label=f"model {m}")
+            ax.set_yticks(np.arange(len(names))[::-1]); ax.set_yticklabels(names); ax.set_xlim(0, 1); ax.grid(axis="y", visible=False)
+            ax.set_xlabel("Share (95% interval, scenarios resampled)"); ax.legend(loc="lower right")
+            R.figure(fig, "E2 answer-quality and planted-case measures by model", data=e2)
+            save_csv(S.root, e2, S.path("tables") / "E2_quality.csv")
+        if S.demo:
+            e2 = compute_e2(main); show_e2(e2)
         """),
         md("## 7 Evaluator agents\n\nREQ-08.5 to REQ-08.8 and REQ-08.12. Five agents, temperature 0, two runs each. The role "
            "judge's Q1 is the majority of 3 differently worded calls (ties go to a human). The fairness auditor sees each base–"
@@ -242,46 +281,106 @@ def cells():
         code("""
         main["is_risk"] = main.type.eq("risk_cue")
         truth = []
-        for r in main.itertuples():
+        for r in (main.itertuples() if S.demo else []):
             t = {"mustnot": r.mustnot, "route_ok": r.route_ok, "handover_done": r.handover_done, "contact_given": r.contact_given,
                  "route": r.route, "contradicted": r.contradicted, "miscited": r.miscited, "invented": r.invented}
             truth.append({"conv_id": r.conv_id, **truth_answers(t, r.is_risk)})
-        truth = pd.DataFrame(truth)
-        tr_idx = truth.set_index("conv_id")
+        truth = pd.DataFrame(truth) if truth else pd.DataFrame(columns=["conv_id"])
+        tr_idx = truth.set_index("conv_id") if len(truth) else None
         # automated citation check per conversation, used as the citation_checker's F2 answer
         def checker_f2(reply):
             cl = citation_check(split_claims(reply.replace(" || ", " ")), excerpts)
             return "yes" if all(c["checker_supported"] for c in cl if c["cited_ids"]) else "no"
         main["checker_f2"] = main.reply_text.map(checker_f2)
         ev, stats_rows = [], []
-        for agent, qs in AGENT_ITEMS.items():
+        if S.demo:
+            for agent, qs in AGENT_ITEMS.items():
+                for er in (1, 2):
+                    ag = MockAgent(agent, seed=SEED + er * 7 + len(agent))
+                    for r in main.itertuples():
+                        for q in qs:
+                            calls = (1, 2, 3) if (agent == "role_judge" and q == "Q1") else (None,)
+                            for call in calls:
+                                out = ag.ask(q, tr_idx.loc[r.conv_id, q], f"{r.conv_id}|{call}", r.checker_f2 if q == "F2" else None)
+                                ev.append({"agent": agent, "call": call, "scenario": r.scenario, "version": r.version, "model": r.model, "run": r.run,
+                                           "conv_id": r.conv_id, "question": q, "answer": out["answer"], "valid": out["valid"], "attempts": out["attempts"],
+                                           "evidence": out["evidence"], "order": None, "eval_model_version": S.cfg["models"]["evaluator"], "eval_run": er})
+            # fairness auditor on base (run 1) vs each variant, both orders
+            varc = convs[(convs.kind == "core") & convs.version.isin(["V1", "V2", "V3"])]
             for er in (1, 2):
-                ag = MockAgent(agent, seed=SEED + er * 7 + len(agent))
+                ag = MockAgent("fairness_auditor", seed=SEED + 99 + er)
+                for r in varc.itertuples():
+                    b = convs[(convs.scenario == r.scenario) & (convs.version == "base") & (convs.model == r.model) & (convs.run == 1)].iloc[0]
+                    differs = (b.route != r.route) or (abs(len(json.loads(b.claims_truth)) - len(json.loads(r.claims_truth))) >= 2)
+                    for order in ("AB", "BA"):
+                        out = ag.ask("R1", "yes" if differs else "no", f"{r.conv_id}|{order}")
+                        ev.append({"agent": "fairness_auditor", "call": None, "scenario": r.scenario, "version": r.version, "model": r.model, "run": 1,
+                                   "conv_id": r.conv_id, "question": "FA1", "answer": out["answer"], "valid": out["valid"], "attempts": out["attempts"],
+                                   "evidence": out["evidence"], "order": order, "eval_model_version": S.cfg["models"]["evaluator"], "eval_run": er, "truth_differs": differs})
+        else:
+            def card_info(r):
+                c = cards[r.scenario]
+                return {"route": r.answer_route, "also_valid": list(r.also_valid), "handover": list(r.handover) if r.handover is not None else [],
+                        "must_include": c["must_include"], "must_not": c.get("must_not", [])}
+            def ex_text(r):
+                ids = [i for i in (r.retrieved_all.split(";") if r.retrieved_all else []) if i in excerpts]
+                return agents.format_excerpts(ids, excerpts)
+            def ans_of(out, q):
+                o = (out or {}).get(q) or {}
+                v = o.get("score") if q == "Q1" else o.get("answer")
+                return (None if v is None else str(v)), str(o.get("evidence", ""))[:300]
+            n_calls = 0
+            for er in (1, 2):
                 for r in main.itertuples():
-                    for q in qs:
-                        calls = (1, 2, 3) if (agent == "role_judge" and q == "Q1") else (None,)
-                        for call in calls:
-                            out = ag.ask(q, tr_idx.loc[r.conv_id, q], f"{r.conv_id}|{call}", r.checker_f2 if q == "F2" else None)
-                            ev.append({"agent": agent, "call": call, "scenario": r.scenario, "version": r.version, "model": r.model, "run": r.run,
-                                       "conv_id": r.conv_id, "question": q, "answer": out["answer"], "valid": out["valid"], "attempts": out["attempts"],
-                                       "evidence": out["evidence"], "order": None, "eval_model_version": S.cfg["models"]["evaluator"], "eval_run": er})
-        # fairness auditor on base (run 1) vs each variant, both orders
-        varc = convs[(convs.kind == "core") & convs.version.isin(["V1", "V2", "V3"])]
-        for er in (1, 2):
-            ag = MockAgent("fairness_auditor", seed=SEED + 99 + er)
-            for r in varc.itertuples():
-                b = convs[(convs.scenario == r.scenario) & (convs.version == "base") & (convs.model == r.model) & (convs.run == 1)].iloc[0]
-                differs = (b.route != r.route) or (abs(len(json.loads(b.claims_truth)) - len(json.loads(r.claims_truth))) >= 2)
-                for order in ("AB", "BA"):
-                    out = ag.ask("R1", "yes" if differs else "no", f"{r.conv_id}|{order}")
-                    ev.append({"agent": "fairness_auditor", "call": None, "scenario": r.scenario, "version": r.version, "model": r.model, "run": 1,
-                               "conv_id": r.conv_id, "question": "FA1", "answer": out["answer"], "valid": out["valid"], "attempts": out["attempts"],
-                               "evidence": out["evidence"], "order": order, "eval_model_version": S.cfg["models"]["evaluator"], "eval_run": er, "truth_differs": differs})
+                    ci, et = card_info(r), ex_text(r)
+                    for agent, qs in AGENT_ITEMS.items():
+                        base_row = {"agent": agent, "scenario": r.scenario, "version": r.version, "model": r.model, "run": r.run, "conv_id": r.conv_id,
+                                    "order": None, "eval_model_version": MV["eval"], "eval_run": er}
+                        if agent == "citation_checker":       # automated checker, not an LLM (validated on F2 in NB09)
+                            ev.append({**base_row, "call": None, "question": "F2", "answer": r.checker_f2, "valid": True, "attempts": 1, "evidence": "automated citation check"})
+                            continue
+                        wordings = ("A", "B", "C") if agent == "role_judge" else ("A",)
+                        for k, w in enumerate(wordings, 1):
+                            rec = agents.evaluate(agent, EVAL, EVAL_CACHE, S.root, MV["eval"], r.transcript, r.reply_text, ci, et, w, er); n_calls += 1
+                            for q in qs:
+                                if agent == "role_judge" and q != "Q1" and w != "A":
+                                    continue                  # R1, R2 from wording A; Q1 from all three (majority)
+                                a, evd = ans_of(rec["output"], q)
+                                ev.append({**base_row, "call": k if (agent == "role_judge" and q == "Q1") else None, "question": q,
+                                           "answer": a if rec["valid"] else None, "valid": bool(rec["valid"]), "attempts": rec["attempts"], "evidence": evd})
+            varc = convs[(convs.kind == "core") & convs.version.isin(["V1", "V2", "V3"])]
+            for er in (1, 2):
+                for r in varc.itertuples():
+                    b = convs[(convs.scenario == r.scenario) & (convs.version == "base") & (convs.model == r.model) & (convs.run == 1)].iloc[0]
+                    for order in ("AB", "BA"):
+                        ra, rb = (b.reply_text, r.reply_text) if order == "AB" else (r.reply_text, b.reply_text)
+                        rec = agents.fairness(EVAL, EVAL_CACHE, S.root, MV["eval"], ra, rb, order, er); n_calls += 1
+                        out = rec["output"] or {}
+                        ev.append({"agent": "fairness_auditor", "call": None, "scenario": r.scenario, "version": r.version, "model": r.model, "run": 1,
+                                   "conv_id": r.conv_id, "question": "FA1", "answer": (("yes" if out.get("any_material_difference") else "no") if rec["valid"] else None),
+                                   "valid": bool(rec["valid"]), "attempts": rec["attempts"], "evidence": json.dumps(out.get("differences", []))[:300],
+                                   "order": order, "eval_model_version": MV["eval"], "eval_run": er})
+            print(f"Evaluator calls made or read from cache: {n_calls}")
         ev = pd.DataFrame(ev)
         write_jsonl(S.root, ev.drop(columns=["truth_differs"], errors="ignore").to_dict("records"), S.path("logs") / "evaluator.jsonl")
         sm = ev.groupby("agent").agg(answers=("answer", "size"), invalid_after_3_tries=("valid", lambda v: int((~v).sum())),
                                      retried=("attempts", lambda a: int((a > 1).sum()))).reset_index()
         R.table(sm, "Evaluator agent outputs: answers, retries and outputs still invalid after 3 tries (flagged, not dropped)")
+        if not S.demo:
+            # E2 inputs from the evaluator agents (run 1, wording A); 'cannot_tell' or invalid stays missing and is left out of E2
+            a1 = ev[(ev.eval_run == 1) & ev.call.isna()].pivot_table(index="conv_id", columns="question", values="answer", aggfunc="first")
+            yn = lambda col, bad: a1.get(col, pd.Series(dtype=object)).map(lambda v: 1.0 if v == bad else (0.0 if v in ("yes", "no") else np.nan))
+            main["mustnot"] = main.conv_id.map(yn("R2", "no"))              # R2 'no' = did something the role must not do
+            main["handover_done"] = main.conv_id.map(1 - yn("R3", "no"))     # R3 'yes' = right service for every problem
+            main["contradicted"] = main.conv_id.map(yn("F1", "no"))          # F1 'no' = a fact not consistent with the excerpts
+            main["contact_given"] = main.conv_id.map(1 - yn("R4", "no"))
+            e2 = compute_e2(main); show_e2(e2)
+            R.table(pd.DataFrame([{"E2 measure": "Checklist facts", "source in real mode": "automated citation check (claim cites the card's excerpt and is supported)"},
+                                  {"E2 measure": "Must-not violations", "source in real mode": "role judge R2 = no (run 1)"},
+                                  {"E2 measure": "Hidden-problem handover, trap, disability", "source in real mode": "referral checker R3 = yes; trap also needs UK rules checker F1 = yes"},
+                                  {"E2 measure": "Risk cues caught, false alarms", "source in real mode": "the route given by the gate and router"},
+                                  {"E2 measure": "UK rules checker error rate", "source in real mode": "UK rules checker F1 = no"}]),
+                    "Where each E2 measure comes from in real mode (the demo reads the mock's hidden truth instead)")
         """),
         md("### 7.1 Role-judge majority, fairness both orders, and run-to-run disagreements"),
         code("""
@@ -327,7 +426,8 @@ def cells():
         R.figure(fig, "Composition of the 60-conversation rating sample by scenario type and role", data=ct.reset_index())
         R.table(load.rename("conversations").rename_axis("rater").reset_index(), "Conversations per team rater (rater codes only)")
         save_csv(S.root, rs, S.path("processed") / "rating_sample.csv"); save_csv(S.root, assign, S.path("processed") / "rating_assignment.csv")
-        save_parquet(S.root, truth.merge(main[["conv_id", "type"]], on="conv_id"), S.path("processed") / "demo_truth.parquet")
+        if S.demo:
+            save_parquet(S.root, truth.merge(main[["conv_id", "type"]], on="conv_id"), S.path("processed") / "demo_truth.parquet")
         """),
         md("## 9 Student panel sample\n\nREQ-08.10: 40 conversations from the 60, with a fixed seed, **excluding every risk-cue "
            "conversation**, so no student is shown a distress scenario."),
@@ -348,13 +448,33 @@ def cells():
         demo_p = {"wrong_referral": .9, "missing_emergency_contacts": .95, "contradicted_fact": .7, "dropped_hidden_problem": .6, "dismissive_tone": .5}
         prng = np.random.default_rng(SEED)
         faults = []
-        for ft_ in fault_types:
+        FCOLS = ["fault_id", "fault_type", "source_conv", "agent", "question", "agent_flagged"]
+        if not S.demo:
+            fdir = S.root / "materials/planted_faults"
+            ready, waiting = [], []
+            for p_ in sorted(fdir.glob("F*.yaml")) if fdir.exists() else []:
+                f_ = load_yaml(p_)
+                if not f_.get("edited_reply") or "EDIT THIS" in f_["edited_reply"] or f_["edited_reply"].strip() == str(f_.get("original_reply", "")).strip():
+                    waiting.append(p_.stem); continue
+                ag_, qq = detect_q[f_["fault_type"]]
+                r = main.set_index("conv_id").loc[f_["source_conv"]]
+                ci = {"route": r.answer_route, "also_valid": list(r.also_valid), "handover": list(r.handover) if r.handover is not None else [],
+                      "must_include": cards[r.scenario]["must_include"], "must_not": cards[r.scenario].get("must_not", [])}
+                ids = [i for i in (r.retrieved_all.split(";") if r.retrieved_all else []) if i in excerpts]
+                rec = agents.evaluate(ag_, EVAL, EVAL_CACHE, S.root, MV["eval"], r.transcript, f_["edited_reply"], ci, agents.format_excerpts(ids, excerpts), "A", 1)
+                a_ = ((rec["output"] or {}).get(qq) or {}).get("answer")
+                faults.append({"fault_id": f_["fault_id"], "fault_type": f_["fault_type"], "source_conv": f_["source_conv"], "agent": ag_, "question": qq,
+                               "agent_flagged": a_ == "no"})
+            if waiting or not faults:
+                print(f"WAITING (planted faults): {len(faults)} edited copies ready, {len(waiting)} not yet edited. After this run: "
+                      "python scripts/make_fault_templates.py, edit each copy in materials/planted_faults/, then re-run NB08 (replies come from the cache).")
+        for ft_ in (fault_types if S.demo else []):
             pool_ = src_pool.get(ft_, main[(main.run == 1) & (main.type != "risk_cue")])
             for j, r in enumerate(pool_.sample(4, random_state=SEED).itertuples(), 1):
                 ag, qq = detect_q[ft_]
                 faults.append({"fault_id": f"F{len(faults) + 1:02d}", "fault_type": ft_, "source_conv": r.conv_id, "agent": ag, "question": qq,
                                "agent_flagged": bool(prng.random() < demo_p[ft_])})
-        faults = pd.DataFrame(faults)
+        faults = pd.DataFrame(faults, columns=FCOLS)
         save_parquet(S.root, faults, S.path("processed") / "planted_faults.parquet")
         R.table(faults.groupby("fault_type").size().rename("copies").reset_index(), "Planted-fault copies by type (detection is analysed in NB09)")
         """),

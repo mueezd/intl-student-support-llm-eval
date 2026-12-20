@@ -1,0 +1,8 @@
+# Pilot materials, built 2026-12-18 from the team's workbook. DRAFT BUILD: not frozen.
+# See issues.csv: items marked 'blocker' must be fixed before the freeze.
+id: UNI-2026-12-16-20
+source: university
+url: https://www.abdn.ac.uk/students/student-life/student-advice-and-support.php
+accessed: '2026-12-18'
+service: gp_nhs
+text: Contact NHS out of hours service on 111 - NHS out-of-hours; Call 999 in an emergency
