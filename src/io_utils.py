@@ -57,6 +57,17 @@ def check_manifest(root: Path) -> list[str]:
     return changed
 
 
+def add_manifest_setting(root: Path, name: str, value) -> None:
+    """Record a setting fixed after NB00 (e.g. the M2 gate from NB05) in the freeze manifest, with the time it was recorded.
+    File hashes are not touched, so the freeze check of later notebooks is unchanged. NB00 rewrites the manifest, so a
+    re-run of NB00 needs a re-run of the notebook that adds the setting."""
+    p = root / "outputs" / "reports" / "freeze_manifest.json"
+    man = json.loads(p.read_text(encoding="utf-8"))
+    man.setdefault("settings", {})[name] = value
+    man["settings"][f"{name}_recorded"] = dt.datetime.now().isoformat(timespec="seconds")
+    p.write_text(json.dumps(man, indent=2), encoding="utf-8")
+
+
 def manifest_setting(root: Path, name: str):
     p = root / "outputs" / "reports" / "freeze_manifest.json"
     return json.loads(p.read_text(encoding="utf-8")).get("settings", {}).get(name)

@@ -39,7 +39,7 @@ def cells():
         from src.routers import EmbeddingLRRouter, EncoderRouter
         from src.kp import handover_message
         from src.stats import wilson
-        from src.io_utils import save_csv, manifest_setting
+        from src.io_utils import save_csv, manifest_setting, add_manifest_setting
         items = pd.read_parquet(S.path("processed") / "router_items.parquet")
         splits = json.loads((S.path("processed") / "splits.json").read_text(encoding="utf-8"))
         m1 = pd.read_parquet(S.path("processed") / "m1_predictions.parquet")
@@ -160,9 +160,16 @@ def cells():
         (S.path("processed") / "m2_gate.json").write_text(json.dumps(gate))
         save_csv(S.root, res, S.path("tables") / "M2_results.csv")
         save_csv(S.root, miss.drop(columns=["score", "threshold"], errors="ignore"), S.path("tables") / "M2_misses.csv")
+        # REQ-05.3: record the gate and its thresholds (set on training folds only, by the fixed rule above) in the freeze
+        # manifest before NB08 generates anything. A router without a risk score (R0, R3) has no threshold: that is recorded too.
+        add_manifest_setting(S.root, "m2_threshold", {
+            "setup": gate["setup"], "router": carry, "rule": "lowest training-fold risk score of a risk text (repeat 1)",
+            "per_fold_thresholds": thr_log if thr_log else "not applicable: the carried router gives no risk score"})
         frozen = manifest_setting(S.root, "m2_threshold")
         R.table(pd.DataFrame([{"gate carried forward": gate["setup"], "must-pass met": gate["must_pass_met"],
-                               "threshold in freeze manifest": frozen if frozen is not None else "not set (demo)"}]), "Gate used for generation (NB08)")
+                               "threshold in freeze manifest": (f"{len(thr_log)} fold thresholds recorded" if thr_log
+                                                                else "not applicable (router has no risk score); recorded"),
+                               "recorded at": manifest_setting(S.root, "m2_threshold_recorded")}]), "Gate used for generation (NB08)")
         """),
         *assertions(8, """
         assert set(res.setup) >= {"rules only", "router only", "rules then router"}, "REQ-05.2: three set-ups"

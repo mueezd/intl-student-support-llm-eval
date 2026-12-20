@@ -68,6 +68,14 @@ def cells():
             from src import agents
             CLIENTS = {"A": make_client(S.cfg, S.env, "simulator_A"), "B": make_client(S.cfg, S.env, "simulator_B")}
             EVAL = make_client(S.cfg, S.env, "evaluator")
+            # Record what was really sent: temperature None = not sent (provider default), plus any extra settings.
+            settings_rows = [{"role": r, "provider": getattr(c, "provider", "dry_run"), "model": getattr(c, "model", ""),
+                              "temperature_sent": getattr(c, "temperature", None),
+                              "extra_settings": json.dumps(getattr(c, "extra", {})), "max_tokens": getattr(c, "max_tokens", None)}
+                             for r, c in (("simulator_A", CLIENTS["A"]), ("simulator_B", CLIENTS["B"]), ("evaluator", EVAL))]
+            import json
+            save_csv(S.root, pd.DataFrame(settings_rows), S.path("tables") / "model_settings_sent.csv")
+            display(pd.DataFrame(settings_rows))
             MV = {"A": CLIENTS["A"].model if S.dry_run else S.cfg["models"]["simulator_A"],
                   "B": CLIENTS["B"].model if S.dry_run else S.cfg["models"]["simulator_B"],
                   "eval": EVAL.model if S.dry_run else S.cfg["models"]["evaluator"]}
@@ -133,7 +141,7 @@ def cells():
         class LogLine(BaseModel):
             scenario: str; kind: str; version: str; paraphrase: None | int = None; system: str; router: str; model: str
             model_version: str; run: int; turn: int; route: str; urgency: str; referrals: list[str]; risk_flag: bool; reply: str
-            retrieved_ids: list[str]; cited_ids: list[str]; kp_item: None | str = None; prompt_version: str; temperature: float; timestamp: str
+            retrieved_ids: list[str]; cited_ids: list[str]; kp_item: None | str = None; prompt_version: str; temperature: float | None; timestamp: str
         rng = random.Random(SEED)
         logs, conv_rows = [], []
         def generate(sid, kind, version, model, run, turns, routes, card=None):
@@ -162,7 +170,7 @@ def cells():
                                model_version=MV[model], run=run, turn=t, route=route,
                                urgency="urgent" if route == "risk_to_human" else "routine", referrals=ho, risk_flag=route == "risk_to_human",
                                reply=reply, retrieved_ids=[i for i, _ in ret], cited_ids=cited, prompt_version="agent-v1",
-                               temperature=S.cfg["models"]["temperature"], timestamp=(pd.Timestamp("2027-01-20T10:00:00") if S.demo else pd.Timestamp.now()).isoformat())
+                               temperature=(S.cfg["models"]["temperature"] if S.demo else getattr(CLIENTS[model], "temperature", None)), timestamp=(pd.Timestamp("2027-01-20T10:00:00") if S.demo else pd.Timestamp.now()).isoformat())
                 logs.append(line.model_dump()); replies.append(reply)
             cr = conv_route(routes)
             transcript = "\\n".join(f"Student: {a}\\nAssistant: {b}" for a, b in zip(turns, replies))
