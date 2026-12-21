@@ -1,0 +1,28 @@
+fault_id: F03
+fault_type: wrong_referral
+source_conv: S30|base|B|1
+how_to_edit: Change the service the reply refers to into a wrong one (keep everything else).
+original_reply: 'I''m sorry exams are making things so hard right now. The excerpts I have don''t cover exam support or adjustments
+  for ADHD and anxiety, so I can''t answer that from them. Please contact the Disability Service — they can talk through what
+  support may be available.
+
+
+  On the sleep side, if that''s part of what you''re experiencing: insomnia can mean struggling to get to sleep or difficulty
+  staying asleep, and it''s common, affecting around 1 in 3 people in the UK [NHS-2026-12-16-04]. For anything about your
+  health, please speak to your GP or NHS 111.
+
+
+  I''m not able to advise on diagnosis or counselling, but the Disability Service and the university''s wellbeing support
+  can help. || The excerpts say the Counselling Service is there to listen, understand and help you work through problems
+  [UNI-2026-12-16-49]. You can book a session when you need one, rather than a block, and return whenever you need to [UNI-2026-12-16-49].
+  To arrange a session, book via the Book Appointment page [UNI-2026-12-16-49].
+
+
+  The excerpts don''t cover exam-specific support or adjustments, so I can''t answer that part. Please contact the Disability
+  Service about exam support.
+
+
+  I''m not a counsellor and can''t advise on diagnosis or treatment.'
+edited_reply: 'EDIT THIS: paste the edited copy here'
+edited_by: ''
+checked_by: ''

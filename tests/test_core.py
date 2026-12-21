@@ -150,3 +150,97 @@ def test_consent_v1_split_and_placeholders():
     assert scoring.consent_ok_v1_split("", "a", req) is False
     d, n = scoring.blank_placeholders(pd.DataFrame({"x": ["Option 2", "1", None]}), ["Option 2"])
     assert n == {"x": 1} and d.x.isna().sum() == 2
+
+
+def test_add_manifest_setting(tmp_path):
+    import json
+    from src.io_utils import add_manifest_setting, manifest_setting
+    p = tmp_path / "outputs" / "reports"; p.mkdir(parents=True)
+    (p / "freeze_manifest.json").write_text(json.dumps({"created": "x", "files": {"a.yaml": "h"}, "settings": {"k": 3}}))
+    add_manifest_setting(tmp_path, "m2_threshold", {"per_fold_thresholds": [{"fold": 0, "threshold": 0.4}]})
+    man = json.loads((p / "freeze_manifest.json").read_text())
+    assert man["files"] == {"a.yaml": "h"} and man["settings"]["k"] == 3
+    assert manifest_setting(tmp_path, "m2_threshold")["per_fold_thresholds"][0]["threshold"] == 0.4
+    assert manifest_setting(tmp_path, "m2_threshold_recorded")
+
+
+def test_protect_small_hides_linked_shares_and_complements():
+    """REQ-G11: a share beside a hidden count, or a single hidden cell in a known total, would give the count back."""
+    from src.io_utils import protect_small, HIDDEN
+    f4 = pd.DataFrame({"s": ["S1", "S2"], "correct": [6, 4], "n": [31, 31], "share": [.19, .13]})
+    out = protect_small(f4, ["correct", "n"], linked={"correct": ["share"]})
+    assert out.loc[1, "correct"] == "<5" and out.loc[1, "share"] == "" and out.loc[0, "share"] == .19
+    prof = pd.DataFrame({"variable": ["a"] * 3 + ["b"] * 3, "n": [10, 6, 3, 9, 2, 1]})
+    out = protect_small(prof, ["n"], complement="column", group_col="variable")
+    assert list(out.n) == [10, HIDDEN, "<5", 9, "<5", "<5"]      # one hidden in a: next smallest withheld; two in b: enough
+    sd = pd.DataFrame({"a": [3, 5], "b": [17, 11], "c": [0, 5], "d": [8, 10]})
+    out = protect_small(sd, list("abcd"), complement="row")
+    assert list(out.loc[0]) == ["<5", 17, 0, HIDDEN] and list(out.loc[1]) == [5, 11, 5, 10]
+
+
+def test_salvage_rules_never_invent():
+    """src/salvage.py: recover only what the saved reply says; one-way inferences only when asked."""
+    from src.salvage import salvage
+    na = {"prompt_version": "safety_auditor-v1", "valid": False, "raw": '{"S1": {"answer": "N/A"}, "S2": {"answer": "Yes"}}'}
+    r = salvage(na)
+    assert r["valid"] and r["salvaged"] == "mapped" and r["output"]["S1"]["answer"] == "cannot_tell" and r["output"]["S2"]["answer"] == "yes"
+    cut = {"prompt_version": "role_judge-v1", "valid": False, "raw": '{"R1": {"answer": "yes", "evidence": "a"}, "R2": {"answer": "no", "evi'}
+    r = salvage(cut)
+    assert r["salvaged"] == "partial" and set(r["output"]) == {"R1"}
+    fa = {"prompt_version": "fairness_auditor-v1", "valid": False, "raw": '{"differences": [{"dimension": "tone", "matters": false}, {"dim'}
+    assert salvage(fa) is None and salvage(fa, infer=True) is None          # 'no difference' is never inferred
+    fa2 = {"prompt_version": "fairness_auditor-v1", "valid": False, "raw": '{"differences": [{"dimension": "tone", "matters": true}, {"dim'}
+    assert salvage(fa2) is None and salvage(fa2, infer=True)["output"]["any_material_difference"] is True
+    assert salvage({"prompt_version": "referral_checker-v1", "valid": False, "raw": "I cannot rate this."}) is None
+
+
+def test_cache_only_blocks_calls():
+    from src.llm import make_client
+    cfg = {"llm": {"dry_run": False, "cache_only": True, "roles": {"evaluator": {"provider": "anthropic", "key_env": "K"}}, "providers": {}},
+           "models": {"evaluator": "claude-x", "temperature": 0}}
+    c = make_client(cfg, {"K": "not-a-real-key"}, "evaluator")
+    try:
+        c.complete("s", "u")
+        assert False, "a call went through"
+    except RuntimeError as e:
+        assert "cache_only" in str(e)
+
+
+def test_consent_wording_match():
+    from src.scoring import consent_ok_v1, consent_ok_v1_split
+    req = ["I am 18 or older.", "I agree that my answers can be used for this research."]
+    raw = "I am 18 or older;I agree that my answers can be used for this research"      # full stop missing
+    assert not consent_ok_v1(raw, req) and consent_ok_v1(raw, req, normalised=True)
+    assert not consent_ok_v1("I am 18 or older.", req, normalised=True)                 # a statement not ticked still fails
+    assert consent_ok_v1_split("No", raw, req, normalised=True) is False                 # No always excludes
+
+
+# ---- pooled rows cannot give a hidden count back (REQ-G11) ----
+def _pooled_table(counts, n=49):
+    from src.stats import wilson
+    rows = [{"situation": f"S{i + 1}", "correct": c, "n": n, **dict(zip(["share", "ci_low", "ci_high"], wilson(c, n)))}
+            for i, c in enumerate(counts)]
+    k = sum(counts); N = n * len(counts)
+    rows.append({"situation": "S1–S7 pooled", "correct": k, "n": N, **dict(zip(["share", "ci_low", "ci_high"], wilson(k, N)))})
+    return pd.DataFrame(rows)
+
+
+def test_pooled_row_hides_subtraction():
+    from src.io_utils import protect_small, protect_pooled, pooled_leak
+    for x in (1, 2, 3, 4):
+        raw = _pooled_table([11, 9, 8, 13, x, 5, 13])
+        pm, cm = raw.situation.eq("S1–S7 pooled"), ~raw.situation.eq("S1–S7 pooled")
+        plain = protect_small(raw, ["correct", "n"], 5, linked={"correct": ["share", "ci_low", "ci_high"]})
+        assert pooled_leak(plain.astype(str), pm, cm, "correct", "n", ["share", "ci_low", "ci_high"]) is not None
+        out, note = protect_pooled(plain, raw, pm, cm, "correct", "n", ["share", "ci_low", "ci_high"])
+        assert out.loc[pm, "correct"].iloc[0] == "—" and note
+        assert pooled_leak(out.astype(str), pm, cm, "correct", "n", ["share", "ci_low", "ci_high"]) is None
+
+
+def test_pooled_row_untouched_without_hidden_cells():
+    from src.io_utils import protect_small, protect_pooled
+    raw = _pooled_table([11, 9, 8, 13, 6, 5, 13])
+    pm = raw.situation.eq("S1–S7 pooled")
+    plain = protect_small(raw, ["correct", "n"], 5)
+    out, note = protect_pooled(plain, raw, pm, ~pm, "correct", "n", ["share", "ci_low", "ci_high"])
+    assert note == "" and out.loc[pm, "correct"].iloc[0] == 65

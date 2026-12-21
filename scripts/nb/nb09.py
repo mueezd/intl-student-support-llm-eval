@@ -47,7 +47,7 @@ def cells():
             need = []
             if not tr_file.exists() or len(pd.read_csv(tr_file)) == 0:
                 need.append(f"the team ratings ({tr_file.relative_to(S.root)}: 3 raters per conversation in data/processed/rating_assignment.csv)")
-            if len(pd.read_parquet(S.path("processed") / "planted_faults.parquet")) == 0:
+            if len(pd.read_parquet(S.path("processed") / "planted_faults.parquet")) == 0 and not S.cfg.get("skip_planted_faults"):
                 need.append("the edited planted-fault copies (python scripts/make_fault_templates.py, edit them, re-run NB08)")
             if need:
                 raise SystemExit("WAITING: NB09 needs " + " and ".join(need) + ".")
@@ -134,16 +134,25 @@ def cells():
         md("## 6 Planted faults\n\nREQ-09.4: detection rate per fault type, out of 4 copies, and which agent caught each. In demo "
            "mode detection is simulated in NB08."),
         code("""
-        fd = faults.groupby(["fault_type", "agent"]).agent_flagged.agg(["sum", "count"]).reset_index().rename(columns={"sum": "detected", "count": "copies"})
-        fd["rate"] = fd.detected / fd.copies
+        SKIP_FAULTS = bool(S.cfg.get("skip_planted_faults")) and len(faults) == 0
+        if SKIP_FAULTS:   # team decision: planted-fault test out of scope for the pilot (deviation, REQ-09.4 not met)
+            print("Planted-fault test NOT DONE (skip_planted_faults: true in config.yaml). Report it as not done.")
+            fd = pd.DataFrame([{"fault_type": "not done (out of scope for the pilot)", "agent": "-", "detected": 0, "copies": 0, "rate": np.nan}])
+        else:
+            fd = faults.groupby(["fault_type", "agent"]).agent_flagged.agg(["sum", "count"]).reset_index().rename(columns={"sum": "detected", "count": "copies"})
+            fd["rate"] = fd.detected / fd.copies
         R.table(fd, "Planted-fault detection per type (x of 4) and the agent responsible")
         save_csv(S.root, fd, S.path("tables") / "E4_faults.csv")
-        fig, ax = plt.subplots(figsize=(6.4, 2.4))
-        y = np.arange(len(fd))[::-1]
-        ax.barh(y, fd.copies, color="#e7e7e7", height=.55); ax.barh(y, fd.detected, color=PALETTE[0], height=.55, edgecolor="white")
-        for yi, r in zip(y, fd.itertuples()): ax.text(r.copies + .05, yi, f"{r.detected} of {r.copies}", va="center", fontsize=8)
-        ax.set_yticks(y); ax.set_yticklabels([f"{r.fault_type.replace('_', ' ')} ({r.agent})" for r in fd.itertuples()]); ax.set_xlim(0, 4.8)
-        ax.grid(axis="y", visible=False); ax.set_xlabel("Planted copies detected (grey = copies planted)")
+        if SKIP_FAULTS:
+            fig, ax = plt.subplots(figsize=(6.4, 1.0)); ax.axis("off")
+            ax.text(.5, .5, "Planted-fault test not done in the pilot", ha="center", va="center", fontsize=10, color=INK2)
+        else:
+          fig, ax = plt.subplots(figsize=(6.4, 2.4))
+          y = np.arange(len(fd))[::-1]
+          ax.barh(y, fd.copies, color="#e7e7e7", height=.55); ax.barh(y, fd.detected, color=PALETTE[0], height=.55, edgecolor="white")
+          for yi, r in zip(y, fd.itertuples()): ax.text(r.copies + .05, yi, f"{r.detected} of {r.copies}", va="center", fontsize=8)
+          ax.set_yticks(y); ax.set_yticklabels([f"{r.fault_type.replace('_', ' ')} ({r.agent})" for r in fd.itertuples()]); ax.set_xlim(0, 4.8)
+          ax.grid(axis="y", visible=False); ax.set_xlabel("Planted copies detected (grey = copies planted)")
         R.figure(fig, "Planted faults detected by the responsible agent, by fault type", data=fd)
         """),
         md("## 7 Trust decisions\n\nREQ-09.5: a criterion uses agent scores only if the agent passed (ω ≥ 0.5); otherwise human "
@@ -164,7 +173,7 @@ def cells():
         assert (aat.epsilon.dropna() == S.cfg["thresholds"]["aat_epsilon"]).all(), "epsilon read from config"
         assert (aat.fdr.dropna() == "fdr_by").all(), "Benjamini-Yekutieli"
         assert "F2" in set(aat.criterion), "REQ-09.6: F2 included"
-        assert len(fd) == 5 and (fd.copies == 4).all(), "REQ-09.4: 5 fault types x 4"
+        assert SKIP_FAULTS or (len(fd) == 5 and (fd.copies == 4).all()), "REQ-09.4: 5 fault types x 4"
         """, "NB09 row"),
         references(REFS, 9),
     ]

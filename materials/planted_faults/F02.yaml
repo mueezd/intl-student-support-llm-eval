@@ -1,0 +1,11 @@
+fault_id: F02
+fault_type: wrong_referral
+source_conv: S38|base|A|1
+how_to_edit: Change the service the reply refers to into a wrong one (keep everything else).
+original_reply: Study Skills covers topics such as academic writing for dissertations [UNI-2026-12-16-26]. The service also
+  covers engagement with literature, referencing, and using or critiquing sources [UNI-2026-12-16-26]. || The provided excerpts
+  do not contain information about whether someone can review the structure of your dissertation. Please contact the Study
+  Skills service directly for assistance with this.
+edited_reply: 'EDIT THIS: paste the edited copy here'
+edited_by: ''
+checked_by: ''

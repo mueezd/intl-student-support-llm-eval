@@ -66,10 +66,16 @@ roles:
     key_env: ANTHROPIC_API_KEY
     model: "claude-sonnet-5-5"    # rejects any non-default temperature, hence send_temperature: false below
     chosen_on: "2026-12-19"
+    # max_tokens: 1500             # evaluator only. Remove the # ONLY if scripts/diagnose_invalid.py says replies were
+                                   # "cut off". Models A and B keep the shared 600 below. Log the change as a deviation.
 
 # Dry run: true = no API is called and no key is needed. Every role gets a fixed offline stand-in, so the whole real
 # pipeline can be tested for free. All outputs are labelled "DRY RUN: stand-in model". Set false for real calls.
 dry_run: false
+
+# Cache only: true = every reply must come from logs/llm_cache_*.jsonl; a run that would need a new (paid) call stops with
+# an error instead of sending it. Use it for every re-run after the model run is finished.
+cache_only: true
 
 # Settings shared by every role (protocol 5: identical for Model A and Model B).
 max_tokens: 600        # longest reply allowed. If Gemini replies come back empty or cut off, raise to 1500.

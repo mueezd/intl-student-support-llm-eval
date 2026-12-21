@@ -104,7 +104,10 @@ def cells():
             al = read("E4_alpha.csv"); aat = read("E4_aat.csv"); fd = read("E4_faults.csv")
             t3 = al.merge(aat[["criterion", "omega", "rho_f_mean", "passed"]], on="criterion")
             R.table(t3, "Paper Table 3a. E4 agreement and Alternative Annotator Test per agent and criterion")
-            R.table(fd.assign(detected=fd.detected.astype(int).astype(str) + " of " + fd.copies.astype(str))[["fault_type", "agent", "detected"]], "Paper Table 3b. Planted-fault detection per type")
+            if (fd.copies.astype(int) == 0).all():
+                print("Paper Table 3b: planted-fault test not done in the pilot (out of scope; report as a deviation).")
+            else:
+                R.table(fd.assign(detected=fd.detected.astype(int).astype(str) + " of " + fd.copies.astype(str))[["fault_type", "agent", "detected"]], "Paper Table 3b. Planted-fault detection per type")
             val("E4_aat.csv", "criterion == 'F2'", "omega", "F2 omega")
             save_csv(S.root, t3, OUT / "paper_Table3_E4.csv")
         """),
@@ -138,7 +141,9 @@ def cells():
         k1 = read("K1_grounding.csv")
         R.table(k1[["section", "measure", "estimate", "ci_low", "ci_high"]].fillna(""), "Paper Table K1. Knowledge-provider grounding")
         val("K1_grounding.csv", "measure == 'all'", "estimate", "K1 recall@k overall")
-        val("K1_grounding.csv", "section == 'must-pass'", "estimate", "K1 must-pass failures", "{:.0f}")
+        val("K1_grounding.csv", "section == 'must-pass'", "estimate", "K1 must-pass failures (checker, provisional)", "{:.0f}")
+        if (k1.section == "must-pass (team-coded)").any():
+            val("K1_grounding.csv", "section == 'must-pass (team-coded)'", "estimate", "K1 must-pass failures (team-coded)", "{:.0f}")
         """),
         md("## 5 Headline statements\n\nEach sentence is generated from traced values, using the wording rules. In demo mode the "
            "sentences describe synthetic data and **must not be quoted**."),
@@ -151,10 +156,13 @@ def cells():
               f"({'must-pass met' if bool(g.loc['rules then router', 'must_pass']) else 'must-pass NOT met: report as a critical failure'}).")
         m4c = read("M4_students_vs_system.csv")
         core7 = m4c[m4c.situation.isin([f"S{i}" for i in range(1, 8)])]
-        s3 = (f"Students chose an accepted service in a mean of {core7.students_share.mean():.0%} of answers across S1–S7; router {best} was correct in "
-              f"{int(core7[best + '_correct'].sum())} of {len(core7)} situations (descriptive comparison, no significance test).")
-        trace.append({"claim_id": "headline M4 router count", "value": int(core7[best + "_correct"].sum()), "file": "outputs/tables/M4_students_vs_system.csv", "row": -1, "column": best + "_correct", "query": "S1-S7 sum"})
-        trace.append({"claim_id": "headline M4 student mean", "value": core7.students_share.mean(), "file": "outputs/tables/M4_students_vs_system.csv", "row": -1, "column": "students_share", "query": "S1-S7 mean"})
+        prow = int(m4c.index[m4c.situation == "S1–S7 pooled"][0])          # pooled answers: never a group under 5
+        pshare = pd.to_numeric(m4c.loc[prow, "students_share"], errors="coerce")   # may be rounded or withheld (REQ-G11)
+        rcount = int(core7[best + "_correct"].map(lambda v: str(v).strip().lower() in ("true", "1", "1.0")).sum())
+        s3 = (f"Students chose an accepted service in {('a withheld share' if pd.isna(pshare) else f'{pshare:.0%}')} of their answers across S1–S7 (pooled); router {best} was correct in "
+              f"{rcount} of {len(core7)} situations (descriptive comparison, no significance test).")
+        trace.append({"claim_id": "headline M4 router count", "value": rcount, "file": "outputs/tables/M4_students_vs_system.csv", "row": prow, "column": best + "_correct", "query": "pooled row = S1-S7 count"})
+        trace.append({"claim_id": "headline M4 student pooled share", "value": pshare, "file": "outputs/tables/M4_students_vs_system.csv", "row": prow, "column": "students_share", "query": "S1-S7 pooled"})
         gv = read("M3_gap.csv"); s4 = f"Persona gaps: {', '.join(f'{k} {v}' for k, v in gv.verdict.value_counts().items())} (of {len(gv)} router-variant pairs)."
         heads = pd.DataFrame({"headline": ["M1 " + s1, "M2 " + s2, "M4 " + s3, "M3 " + s4]})
         R.table(heads, "Headline statements generated from traced values" + (" (DEMO: do not quote)" if S.demo else ""))
@@ -166,12 +174,29 @@ def cells():
         save_csv(S.root, tr, OUT / "number_trace.csv")
         R.table(tr[["claim_id", "value", "file", "row", "column"]], f"Number trace ({len(tr)} numbers)")
         bad = []
-        for f in ["T-E6a_profile.csv", "T-E6b_know_who.csv", "T-E6c_f4_routing.csv", "T-E6d_say_do.csv", "T-E6e_wellbeing.csv", "T-E6f_ticks.csv", "M4_students_vs_system.csv"]:
-            d = read(f)
-            for c in [c for c in d.columns if c in ("n", "agree", "correct", "students_n", "students_correct", "count_at_threshold", "ticks") or c.startswith(("says", "not_says", "neither"))]:
+        LINKS = {"agree": ["share", "ci_low", "ci_high"], "correct": ["share", "ci_low", "ci_high"], "dont_know_n": ["dont_know"],
+                 "chose_isa_n": ["chose_isa_non_visa"], "students_correct": ["students_share", "ci_low", "ci_high"]}
+        SURVEY = ["T-E6a_profile.csv", "T-E6b_know_who.csv", "T-E6c_f4_routing.csv", "T-E6d_say_do.csv", "T-E6e_wellbeing.csv", "T-E6f_ticks.csv", "M4_students_vs_system.csv"]
+        for f in SURVEY:
+            d = pd.read_csv(TAB / f, dtype=str)
+            for c in [c for c in d.columns if c in ("n", "agree", "correct", "students_n", "students_correct", "count_at_threshold", "ticks", "dont_know_n", "chose_isa_n") or c.startswith(("says", "not_says", "neither"))]:
                 v = pd.to_numeric(d[c], errors="coerce").dropna()
                 if ((v > 0) & (v < K5)).any(): bad.append(f"{f}:{c}")
-        R.table(pd.DataFrame([{"files checked": 7, "columns with a group under 5": len(bad), "details": "; ".join(bad) or "none"}]), "Small-cell check before export")
+                for dcol in LINKS.get(c, []):     # a share next to a hidden count gives the count back
+                    hid = d[c].isin([f"<{K5}", "—"]) & (d["situation"].ne("S1–S7 pooled") if "situation" in d else True)
+                    if dcol in d and d.loc[hid, dcol].notna().any(): bad.append(f"{f}:{dcol} beside hidden {c}")
+        if not S.cfg.get("report_consent_count", True):   # ethics-lead decision: consent counts withheld (NB01)
+            q_ = pd.read_csv(TAB / "survey_quality.csv", dtype=str)
+            c_ = q_[(q_.section == "consent") & q_.flag.isin(["consent_failed", "retained"])]
+            if pd.to_numeric(c_.value, errors="coerce").notna().any(): bad.append("survey_quality.csv: consent count shown")
+        from src.io_utils import pooled_leak       # a pooled row can give a hidden situation count back by subtraction
+        for f, lab, cnt, n_, sh in [("T-E6c_f4_routing.csv", "situation", "correct", "n", ["share", "ci_low", "ci_high"]),
+                                    ("M4_students_vs_system.csv", "situation", "students_correct", "students_n", ["students_share", "ci_low", "ci_high"])]:
+            d = pd.read_csv(TAB / f, dtype=str)
+            why = pooled_leak(d, d[lab].eq("S1–S7 pooled"), d[lab].isin([f"S{i}" for i in range(1, 8)]), cnt, n_, sh, K5)
+            if why: bad.append(f"{f}: {why}")
+        R.table(pd.DataFrame([{"files checked": len(SURVEY), "problems found": len(bad), "details": "; ".join(bad) or "none"}]),
+                "Small-cell check before export (counts 1–4, and shares shown beside a hidden count)")
         """),
         *assertions(7, """
         for r in tr.itertuples():

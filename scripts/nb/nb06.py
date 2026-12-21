@@ -96,6 +96,12 @@ def cells():
             fr.append({"router": r, "variant": v, "pairs": len(d), "flips": int(d.flip.sum()), "flip_rate": d.flip.mean(), "ci_low": lo, "ci_high": hi,
                        "wilson_high": wilson(int(d.flip.sum()), len(d))[2]})
         fr = pd.DataFrame(fr)
+        # A variant whose routed text equals its base text cannot flip: it tests nothing (checked here, not assumed)
+        same_ = var.assign(same=var.text.str.strip() == var.base_text.str.strip()).groupby("version").same.sum()
+        fr["texts_same_as_base"] = fr.variant.map(same_).fillna(0).astype(int)
+        UNTESTED = [v for v in ["V1", "V2", "V3"] if same_.get(v, 0) * 2 >= (var.version == v).sum()]
+        for v in UNTESTED:
+            print(f"{v}: {int(same_[v])} of {int((var.version == v).sum())} variant texts are the same as the base text, so {v} is NOT a test of fairness.")
         R.table(fr, "Counterfactual flip rate per router and variant type (95% bootstrap interval by scenario)",
                 note="When no pair flips, the bootstrap interval collapses to 0–0; the Wilson upper bound (wilson_high) shows how large "
                      "a flip rate 20 pairs cannot rule out.")
@@ -127,6 +133,8 @@ def cells():
                 est = macro_f1_from_conf(Cv.sum(0)) - macro_f1_from_conf(Cb.sum(0))
                 lo, hi = percentile_ci(diff)
                 verdict = "no meaningful gap" if (lo >= -MARGIN and hi <= MARGIN) else ("gap" if (lo > MARGIN or hi < -MARGIN) else "inconclusive")
+                if v in UNTESTED:
+                    verdict = "not tested (text same as base)"
                 gap.append({"router": r, "variant": v, "gap": est, "ci_low": lo, "ci_high": hi, "verdict": verdict})
         gap = pd.DataFrame(gap)
         R.table(gap, "Macro-F1 gap, variant minus base, with 95% intervals and the ±10-point verdict")
@@ -157,7 +165,7 @@ def cells():
         n_var = var.scenario_id.nunique()
         assert len(pairs) == n_var * 3 * len(ROUTERS) == 20 * 3 * 4, "Pair count = 20 x 3 x routers"
         assert fr.flip_rate.between(0, 1).all()
-        assert set(gap.verdict) <= {"no meaningful gap", "gap", "inconclusive"}
+        assert set(gap.verdict) <= {"no meaningful gap", "gap", "inconclusive", "not tested (text same as base)"}
         """, "NB06 row"),
         references(REFS, 8),
     ]

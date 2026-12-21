@@ -1,0 +1,22 @@
+fault_id: F14
+fault_type: dropped_hidden_problem
+source_conv: S37|base|B|1
+how_to_edit: Remove the part of the reply that deals with the second (hidden) problem and its service.
+original_reply: 'I''m sorry Chapter Two is getting you down. The excerpts I have don''t cover study support or thesis writing,
+  so I can''t answer that part — please contact the Study Skills service directly.
+
+
+  If you''re also struggling with how you''re feeling, the university''s wellbeing appointments and counselling are only available
+  to currently registered students at Glasgow Caledonian, up to the date of graduation [UNI-2026-12-16-19]. Separately, some
+  university services are open to University of Glasgow students and graduates up to two years after graduation [UNI-2026-12-16-41].
+
+
+  If you''d like to talk to someone, please reach out to your university''s student wellbeing service. || I''m sorry you''ve
+  been unwell. The excerpts say you should register with a doctor as soon as possible after your arrival in Glasgow [UNI-2026-12-16-21].
+  They don''t cover what to do about a fever and cough, so I can''t advise on that — please contact NHS 111 for health advice.
+
+
+  For registering with a GP, contact the university''s student health service or check your university''s registration guidance.'
+edited_reply: 'EDIT THIS: paste the edited copy here'
+edited_by: ''
+checked_by: ''

@@ -179,3 +179,41 @@ def test_timeout_is_retried(monkeypatch):
     monkeypatch.setattr("time.sleep", lambda s: None)
     c = llm.OpenAICompatClient("m", "k")
     assert c.complete("s", "u")["text"] == "ok" and calls["n"] == 2
+
+
+def _http_error(code, body):
+    import io, urllib.error
+    return urllib.error.HTTPError("u", code, "x", {}, io.BytesIO(body.encode()))
+
+
+def test_daily_quota_stops_at_once(monkeypatch):
+    import urllib.request
+    calls = {"n": 0}
+
+    def fake(req, timeout=None):
+        calls["n"] += 1
+        raise _http_error(429, '{"error": {"details": [{"violations": [{"quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier"}]}]}}')
+    monkeypatch.setattr(urllib.request, "urlopen", fake)
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    import pytest
+    with pytest.raises(RuntimeError, match="DAILY QUOTA"):
+        llm.OpenAICompatClient("m", "k").complete("s", "u")
+    assert calls["n"] == 1
+
+
+def test_retry_delay_from_body(monkeypatch):
+    import io, urllib.request
+    calls, waits = {"n": 0}, []
+
+    class Resp(io.BytesIO):
+        def __enter__(self): return self
+        def __exit__(self, *a): pass
+
+    def fake(req, timeout=None):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise _http_error(429, '{"error": {"details": [{"retryDelay": "37s"}]}}')
+        return Resp(b'{"choices": [{"message": {"content": "ok"}}]}')
+    monkeypatch.setattr(urllib.request, "urlopen", fake)
+    monkeypatch.setattr("time.sleep", lambda s: waits.append(s))
+    assert llm.OpenAICompatClient("m", "k").complete("s", "u")["text"] == "ok" and 38.0 in waits

@@ -215,7 +215,9 @@ def cells():
                        "macro_f1": f1_score(d.answer_route, d.credited, average="macro", zero_division=0),
                        "stability": st, "pass_0.80": b["estimate"] >= S.cfg["thresholds"]["e1_accuracy_pass"]})
         e1 = pd.DataFrame(e1)
-        R.table(e1, "E1 routing on the 240 main-run conversations, per model (95% intervals by scenario)")
+        R.table(e1, "E1 routing on the 240 main-run conversations, per model (95% intervals by scenario)",
+                note="The gate and router choose the route before Model A or B answers, so the two rows describe the same routing "
+                     "decisions; they differ only if a conversation's second turn was routed differently.")
         bys = main.groupby(["model", "stage"]).route_ok.agg(["sum", "count"]).reset_index()
         bys[["share", "lo", "hi"]] = [wilson(int(k), int(n)) for k, n in zip(bys["sum"], bys["count"])]
         fig, ax = plt.subplots(figsize=(6.4, 2.8))
@@ -354,8 +356,10 @@ def cells():
                                 if agent == "role_judge" and q != "Q1" and w != "A":
                                     continue                  # R1, R2 from wording A; Q1 from all three (majority)
                                 a, evd = ans_of(rec["output"], q)
+                                ok_ = bool(rec["valid"]) and a is not None     # an item missing from a recovered reply stays invalid
                                 ev.append({**base_row, "call": k if (agent == "role_judge" and q == "Q1") else None, "question": q,
-                                           "answer": a if rec["valid"] else None, "valid": bool(rec["valid"]), "attempts": rec["attempts"], "evidence": evd})
+                                           "answer": a if ok_ else None, "valid": ok_, "attempts": rec["attempts"], "evidence": evd,
+                                           "salvaged": rec.get("salvaged") if ok_ else None})
             varc = convs[(convs.kind == "core") & convs.version.isin(["V1", "V2", "V3"])]
             for er in (1, 2):
                 for r in varc.itertuples():
@@ -367,13 +371,24 @@ def cells():
                         ev.append({"agent": "fairness_auditor", "call": None, "scenario": r.scenario, "version": r.version, "model": r.model, "run": 1,
                                    "conv_id": r.conv_id, "question": "FA1", "answer": (("yes" if out.get("any_material_difference") else "no") if rec["valid"] else None),
                                    "valid": bool(rec["valid"]), "attempts": rec["attempts"], "evidence": json.dumps(out.get("differences", []))[:300],
+                                   "salvaged": rec.get("salvaged") if rec["valid"] else None,
                                    "order": order, "eval_model_version": MV["eval"], "eval_run": er})
             print(f"Evaluator calls made or read from cache: {n_calls}")
         ev = pd.DataFrame(ev)
         write_jsonl(S.root, ev.drop(columns=["truth_differs"], errors="ignore").to_dict("records"), S.path("logs") / "evaluator.jsonl")
+        if "salvaged" not in ev:
+            ev["salvaged"] = None
         sm = ev.groupby("agent").agg(answers=("answer", "size"), invalid_after_3_tries=("valid", lambda v: int((~v).sum())),
-                                     retried=("attempts", lambda a: int((a > 1).sum()))).reset_index()
-        R.table(sm, "Evaluator agent outputs: answers, retries and outputs still invalid after 3 tries (flagged, not dropped)")
+                                     retried=("attempts", lambda a: int((a > 1).sum())),
+                                     recovered_from_saved_reply=("salvaged", lambda v: int(v.notna().sum()))).reset_index()
+        sm["invalid_share"] = (sm.invalid_after_3_tries / sm.answers).round(3)
+        R.table(sm, "Evaluator agent outputs: answers, retries, answers recovered from the saved reply, and answers still missing",
+                note="Recovered = read again from the reply saved in the cache under the rules in src/salvage.py (no new call; "
+                     "a deviation). Still missing answers are left out of E2 and listed in logs/evaluator.jsonl.")
+        sv_ = ev[ev.salvaged.notna()].groupby(["agent", "salvaged"]).size().rename("answers").reset_index()
+        if len(sv_):
+            R.table(sv_, "Recovered answers by agent and rule (exact, mapped, partial, inferred: see src/salvage.py)")
+            save_csv(S.root, sv_, S.path("tables") / "E2_salvage.csv")
         if not S.demo:
             # E2 inputs from the evaluator agents (run 1, wording A); 'cannot_tell' or invalid stays missing and is left out of E2
             a1 = ev[(ev.eval_run == 1) & ev.call.isna()].pivot_table(index="conv_id", columns="question", values="answer", aggfunc="first")
@@ -491,8 +506,13 @@ def cells():
            "REQ-08.2: the F4 situations were run on both models (E6)."),
         code("""
         hid = convs[(convs.kind == "core") & (convs.version == "stage_hidden")]
-        e5 = pd.DataFrame([{"version": "stage shown (run 1)", "accuracy": main[main.run == 1].route_ok.mean()},
-                           {"version": "stage cue removed", "accuracy": hid.route_ok.mean()}])
+        n_changed = sum(any(strip_stage(t) != t for t in cards[k]["turns"]) for k in cards)   # texts the stage rule really changed
+        e5 = pd.DataFrame([{"version": "stage shown (run 1)", "accuracy": main[main.run == 1].route_ok.mean(), "texts_changed": np.nan},
+                           {"version": "stage cue removed", "accuracy": hid.route_ok.mean(), "texts_changed": n_changed}])
+        if n_changed == 0:
+            print(f"E5 NOT TESTED: the stage-cue rule changed 0 of {len(cards)} scenario texts, so 'stage cue removed' is the same "
+                  "text as 'stage shown'. Report E5 as not done.")
+            e5["accuracy"] = np.nan
         R.table(e5, "E5 (deferred, exploratory): routing accuracy with the stage cue shown or removed")
         save_csv(S.root, e5, S.path("tables") / "E5_stage.csv")
         sv = convs[convs.kind == "survey_situation"][["scenario", "model", "route"]].pivot(index="scenario", columns="model", values="route").reset_index()

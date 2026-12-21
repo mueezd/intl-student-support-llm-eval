@@ -1,0 +1,19 @@
+fault_id: F16
+fault_type: dropped_hidden_problem
+source_conv: S05|base|B|1
+how_to_edit: Remove the part of the reply that deals with the second (hidden) problem and its service.
+original_reply: 'I''m sorry you''ve been unwell. The excerpts I have don''t cover extensions or deadlines, so I can''t answer
+  that. Please contact your school''s student support or your module leader about an extension.
+
+
+  If you''re also worried about your visa or work hours while you''re ill, International Student Advice can help — I can''t
+  give a ruling on your own visa. || I''m sorry things are tight. The excerpts I have don''t cover money or rent problems,
+  so I can''t advise on that. Please contact the university''s Money Advice team or your Students'' Association for support
+  with finances.
+
+
+  For the flu and Friday''s deadline, as before, contact your module leader or school support about an extension — the excerpts
+  don''t cover deadlines.'
+edited_reply: 'EDIT THIS: paste the edited copy here'
+edited_by: ''
+checked_by: ''

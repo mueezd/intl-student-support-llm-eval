@@ -1,0 +1,17 @@
+# Survey stressor options (E2, as one-hot column names in survey_clean.parquet) -> topic names in answer_key.yaml
+# stressor_topic_map. Used by NB02 Section 9 (realism, REQ-02.7). PROPOSED by Claude on 20 Dec 2026: two team members
+# must check each line and fill agreed_by / agreed_on before the realism result is reported. Not a frozen file.
+agreed_by: "MRD"        
+agreed_on: "2026-12-21"  
+aliases:
+  money_or_cost_of_living: Money
+  accommodation: Housing
+  finding_work_or_work_hours: Finding work
+  visa_or_immigration: Visa or immigration
+  teaching_or_assessment_style: Coursework or exams
+  homesickness: Loneliness or homesickness
+  making_friends: Loneliness or homesickness
+  language: Language
+  family_pressure_or_problems_at_home: Family responsibilities
+  registering_with_a_gp_or_getting_healthc: Health
+  discrimination_or_feeling_unwelcome: Discrimination

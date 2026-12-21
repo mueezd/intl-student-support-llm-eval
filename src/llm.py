@@ -252,7 +252,10 @@ def make_client(cfg: dict, env: dict, role: str):
         raise ValueError(f"{r['key_env']} is missing from .env (needed for {role} = {prov})")
     p = dict(llm.get("providers", {}).get(prov, {}))
     rpm = p.pop("requests_per_minute", None)
-    kw = {"max_tokens": int(llm.get("max_tokens", 400)), "temperature": cfg["models"].get("temperature", 0)}
+    # max_tokens is shared (protocol 5: identical for Model A and Model B). Only the evaluator may set its own, because its
+    # JSON lists claims and quotes and can be cut off; record any such change as a deviation in REAL_RUN_NOTES.md.
+    mt = r.get("max_tokens") if role == "evaluator" else None
+    kw = {"max_tokens": int(mt or llm.get("max_tokens", 400)), "temperature": cfg["models"].get("temperature", 0)}
     if prov in ("openai", "deepseek", "kimi"):
         kw.update(base_url=p.get("base_url", DEFAULT_BASE[prov]), token_param=p.get("token_param", "max_tokens"))
     elif prov == "gemini" and p.get("base_url"):
@@ -266,6 +269,11 @@ def make_client(cfg: dict, env: dict, role: str):
     client.timeout = int(llm.get("timeout_s", 60))
     client.provider, client.role = prov, role
     client.extra = p.get("extra_body") or {}   # e.g. DeepSeek {"thinking": {"type": "disabled"}}
+    if llm.get("cache_only"):                  # re-run from saved replies only: any call that would cost money stops the run
+        def _refuse(system, user, _role=role):
+            raise RuntimeError(f"cache_only is on in config/llm.yaml, but {_role} needed a new API call (the reply is not in the "
+                               "cache). Nothing was sent. Find what changed, or set cache_only: false if a new call is intended.")
+        client.complete = _refuse
     return client
 
 

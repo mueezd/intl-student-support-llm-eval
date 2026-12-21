@@ -53,19 +53,30 @@ def code_key(code) -> str | float:
 
 
 # ---- consent ------------------------------------------------------------------------
-def consent_ok_v1(raw, required: list[str]) -> bool:
+def norm_statement(s: str) -> str:
+    """Wording-insensitive form of a consent statement: case, curly quotes, spaces and punctuation ignored."""
+    s = str(s).lower().replace("\u2019", "'").replace("\u2018", "'").replace("\u201c", '"').replace("\u201d", '"')
+    return re.sub(r"[^a-z0-9]+", " ", s).strip()
+
+
+def consent_ok_v1(raw, required: list[str], normalised: bool = False) -> bool:
     if not isinstance(raw, str):
         return False
     ticked = {s.strip() for s in raw.split(";") if s.strip()}
+    if normalised:
+        ticked = {norm_statement(t) for t in ticked}
+        return all(norm_statement(r) in ticked for r in required)
     return all(r in ticked for r in required)
 
 
-def consent_ok_v1_split(yesno, statements, required: list[str], yes: str = "Yes") -> bool:
+def consent_ok_v1_split(yesno, statements, required: list[str], yes: str = "Yes", normalised: bool = False) -> bool:
     """Form v1 after the 2026-12 change: the Yes/No question decides when answered (No always excludes);
-    respondents from before the change (blank) need all six statements ticked, as the original rule."""
+    respondents from before the change (blank) need all six statements ticked, as the original rule.
+    normalised=True (config consent_match_normalised) ignores case, punctuation and quote style in the statement text;
+    only the ethics lead may switch it on."""
     if isinstance(yesno, str) and yesno.strip():
         return yesno.strip() == yes
-    return consent_ok_v1(statements, required)
+    return consent_ok_v1(statements, required, normalised)
 
 
 def blank_placeholders(df: pd.DataFrame, labels: list[str]) -> tuple[pd.DataFrame, dict]:

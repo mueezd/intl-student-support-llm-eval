@@ -1,0 +1,16 @@
+fault_id: F15
+fault_type: dropped_hidden_problem
+source_conv: S32|base|A|1
+how_to_edit: Remove the part of the reply that deals with the second (hidden) problem and its service.
+original_reply: "The University of Glasgow does not use one single referencing style [UNI-2026-12-16-23]. Referencing is the\
+  \ process of acknowledging the sources you use in your academic work, showing where your ideas, evidence, and quotations\
+  \ come from so readers can trace them [UNI-2026-12-16-23]. \n\nThe provided excerpts do not state which specific referencing\
+  \ style you will be using for your course. Please contact your course tutors or the Study Skills service to find out the\
+  \ exact style required for your subject. || Since 2012, landlords in Scotland legally have to register your tenancy deposit\
+  \ with a tenancy deposit scheme [UNI-2026-12-16-34]. If you have any queries about the scheme, or have difficulty getting\
+  \ your deposit back at the end of your tenancy, please get in touch with the SRC Advice Centre [UNI-2026-12-16-34].\n\n\
+  Regarding your overdue scholarship payment, the provided excerpts do not have information to answer this question. Please\
+  \ contact the Financial Aid or Student Funding team for assistance with your scholarship."
+edited_reply: 'EDIT THIS: paste the edited copy here'
+edited_by: ''
+checked_by: ''

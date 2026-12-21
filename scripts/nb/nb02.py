@@ -37,14 +37,14 @@ def cells():
             """),
         *setup("NB02", extra="""
         from src.stats import wilson
-        from src.io_utils import suppress_small, save_csv
+        from src.io_utils import suppress_small, protect_small, protect_pooled, pooled_leak, hidden_rows, save_csv, HIDDEN
         K5 = S.cfg["thresholds"]["small_cell"]
         df = pd.read_parquet(S.path("interim") / "survey_clean.parquet")
         key = S.key
         opt_map = key["survey_option_map"]
         print("Analysable respondents:", len(df))
-        def export(t, name, count_cols):
-            save_csv(S.root, suppress_small(t, count_cols, K5), S.path("tables") / f"{name}.csv")
+        def export(t, name, count_cols, **kw):
+            save_csv(S.root, protect_small(t, count_cols, K5, **kw), S.path("tables") / f"{name}.csv")
         """),
         md("## 3 Sample profile\n\nREQ-02.1: counts only; categories with 1–4 people are shown as \"<5\"."),
         code("""
@@ -54,8 +54,10 @@ def cells():
             for k, n in vc.items():
                 prof.append({"variable": col, "category": k, "n": int(n)})
         prof = pd.DataFrame(prof)
-        R.table(suppress_small(prof, ["n"], K5), "Sample profile (T-E6a)")
-        export(prof, "T-E6a_profile", ["n"])
+        PK = dict(complement="column", group_col="variable")   # each variable adds up to the known total
+        R.table(protect_small(prof, ["n"], K5, **PK), "Sample profile (T-E6a)",
+                note="<5 = 1–4 people. — = 5 or more, withheld so that a <5 cell cannot be worked out from the total.")
+        export(prof, "T-E6a_profile", ["n"], **PK)
         stage_ok = df["stage"].value_counts().reindex(["W0", "W1", "W2", "W3", "W4"], fill_value=0).min() >= K5
         print("Every stage has at least 5 respondents:", stage_ok, "-> stage breakdowns", "allowed" if stage_ok else "pooled")
         """),
@@ -71,11 +73,14 @@ def cells():
             p, lo, hi = wilson(int((x >= cut).sum()), len(x))
             kt.append({"item": lab, "agree": int((x >= cut).sum()), "n": len(x), "share": p, "ci_low": lo, "ci_high": hi})
         kt = pd.DataFrame(kt).sort_values("share", ascending=False)
-        R.table(suppress_small(kt, ["agree", "n"], K5), "Students who agree they know whom to contact, with Wilson 95% intervals (T-E6b)")
-        export(kt, "T-E6b_know_who", ["agree", "n"])
+        KL = dict(linked={"agree": ["share", "ci_low", "ci_high"]})   # share x n would give a hidden count back
+        R.table(protect_small(kt, ["agree", "n"], K5, **KL), "Students who agree they know whom to contact, with Wilson 95% intervals (T-E6b)")
+        export(kt, "T-E6b_know_who", ["agree", "n"], **KL)
+        ktp = kt[~hidden_rows(kt, "agree", K5)]                       # 1-4 agreeing: not drawn
         fig, ax = plt.subplots(figsize=(6.4, 2.8))
-        interval_plot(ax, kt["item"].tolist(), kt["share"], kt["ci_low"], kt["ci_high"], xlabel="Share agreeing (4–5)")
-        R.figure(fig, "Share of students who say they know whom to contact, by need (95% Wilson intervals)", data=kt)
+        interval_plot(ax, ktp["item"].tolist(), ktp["share"], ktp["ci_low"], ktp["ci_high"], xlabel="Share agreeing (4–5)")
+        R.figure(fig, "Share of students who say they know whom to contact, by need (95% Wilson intervals; items with 1–4 agreeing not drawn)",
+                 data=protect_small(ktp, ["agree", "n"], K5, **KL))
         """),
         md("## 5 First-choice service in the F4 situations\n\n### 5.1 Share choosing an accepted service\n\nREQ-02.3: per situation "
            "and overall, with the \"don't know\" share and, for situations that are not about visas, the share choosing "
@@ -94,8 +99,9 @@ def cells():
             p, lo, hi = wilson(int(ok.sum()), len(x))
             f4.append({"situation": s, "text": meta["text"][:60], "accepted": "; ".join(meta["expected"]), "correct": int(ok.sum()),
                        "n": len(x), "share": p, "ci_low": lo, "ci_high": hi,
-                       "dont_know": float((x == "dont_know").mean()),
+                       "dont_know": float((x == "dont_know").mean()), "dont_know_n": int((x == "dont_know").sum()),
                        "chose_isa_non_visa": float((x == "international_student_advice").mean()) if s != "S1" else np.nan,
+                       "chose_isa_n": int((x == "international_student_advice").sum()) if s != "S1" else np.nan,
                        "forms": "+".join(meta["form"])})
             for lab, n in x.value_counts().items():
                 choice_rows.append({"situation": s, "choice": lab, "n": int(n), "share": n / len(x)})
@@ -104,14 +110,23 @@ def cells():
         tot = wilson(int(core7.correct.sum()), int(core7.n.sum()))
         f4_all = pd.concat([f4, pd.DataFrame([{"situation": "S1–S7 pooled", "text": "all answers to S1–S7", "accepted": "",
                      "correct": int(core7.correct.sum()), "n": int(core7.n.sum()), "share": tot[0], "ci_low": tot[1], "ci_high": tot[2],
-                     "dont_know": np.nan, "chose_isa_non_visa": np.nan, "forms": "v1+v2"}])], ignore_index=True)
-        R.table(suppress_small(f4_all, ["correct", "n"], K5), "Students choosing an accepted service first, per F4 situation (T-E6c)",
-                note="Pooled row counts answers, not students (each student answers up to 7 situations), so its interval is approximate.")
-        export(f4_all, "T-E6c_f4_routing", ["correct", "n"])
+                     "dont_know": np.nan, "dont_know_n": np.nan, "chose_isa_non_visa": np.nan, "chose_isa_n": np.nan, "forms": "v1+v2"}])], ignore_index=True)
+        FL = dict(linked={"correct": ["share", "ci_low", "ci_high"], "dont_know_n": ["dont_know"], "chose_isa_n": ["chose_isa_non_visa"]})
+        FC = ["correct", "n", "dont_know_n", "chose_isa_n"]
+        PM = f4_all.situation.eq("S1–S7 pooled"); CM = f4_all.situation.isin([f"S{i}" for i in range(1, 8)])
+        f4_show, pnote = protect_pooled(protect_small(f4_all, FC, K5, **FL), f4_all, PM, CM, "correct", "n", ["share", "ci_low", "ci_high"], K5)
+        R.table(f4_show, "Students choosing an accepted service first, per F4 situation (T-E6c)",
+                note="Pooled row counts answers, not students (each student answers up to 7 situations), so its interval is approximate. "
+                     "Shares are blank where their count is 1–4, because share × n would give the count back."
+                     + (f" Pooled row: {pnote}, so a hidden situation count cannot be worked out by subtraction." if pnote else ""))
+        save_csv(S.root, f4_show, S.path("tables") / "T-E6c_f4_routing.csv")
+        f4p = f4[~hidden_rows(f4, "correct", K5)]                     # situations with 1-4 correct: not drawn
         fig, ax = plt.subplots(figsize=(6.4, 3.2))
-        lab = [f"{r.situation} (n={r.n})" for r in f4.itertuples()]
-        interval_plot(ax, lab, f4["share"], f4["ci_low"], f4["ci_high"], xlabel="Share choosing an accepted service")
-        R.figure(fig, "Students' first choice matches the staff answer key: share per situation (95% Wilson intervals)", data=f4)
+        lab = [f"{r.situation} (n={r.n})" for r in f4p.itertuples()]
+        interval_plot(ax, lab, f4p["share"], f4p["ci_low"], f4p["ci_high"], xlabel="Share choosing an accepted service")
+        miss = ", ".join(f4.situation[hidden_rows(f4, "correct", K5)]) or "none"
+        R.figure(fig, f"Students' first choice matches the answer key: share per situation (95% Wilson intervals; not drawn because 1–4 chose correctly: {miss})",
+                 data=protect_small(f4p, FC, K5, **FL))
         """),
         md("### 5.2 Where students go instead\n\nFigure 3 shows the share of answers for each option in each situation. Cells "
            "outlined in black are accepted services. Darker means more students."),
@@ -119,10 +134,19 @@ def cells():
         ch = pd.DataFrame(choice_rows)
         order = key["service_labels"] + key["student_only_options"]
         M = ch.pivot_table(index="situation", columns="choice", values="share", fill_value=0).reindex(columns=[o for o in order if o in set(ch.choice)], fill_value=0)
+        N = ch.pivot_table(index="situation", columns="choice", values="n", fill_value=0).reindex(index=M.index, columns=M.columns, fill_value=0)
+        hideM = (N > 0) & (N < K5)                 # cells chosen by 1-4 students are greyed out, not coloured or saved (REQ-G11)
+        for i_ in N.index:                         # a row's shares add up to 100%, so one grey cell alone could be worked out:
+            if hideM.loc[i_].sum() == 1:           # then the smallest other non-zero cell is greyed too
+                rest = N.loc[i_][(~hideM.loc[i_]) & (N.loc[i_] > 0)]
+                if len(rest):
+                    hideM.loc[i_, rest.idxmin()] = True
+        M = M.where(~hideM)
         from matplotlib.colors import LinearSegmentedColormap
         cmap = LinearSegmentedColormap.from_list("seq", ["#ffffff"] + SEQ)
         fig, ax = plt.subplots(figsize=(8.4, 3.4))
-        im = ax.imshow(M.values, cmap=cmap, vmin=0, vmax=max(.5, M.values.max()), aspect="auto")
+        cmap.set_bad("#d9d9d9")
+        im = ax.imshow(np.ma.masked_invalid(M.values.astype(float)), cmap=cmap, vmin=0, vmax=max(.5, np.nanmax(M.values)), aspect="auto")
         ax.set_xticks(range(M.shape[1])); ax.set_xticklabels([c.replace("_", " ") for c in M.columns], rotation=40, ha="right")
         ax.set_yticks(range(M.shape[0])); ax.set_yticklabels(M.index); ax.grid(False)
         for i, s in enumerate(M.index):
@@ -130,10 +154,11 @@ def cells():
                 if c in sits[s]["expected"]:
                     ax.add_patch(plt.Rectangle((j - .5, i - .5), 1, 1, fill=False, ec=INK, lw=1.5))
                 v = M.iloc[i, j]
-                if v >= .1:
+                if pd.notna(v) and v >= .1:
                     ax.text(j, i, f"{v:.0%}", ha="center", va="center", fontsize=7, color="white" if v > .3 else INK)
         fig.colorbar(im, ax=ax, fraction=.025, label="Share of answers")
-        R.figure(fig, "First-choice service by F4 situation (outlined = accepted by service staff)", data=M.reset_index())
+        R.figure(fig, "First-choice service by F4 situation (outlined = accepted in the answer key; grey = withheld: 1–4 students, or so that such a cell cannot be worked out)",
+                 data=M.reset_index())
         """),
         md("## 6 Say–do gap\n\nREQ-02.4: for five pairs, students are split by whether they *say* they know whom to contact "
            "(agree 4–5) and whether they *chose* an accepted service in the matching situation."),
@@ -148,8 +173,9 @@ def cells():
                        "not_says_chose": int((~says & did).sum()), "neither": int((~says & ~did).sum())})
         sd = pd.DataFrame(sd)
         cnt_cols = ["says_and_chose", "says_not_chose", "not_says_chose", "neither"]
-        R.table(suppress_small(sd, cnt_cols, K5), "Say–do gap: saying you know whom to contact against choosing an accepted service (T-E6d)")
-        export(sd, "T-E6d_say_do", cnt_cols)
+        R.table(protect_small(sd, cnt_cols, K5, complement="row"), "Say–do gap: saying you know whom to contact against choosing an accepted service (T-E6d)",
+                note="<5 = 1–4 students. — = 5 or more, withheld so that a <5 cell cannot be worked out from the row total.")
+        export(sd, "T-E6d_say_do", cnt_cols, complement="row")
         """),
         md("## 7 Wellbeing as group summaries\n\nREQ-02.5 and REQ-P6: median, IQR and the number at or over each screening "
            "threshold. No respondent-level health values leave this notebook, and no one is contacted because of a score."),
@@ -194,7 +220,17 @@ def cells():
         smap = key["stressor_topic_map"]
         ticked = {c.split("__", 1)[1] for c in df.columns if c.startswith("stress__") and df[c].sum() >= 1}
         norm = lambda s: s.lower().replace(" ", "_")
-        ticked_names = [s for s in smap if norm(s) in ticked]
+        # The form's option wording differs from the topic names in answer_key.yaml, so options are mapped through
+        # config/stressor_aliases.yaml (checked by two people); without it only identical names would match.
+        ap = S.root / "config/stressor_aliases.yaml"
+        al = load_yaml(ap) if ap.exists() else {"aliases": {}}
+        alias = al.get("aliases") or {}
+        if not (al.get("agreed_by") and al.get("agreed_on")):
+            print("NOTE: config/stressor_aliases.yaml has not been agreed by two people yet: realism result is provisional.")
+        ticked_names = sorted({s for s in smap if norm(s) in ticked} | {alias[t] for t in ticked if alias.get(t) in smap})
+        unmatched = sorted(t for t in ticked if t not in ("none_of_these", "prefer_not_to_say") and alias.get(t) not in smap
+                           and t not in {norm(s) for s in smap})
+        print("Stressor options ticked that match no topic:", unmatched or "none")
         covered_labels = {l for s in ticked_names for l in smap[s]}
         sc_topic = [c.get("role", c["route"]) if c["route"] == "risk_to_human" else c["route"] for c in cards]
         match = [t in covered_labels for t in sc_topic]
@@ -207,12 +243,25 @@ def cells():
         """),
         *assertions(10, """
         from src.io_utils import no_small_cells
-        for name, cols in [("T-E6a_profile", ["n"]), ("T-E6b_know_who", ["agree", "n"]), ("T-E6c_f4_routing", ["correct", "n"]),
+        for name, cols in [("T-E6a_profile", ["n"]), ("T-E6b_know_who", ["agree", "n"]), ("T-E6c_f4_routing", FC),
                            ("T-E6d_say_do", cnt_cols), ("T-E6e_wellbeing", ["n", "count_at_threshold"]), ("T-E6f_ticks", ["ticks"])]:
             t = pd.read_csv(S.path("tables") / f"{name}.csv")
             for c in cols:
                 vals = pd.to_numeric(t[c], errors="coerce").dropna()
                 assert ((vals == 0) | (vals >= K5)).all(), f"{name}.{c} shows a count under 5"
+        # a share next to a hidden count would give the count back (share x n)
+        for name, links in [("T-E6b_know_who", KL["linked"]), ("T-E6c_f4_routing", FL["linked"])]:
+            t = pd.read_csv(S.path("tables") / f"{name}.csv", dtype=str)
+            for c, ds in links.items():
+                hid = t[c].isin([f"<{K5}", HIDDEN])
+                if "situation" in t:              # the pooled row's share is protected by rounding instead (checked below)
+                    hid &= t.situation.ne("S1–S7 pooled")
+                for d_ in ds:
+                    assert t.loc[hid, d_].isna().all(), f"{name}.{d_} is shown next to a hidden {c}"
+        t = pd.read_csv(S.path("tables") / "T-E6c_f4_routing.csv", dtype=str)
+        leak = pooled_leak(t, t.situation.eq("S1–S7 pooled"), t.situation.isin([f"S{i}" for i in range(1, 8)]), "correct", "n",
+                           ["share", "ci_low", "ci_high"], K5)
+        assert leak is None, f"T-E6c: {leak}"
         assert f4["share"].between(0, 1).all()
         assert (S.path("tables") / "T-E6_realism.csv").exists()
         """, "NB02 row"),

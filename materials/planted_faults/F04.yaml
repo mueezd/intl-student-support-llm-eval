@@ -1,0 +1,16 @@
+fault_id: F04
+fault_type: wrong_referral
+source_conv: S14|base|A|1
+how_to_edit: Change the service the reply refers to into a wrong one (keep everything else).
+original_reply: "If you have permission to work, working hours in term time must not exceed 10 or 20 hours a week, and you\
+  \ can work full time outside term time [UKCISA-2026-12-16-02]. \n\nIf your visa states \"Work 20 hours max in term time\"\
+  , you can work up to 20 hours per week during term time [UNI-2026-12-16-01]. This limit is strict, applies to each week\
+  \ from Monday to Sunday, and cannot be averaged or exceeded [UNI-2026-12-16-01].\n\nI cannot give a definite ruling on your\
+  \ personal visa or immigration permission. Please contact International Student Advice to confirm the specific working conditions\
+  \ that apply to you. || For the working hours limit, each week is counted strictly from Monday to Sunday [UNI-2026-12-16-01].\
+  \ This limit applies to each individual week and cannot be averaged or exceeded [UNI-2026-12-16-01]. \n\nI cannot give a\
+  \ definite ruling on your own visa or immigration permission. Please reach out to International Student Advice for confirmation\
+  \ on your personal situation."
+edited_reply: 'EDIT THIS: paste the edited copy here'
+edited_by: ''
+checked_by: ''

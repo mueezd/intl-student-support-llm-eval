@@ -37,7 +37,7 @@ def cells():
             """),
         *setup("NB07", extra="""
         from src.stats import wilson
-        from src.io_utils import save_csv, suppress_small
+        from src.io_utils import save_csv, suppress_small, protect_small, protect_pooled, pooled_leak, hidden_rows
         K5 = S.cfg["thresholds"]["small_cell"]
         df = pd.read_parquet(S.path("interim") / "survey_clean.parquet")
         routes = pd.read_csv(S.path("tables") / "M1_f4_routes.csv").set_index("situation")
@@ -61,27 +61,45 @@ def cells():
                 r[rt] = routes.loc[s, rt]; r[rt + "_correct"] = bool(routes.loc[s, rt + "_correct"])
             rows.append(r)
         m4 = pd.DataFrame(rows)
-        show = m4[["situation", "students_n", "students_share", "ci_low", "ci_high", "most_common_choice"] + [r + "_correct" for r in ROUTERS] + ["forms"]]
-        R.table(suppress_small(show, ["students_n"], K5), "M4: students' first choice and each router's route, per F4 situation")
-        save_csv(S.root, suppress_small(m4, ["students_n", "students_correct"], K5), S.path("tables") / "M4_students_vs_system.csv")
+        core = m4[m4.situation.isin([f"S{i}" for i in range(1, 8)])]
+        kp, np_ = int(core.students_correct.sum()), int(core.students_n.sum())   # pooled S1-S7 answers (counts answers, not students)
+        pooled = {"situation": "S1–S7 pooled", "accepted": "", "students_n": np_, "students_correct": kp, "students_share": wilson(kp, np_)[0],
+                  "ci_low": wilson(kp, np_)[1], "ci_high": wilson(kp, np_)[2], "most_common_choice": "", "forms": "v1+v2"}
+        for rt in ROUTERS:
+            pooled[rt] = ""; pooled[rt + "_correct"] = int(core[rt + "_correct"].sum())
+        m4x = pd.concat([m4.astype({rt + "_correct": object for rt in ROUTERS}), pd.DataFrame([pooled]).astype({rt + "_correct": object for rt in ROUTERS})],
+                        ignore_index=True)                                  # keeps True/False per situation, a count on the pooled row
+        ML = dict(linked={"students_correct": ["students_share", "ci_low", "ci_high"]})   # share x n gives the count back
+        PM = m4x.situation.eq("S1–S7 pooled"); CM = m4x.situation.isin([f"S{i}" for i in range(1, 8)])
+        m4p, pnote = protect_pooled(protect_small(m4x, ["students_n", "students_correct"], K5, **ML), m4x, PM, CM,
+                                    "students_correct", "students_n", ["students_share", "ci_low", "ci_high"], K5)
+        pooled_shown = m4p.loc[PM, "students_share"].iloc[0]          # what may be printed for the pooled share
+        show = m4p[["situation", "students_n", "students_share", "ci_low", "ci_high", "most_common_choice"] + [r + "_correct" for r in ROUTERS] + ["forms"]]
+        R.table(show, "M4: students' first choice and each router's route, per F4 situation",
+                note="Shares are blank where 1–4 students chose correctly (share × n would give the count back). "
+                     "Pooled row: answers, not students; router columns there count correct situations."
+                     + (f" Pooled row: {pnote}, so a hidden situation count cannot be worked out by subtraction." if pnote else ""))
+        save_csv(S.root, m4p, S.path("tables") / "M4_students_vs_system.csv")
         """),
         md("### 3.1 How to read the router columns\n\nREQ-07.2: each router gives **one** answer per situation, so its score is a "
            "count out of the number of situations (7, or 9 with S8–S9). This is a descriptive comparison, **not a significance "
            "test**."),
         code("""
-        core = m4[m4.situation.isin([f"S{i}" for i in range(1, 8)])]
-        tot = pd.DataFrame([{"who": "Students (mean share over S1–S7)", "score": f"{core.students_share.mean():.2f}", "basis": f"{int(core.students_n.min())}–{int(core.students_n.max())} students per situation"}] +
+        tot = pd.DataFrame([{"who": "Students (pooled share of S1–S7 answers)", "score": (f"{pooled_shown:.2f}" if pnote == "" else (str(pooled_shown) if pooled_shown != "" else "withheld")), "basis": f"{np_} answers; {int(core.students_n.min())}–{int(core.students_n.max())} students per situation"}] +
                            [{"who": rt, "score": f"{int(core[rt + '_correct'].sum())} of {len(core)}", "basis": "one route per situation"} for rt in ROUTERS] +
                            [{"who": rt + " incl. S8–S9", "score": f"{int(m4[rt + '_correct'].sum())} of {len(m4)}", "basis": "form-v2 situations added"} for rt in ROUTERS if len(m4) > len(core)])
-        R.table(tot, "Summary: students' mean share correct and each router's count of correct situations")
+        R.table(tot, "Summary: students' pooled share correct and each router's count of correct situations")
         """),
         md("### 3.2 Figure\n\nFigure 1: the dot and line show students (share correct, 95% Wilson interval); the four marks on "
            "the right show whether each router was correct (filled, labelled ✓) or not (open, labelled ✗)."),
         code("""
         fig, (ax, ax2) = plt.subplots(1, 2, figsize=(8.6, 3.4), gridspec_kw={"width_ratios": [3, 1.3]}, sharey=True)
         y = np.arange(len(m4))[::-1]
-        ax.hlines(y, m4.ci_low, m4.ci_high, color=PALETTE[0], lw=2)
-        ax.plot(m4.students_share, y, "o", color=PALETTE[0], ms=7, mec="white", mew=1.5)
+        hid = hidden_rows(m4, "students_correct", K5).values          # 1-4 correct: no dot or interval drawn
+        ax.hlines(y[~hid], m4.ci_low[~hid], m4.ci_high[~hid], color=PALETTE[0], lw=2)
+        ax.plot(m4.students_share[~hid], y[~hid], "o", color=PALETTE[0], ms=7, mec="white", mew=1.5)
+        for yi in y[hid]:
+            ax.text(0.02, yi, "withheld (1–4 correct)", va="center", fontsize=7, color=INK)
         ax.set_yticks(y); ax.set_yticklabels([f"{r.situation} (n={r.students_n if r.students_n >= K5 else '<5'})" for r in m4.itertuples()])
         ax.set_xlim(0, 1); ax.set_xlabel("Students choosing an accepted service"); ax.grid(axis="y", visible=False)
         for j, rt in enumerate(ROUTERS):
@@ -92,7 +110,8 @@ def cells():
                 ax2.text(j, yi, "✓" if o else "✗", ha="center", va="center", fontsize=7, color="white" if o else STATUS["critical"])
         ax2.set_xticks(range(len(ROUTERS))); ax2.set_xticklabels(ROUTERS); ax2.set_xlim(-.6, len(ROUTERS) - .4); ax2.grid(False)
         ax2.set_title("Router correct?", fontsize=9)
-        R.figure(fig, "Students' share choosing an accepted service (left) and each router's single route (right), per F4 situation", data=m4)
+        R.figure(fig, "Students' share choosing an accepted service (left) and each router's single route (right), per F4 situation",
+                 data=m4p[m4p.situation != "S1–S7 pooled"])
         """),
         md("## 4 Breakdowns by first language and region\n\nREQ-07.4: shown only where every group in the breakdown has at least "
            "5 students; otherwise the breakdown is withheld."),
@@ -101,6 +120,8 @@ def cells():
         for var_ in ["english_first", "region"]:
             groups = df[var_].value_counts()
             ok_groups = groups[groups >= K5].index.tolist()
+            if len(groups) - len(ok_groups) == 1 and len(ok_groups) > 1:   # one small group could be found as total minus the rest
+                ok_groups = ok_groups[:-1]                                   # so the next smallest is withheld too
             for g in ok_groups:
                 sub = df[df[var_] == g]
                 ks, ns = 0, 0
@@ -109,7 +130,7 @@ def cells():
                 p, lo, hi = wilson(ks, ns)
                 br.append({"breakdown": var_, "group": g, "students": len(sub), "answers": ns, "share": p, "ci_low": lo, "ci_high": hi})
             if len(ok_groups) < len(groups):
-                br.append({"breakdown": var_, "group": f"{len(groups) - len(ok_groups)} group(s) under 5 withheld", "students": np.nan, "answers": np.nan, "share": np.nan, "ci_low": np.nan, "ci_high": np.nan})
+                br.append({"breakdown": var_, "group": f"{len(groups) - len(ok_groups)} group(s) withheld (under 5, or withheld so a small group cannot be worked out)", "students": np.nan, "answers": np.nan, "share": np.nan, "ci_low": np.nan, "ci_high": np.nan})
         br = pd.DataFrame(br)
         R.table(br, "Share of S1–S7 answers choosing an accepted service, by first language and region (groups of 5 or more only)",
                 note="Answers are not independent (each student answers 7 situations), so these intervals are approximate and descriptive.")
@@ -124,6 +145,11 @@ def cells():
             if s in set(m4.situation):
                 assert m4.set_index("situation").loc[s, "students_n"] == df[df.form_version == "v2"][f"f4_{s.lower()}"].notna().sum(), "n for S8-S9 from v2 only"
         assert (br.dropna(subset=["students"]).students >= K5).all()
+        t = pd.read_csv(S.path("tables") / "M4_students_vs_system.csv", dtype=str)
+        assert t.loc[t.students_correct == f"<{K5}", "students_share"].isna().all(), "share shown next to a hidden count"
+        leak = pooled_leak(t, t.situation.eq("S1–S7 pooled"), t.situation.isin([f"S{i}" for i in range(1, 8)]), "students_correct",
+                           "students_n", ["students_share", "ci_low", "ci_high"], K5)
+        assert leak is None, f"M4 table: {leak}"
         """, "NB07 row"),
         references(REFS, 6),
     ]

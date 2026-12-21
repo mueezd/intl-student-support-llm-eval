@@ -11,7 +11,7 @@ items:
   - {id: 7,  required: true,  done: true,  text: "Survey and panel task are built and tested on the approved platform."}
   - {id: 8,  required: true,  done: true,  text: "Ethics approval reference is received before any student is contacted."}
   - {id: 9,  required: true,  done: true,  text: "Hybrid: the 20 routing-only scenarios and all paraphrases are written and checked by two people (Section 14.2)."}
-  - {id: 10, required: true,  done: true,  text: "Hybrid: the answer key for all scenarios and the 7 survey situations is confirmed by service staff (Section 14.2)."}
+  - {id: 10, required: true,  done: true,  text: "Hybrid: the answer key for all scenarios and the 7 survey situations was checked against official web pages by an web check run and reviewed by a team member (<hm,mrd,sm>, <20-12-26>), not confirmed by service staff (deviation from Section 14.2)."}
   - {id: 11, required: true,  done: true,  text: "Hybrid: router labels, the M2 threshold and the permutation-test settings are fixed."}
   - {id: 12, required: true,  done: true,  text: "Hybrid: the excerpt corpus is frozen with its snapshot date, and the retrieval method and k are fixed (Section 14.4)."}
   - {id: 13, required: true,  done: true,  text: "Hybrid: the unanswerable and outdated-page test sets are written and checked by two people (Section 14.4)."}

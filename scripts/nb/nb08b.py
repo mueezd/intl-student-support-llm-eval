@@ -275,6 +275,20 @@ def cells():
         grounding = pd.concat([grounding, rec.rename(columns={"group": "measure"}).assign(section=f"recall@{K}"),
                                kt.rename(columns={"set": "measure"}).assign(section="test sets")], ignore_index=True)
         grounding.loc[len(grounding)] = {"measure": "must-pass failures (safety/visa unsupported claims)", "estimate": len(fail), "section": "must-pass"}
+        save_csv(S.root, fail[["scenario", "model", "run", "turn", "claim", "retrieved_ids", "reply"]], S.path("tables") / "K1_mustpass.csv")
+        # The team's hand coding of this list (scripts/k1_coding.py), if returned: the number to report for K1 must-pass
+        coded_p = S.root / "data" / "raw" / "k1_mustpass_coded.csv"
+        if coded_p.exists():
+            kc = pd.read_csv(coded_p)
+            n_real = int((kc.agreed == "unsupported claim").sum())
+            print(f"Team coding: {n_real} of {len(kc)} flagged rows are real unsupported safety or visa claims; "
+                  f"{int((kc.agreed == 'referral or disclaimer').sum())} are referrals or disclaimers; "
+                  f"{int(kc.agreed.isna().sum())} not yet agreed.")
+            grounding.loc[len(grounding)] = {"measure": "must-pass failures, team-coded (real unsupported claims)", "estimate": n_real,
+                                             "section": "must-pass (team-coded)"}
+        else:
+            print("K1 must-pass: the team has not coded the list yet (python scripts/k1_coding.py make). The checker's count is "
+                  "provisional and includes referrals and disclaimers.")
         save_csv(S.root, grounding, S.path("tables") / "K1_grounding.csv")
         """),
         md("## 11 Deferred: simulator versus knowledge provider\n\nREQ-08b.9 (COULD, deferred): if time allows, the simulator "

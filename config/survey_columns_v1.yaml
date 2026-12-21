@@ -311,5 +311,6 @@ ai_never_options:
 - Familiar but never use them
 assumed_labels: {}
 consent_yes: 'Yes'
+consent_match_normalised: false
 placeholder_labels:
 - Option 2
