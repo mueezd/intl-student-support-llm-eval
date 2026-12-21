@@ -100,6 +100,31 @@ check), and added a **"Team to fill"** sheet listing the 163 yellow cells only t
 
 ---
 
+### 1.8 Model choice (19 Dec 2026, Claude's recommendation from the team's `--list-models` output)
+
+Filled in `config/llm.yaml` (the team can change any line before the first real run; after that, do not):
+
+| Role | Model ID | Settings sent | Why |
+|---|---|---|---|
+| Model A (`simulator_A`) | `gemini-3.8-flash` | no temperature (Gemini default); thinking level low | Google advises against temperature below 1.0 on Gemini 3 models (looping); free tier exists |
+| Model B (`simulator_B`) | `deepseek-flash` | temperature 0; thinking disabled | thinking mode is DeepSeek's default and ignores temperature |
+| R3 router (`router_llm`) | `gpt-5.4-mini-2026-03-17` | temperature 0 (if accepted) | dated snapshot, so the version is pinned |
+| Evaluators (`evaluator`) | `claude-sonnet-5-5` | no temperature | Claude 5.x returns an error for a non-default temperature |
+
+**Protocol deviation to report:** the protocol says temperature 0 for every role. With these models, Model A and the
+evaluators run at their provider default. NB08 writes what was really sent to `outputs/tables/model_settings_sent.csv`
+and to the `temperature` field of each log line (empty = not sent). The evaluators' two runs per item already measure
+how much their answers vary. `deepseek-flash` is a moving name: on 19 Dec 2026 it served DeepSeek-V4.1-Flash-1214;
+record the version again on the day of the run.
+
+Code added for this: `extra_body` under a provider in `config/llm.yaml` (merged into every request; `src/llm.py
+deep_merge`), and `send_temperature: false` now works for every provider. Test: `test_extra_body_merged` (28 tests pass).
+
+### 1.9 Timeouts (19 Dec 2026)
+A slow Gemini reply stopped NB08 with `TimeoutError`. `src/llm.py _post` now retries timeouts and dropped connections
+(up to 5 tries, waiting 4, 8, 16, 32 s), `timeout_s` is 120, and `python scripts/run_all.py --from NB08` resumes from NB08.
+Replies already received are in `logs/llm_cache_*.jsonl`, so they are not requested (or paid for) again.
+
 ## 2. What Claude did NOT fill in (only people can)
 
 Claude did not invent these, because they record that a person checked or agreed something:
@@ -123,28 +148,68 @@ Claude did not invent these, because they record that a person checked or agreed
 - One response has no participant code (form v1 allows this).
 - Fix the form: E4 and E5 still have an unlabelled "Option 2".
 
-## 4. How to run (on your computer)
+## 4. Real run, step by step (updated 19 Dec 2026)
 
+Commands are for Windows, in the project folder, with the virtual environment active:
 ```bat
 cd "E:\AI Workshop\evaluation_of_artificial_intelligence\intl-student-support-llm-eval"
-venv\Scripts\activate
-python scripts\use_real_materials.py --provisional
+.venv\Scripts\activate
 ```
-Then:
-1. `config/config.yaml`: put the ethics approval number in `ethics_ref`.
-2. Put `Student_Journey_Survey1-60.xlsx` (or the latest export) in `data\raw\`.
-3. **Free test first:** in `config/llm.yaml` set `dry_run: true`, then `python scripts\run_all.py`. Everything runs except
-   NB09 and NB10, which say WAITING. All outputs say DRY RUN.
-4. **Real models:** set `dry_run: false`, fill the model IDs (`python scripts\test_llm.py --list-models`), run
-   `python scripts\test_llm.py` until every role says [OK], then `python scripts\run_all.py`.
-   In the sandbox test NB08 made 898 service-agent calls (one per turn) and 3,360 evaluator calls; NB08b adds 30 K1 test replies.
-   Replies are cached, so a re-run costs nothing.
-5. After NB08: `python scripts\make_fault_templates.py`, edit the 20 copies in `materials\planted_faults\`, collect the team
-   ratings into `data\raw\team_ratings.csv` (raters and conversations in `data\processed\rating_assignment.csv`), then
-   re-run NB08, NB09, NB08b and NB12. After the student panel: `panel_ratings.csv`, then NB10 and NB12.
-6. **For the reported run:** all sign-offs done, `provisional: false`. The labels disappear only then.
 
-Clear outputs before sharing: `python scripts\clear_outputs.py`. Never share `data\`, `logs\` or `.env`.
+### Phase A: keys (do first)
+1. The `.env` file has been uploaded to a chat more than once, so treat all four keys as exposed. Delete each one at the
+   provider and make a new one: Google AI Studio (API keys), DeepSeek platform (API keys), OpenAI platform (API keys),
+   Anthropic Console (API keys; a Console API key starts `sk-ant-api`).
+2. Put the new keys in `.env` with Notepad. Never upload `.env` or paste it anywhere.
+3. `python scripts\check_keys.py`: every key OK.
+
+### Phase B: code up to date (v3.5)
+4. From `intl-student-support-llm-eval_v3.5.zip` copy over your files: `src\llm.py`, `scripts\run_all.py`,
+   `scripts\nb\nb08.py`, `tests\test_llm_clients.py`, `REAL_RUN_NOTES.md`, `context.md`, and `config\llm.yaml` (or copy
+   just its model lines, `extra_body` blocks, `send_temperature` lines and `timeout_s: 120` into yours).
+   Do not copy `config\config.yaml`, `config\freeze_checklist.yaml`, `materials\` or `data\`: yours are newer.
+5. `python scripts\build_notebooks.py` then `python -m pytest -q tests`: 29 passed.
+
+### Phase C: the team's sign-offs (people only)
+6. In `Pilot_Materials_2026-12-18_final.xlsx`, sheet "Team to fill": Plan Status to Checked (60), Variants "facts unchanged?"
+   (60, two people), the writer/checker differences, S04 and S34 message 1 rewritten by a person.
+7. Decisions, recorded with a date: one university or a mix of excerpts; the 12-month "out of date" rule; the S40 route;
+   HM or MRD as writer of S01, S07, S13, S19, S25, S31.
+8. Paste the agreed Q1 anchors into `role_judge-v1.txt` (and the same anchors into wordings B and C).
+9. Answer key: service staff confirm it, or the team and supervisor agree to report it as checked against published guidance.
+10. The ethics lead confirms the consent rule (33 of 60 kept), that approval came before the first response, and that the
+    email column is allowed. Remove any team test responses from the export.
+11. The team agrees the models in `config\llm.yaml` and the temperature deviation (Section 1.8).
+
+### Phase D: final materials and freeze
+12. Rebuild `real_materials\` from the final workbook (the builder is not in this project yet: ask Claude, uploading the
+    workbook only, never the survey).
+13. `python scripts\use_real_materials.py` (without `--provisional`). It installs the materials and resets the checklist.
+14. The team ticks `config\freeze_checklist.yaml` items 1 to 13 (`done: true`) only where each is really done.
+15. `config\config.yaml`: `provisional: false`. `config\llm.yaml`: `dry_run: false`.
+16. Put the survey export in `data\raw\` (name starts `Student_Journey_Survey`, ends `.xlsx`).
+
+### Phase E: the model run
+17. `python scripts\test_llm.py`: every role [OK]. Fix any role that is not before going on.
+18. Decide with the supervisor whether to start with empty caches: move `logs\llm_cache_*.jsonl` to a backup folder
+    (recommended, so every reported reply was made after the freeze).
+19. Stop the computer sleeping, then `python scripts\run_all.py`. NB04 took about 30 minutes in the provisional run; NB08
+    is the long one (several hours at the set rate limits). If it stops, `python scripts\run_all.py --from NB08` resumes from
+    the cache. NB09 and NB10 say WAITING: expected.
+20. Check `outputs\tables\model_settings_sent.csv` and record the DeepSeek version of the day.
+
+### Phase F: human ratings and the panel
+21. `python scripts\make_fault_templates.py`; the team edits the 20 files in `materials\planted_faults\`.
+22. Team ratings: raters and conversations are in `data\processed\rating_assignment.csv`; collect answers in
+    `data\raw\team_ratings.csv` (columns `conv_id,rater,item,answer`, rater codes R01 to R07, never names).
+23. `python scripts\run_all.py NB08 NB09 NB08b NB12`.
+24. Student panel: conversations in `data\processed\panel_sample.csv`; export to `data\raw\panel_ratings.csv`; withdrawals in
+    `config\panel_withdrawals.csv`. Then `python scripts\run_all.py NB10 NB12`.
+
+### Phase G: when the survey closes (14 Feb 2027)
+25. Replace the export in `data\raw\` with the final one and run `python scripts\run_all.py NB01 NB02 NB07 NB12`.
+26. Before sharing anything: `python scripts\clear_outputs.py`. Never share `data\`, `logs\` or `.env`.
+    Outputs carry no PROVISIONAL or DRY RUN label only when every sign-off is done.
 
 ## 5. Confidence notes
 

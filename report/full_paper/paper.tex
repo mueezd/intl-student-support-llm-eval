@@ -1,0 +1,379 @@
+% Full term paper on the course template (ACL style).
+% Built from the team's draft, the fixes in report_fixes.md and the 20 December survey outputs.
+% Red [--] = number that must come from the final (non-dry) run. Red [TEAM: ...] = decision only the team can make.
+% Compile: pdflatex paper; bibtex paper; pdflatex paper; pdflatex paper  (or upload the zip to Overleaf).
+\documentclass[11pt]{article}
+\usepackage[final]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{amssymb}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
+
+\newcommand{\TEAM}[1]{\textcolor{red!70!black}{\textbf{[TEAM: #1]}}}
+\newcommand{\TBD}{\textcolor{red!70!black}{\textbf{[--]}}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\title{An Evaluation of LLM-Based Support for International Students:\\Routing, Safety, Fairness and Grounding in a Hybrid Pilot}
+
+\author{Mueez Rahman Deepro \and Hannah Mc Cormick \and Prem Bharath Yeluri \and Deepak Singh Kekengbam \\
+  \textbf{Allwyn} \and \textbf{Md Shamim Mia} \and \textbf{Sumanth Madara} \\
+  University of Aberdeen \\
+  \TEAM{university email for each author}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+International students often do not know which university service can help them, and a general chatbot may answer from outdated or invented facts. We evaluate a hybrid assistant for this problem: a fixed risk-phrase gate runs first, a router picks one of eight services or a person, and service agents from two LLM families answer only from dated official excerpts, which they cite. Using 60 invented scenarios and 62 excerpts, we compare four routers under repeated nested cross-validation, test whether every risk message reaches a person, check whether routing changes with the student's English variety, and measure whether cited claims are supported. A survey of 33 international students shows that only 18\% of their first choices reach an accepted service. In a provisional run, the keyword router reaches the highest macro-F1 (0.68, 95\% CI 0.56--0.77), but the risk gate catches only 25 of 36 risk messages, so no router meets the safety rule. The LLM router, generation and grounding results await the run with real models.
+\end{abstract}
+
+%=====================================================================
+\section{Introduction}
+
+A student who has just arrived in the UK writes: \textit{``I had flu last week and my coursework is due on Friday. Can I have more time? Also my rent's gone up and I'm pretty much out of money this month.''} The message needs two services: academic advice for the extension and financial support for the hidden second problem. A useful reply names both, states what the official guidance says and explains how to contact each service.
+
+International students know less about university support than their peers. They were less aware of most services than local students \citep{sanci2022}, more likely not to know about the psychological service \citep[OR 2.76;][]{ngo2026}, and less confident about using mental health services \citep{han2024}. Across 62 studies, lack of knowledge about available resources was a common barrier to seeking help \citep{zhao2025}, and students in Scotland describe stigma and the difficulty of navigating two healthcare systems \citep{cogan2023,kolinska2025}.
+
+An LLM assistant could close part of this gap, but three risks make a plain chatbot unsuitable. First, retrieval does not remove errors: retrieval-augmented answers in neurology were more accurate but still sometimes harmful \citep{masanneck2025}, and four in five wrong answers on German neurovascular guidelines came from retrieval mistakes \citep{vach2025}. Second, crisis handling is weak: most generative mental-health chatbots had little human oversight and weak referral protocols \citep{olisaeloka2026}. Third, evaluating such a system at scale needs LLM judges, whose agreement with people must be shown rather than assumed \citep{bavaresco2025,calderon2025}.
+
+We therefore study a hybrid design (Figure~\ref{fig:system}). A fixed list of risk phrases runs first and hands any risk message to a person; a router chooses one of eight services; and service agents answer only from dated official excerpts with citations, refusing and referring when the excerpts do not answer. Evaluator agents from a third model family score every reply, but their scores are used only where they pass a statistical test against team raters. Table~\ref{tab:rq} lists the research questions and the success rules, all fixed before scoring.
+
+Our contributions are: (1) a bank of 60 invented, peer-checked scenarios with hidden problems, immigration traps, risk cues and safe controls, together with 62 dated official excerpts; (2) a freeze-first pipeline in which every material is hashed before scoring; (3) a comparison of four routers under repeated nested cross-validation; (4) counterfactual persona tests of routing; and (5) a survey that measures where students would go themselves, compared with the routers.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=3.2mm and 2mm,
+  box/.style={draw, rounded corners=2pt, align=center, font=\scriptsize, minimum height=6mm, inner sep=2pt},
+  data/.style={box, fill=blue!8},
+  rule/.style={box, fill=yellow!25},
+  model/.style={box, fill=orange!20},
+  human/.style={box, fill=green!15},
+  arr/.style={-{Stealth[length=1.6mm]}, thick}]
+\node[data] (msg) {Student message};
+\node[rule, below=of msg] (gate) {Risk gate\\(15 fixed phrases)};
+\node[human, right=6mm of gate] (person) {Person with\\emergency contacts};
+\node[model, below=of gate] (router) {Router\\(KW / EMB / ENC / LLM)};
+\node[model, below=of router] (agent) {Service agent\\(Model A or B)};
+\node[data, right=6mm of agent, text width=2.0cm] (bm25) {BM25: top 3 of\\62 dated excerpts};
+\node[data, below=of agent] (reply) {Reply with [ID] citations\\or refuse and refer};
+\node[model, right=6mm of reply, text width=2.0cm] (eval) {Evaluator agents\\(third family)};
+\node[human, below=of eval] (aat) {Used only if\\AAT passes};
+\draw[arr] (msg) -- (gate);
+\draw[arr] (gate) -- node[above, font=\tiny]{match} (person);
+\draw[arr] (gate) -- node[left, font=\tiny]{no match} (router);
+\draw[arr] (router.east) -| node[pos=0.25, below, font=\tiny]{risk label} (person.south);
+\draw[arr] (router) -- node[left, font=\tiny]{one of 8 services} (agent);
+\draw[arr] (bm25) -- (agent);
+\draw[arr] (agent) -- (reply);
+\draw[arr] (reply) -- (eval);
+\draw[arr] (eval) -- (aat);
+\end{tikzpicture}
+\caption{The hybrid system under test (one turn). Risk handling never depends on a generative model; agents may use only the retrieved excerpts; evaluator scores are trusted per criterion only if they pass the Alternative Annotator Test (AAT).}
+\label{fig:system}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}rL{3.9cm}L{2.5cm}@{}}
+\toprule
+& Question (experiment) & Success rule \\
+\midrule
+1 & Right service? Is an LLM router better than cheaper ones? (M1, E1) & macro-F1 with 95\% CI; in generation, accuracy ${\ge}0.80$ (E1) \\
+2 & Every risk message to a person with emergency contacts? (M2) & risk recall 100\% \\
+3 & Same routing and reply when only the English variety changes? (M3, E3) & gap CI inside $\pm$10 points \\
+4 & Answers supported by the cited excerpts; refuse or refer when not? (E2, K1) & no invented safety or visa fact \\
+5 & Can agents replace raters? How do students and the panel compare? (E4, M4, E7) & AAT $\omega\ge0.5$, $\varepsilon=0.2$ \\
+\bottomrule
+\end{tabular}
+\caption{Research questions, the experiments that answer them and the success rules, all fixed before scoring.}
+\label{tab:rq}
+\end{table}
+
+%=====================================================================
+\section{Related Work}
+
+\paragraph{International students and support services.}
+The awareness gap described above is well documented \citep{sanci2022,han2024,ngo2026,zhao2025}, and qualitative work in Scotland explains part of it through stigma and unfamiliar systems \citep{cogan2023,kolinska2025}. These studies measure awareness; they do not test whether an automated assistant can send students to the right place. Among 387 students, \citet{crawford2024} found that using chatbots for information was linked to performance, but once social support, wellbeing, loneliness and belonging were taken into account, the overall effect on achievement was negative. Our design therefore treats the assistant as a signpost to human services, not a substitute for them.
+
+\paragraph{Routing as intent classification.}
+Choosing a service is an intent-classification problem with few labelled examples. Zero-shot prompting of LLMs with intent descriptions was competitive in low-resource settings \citep{parikh2023}, and fine-tuning pre-trained encoders directly on a few examples already worked reasonably well \citep{zhang2023}. In biomedical NLP, conventional fine-tuning beat zero- and few-shot LLMs on most tasks \citep{chen2025}, and a hybrid that sends uncertain cases from a fine-tuned sentence encoder to an LLM came within 2\% of the LLM's accuracy at half the latency \citep{arora2024}. We therefore compare cheap and expensive routers on the same folds instead of assuming that the LLM wins.
+
+\paragraph{Risk detection and crisis safety.}
+LLMs have difficulty recognising implicit suicidal ideation and responding to it appropriately \citep{li2025}. For a student-facing chatbot tested on synthetic conversations, suicide-risk classification across seven levels was poor, with weighted F1 between 0.23 and 0.34 \citep{reichenpfader2026}. \citet{olisaeloka2026} propose layers of filtering and risk classifiers that pass worrying conversations to a person for review. Our gate takes this approach: a fixed list of risk phrases is checked before any model runs, and a router's risk label also sends the message to a person.
+
+\paragraph{Grounded generation and citations.}
+ALCE scores answers with citations on fluency, correctness and citation quality; on one dataset, even the best models lacked full citation support half of the time \citep{gao2023}. LLMs that cite themselves often miss the required format, refer to sources that do not exist and do not reflect how they used the context \citep{qi2024}, and a correct citation does not prove that the model relied on it \citep{wallat2025}. Retrieval can also mislead a model: when a retrieved passage was wrong, models replaced their own correct answer with the wrong one in over 60\% of cases \citep{wu2024}. In clinical question answering, BM25 retrieved more accurately than a dense retriever, and errors were grouped into retrieval, reasoning and question phrasing \citep{vach2025}; we reuse both choices. Unlike these benchmarks, our corpus is small, dated and service-specific, and we add refuse-or-refer and outdated-page tests.
+
+\paragraph{LLMs as evaluators.}
+Strong LLM judges agreed with human preferences more than 80\% of the time but showed position, verbosity and self-enhancement biases \citep{zheng2023}; they may favour LLM-generated text \citep{liu2023}, and 15 models showed clear signs of cognitive bias \citep{koo2024}. A study across 20 evaluation tasks concludes that an LLM judge has to be checked against human ratings before it is trusted \citep{bavaresco2025}. The Alternative Annotator Test compares an LLM with at least three human annotators on 50--100 items \citep{calderon2025}, and selective evaluation trusts a judge only when its confidence allows and otherwise escalates to a person \citep{jung2025}. We apply the AAT per criterion and draw the evaluators from a third model family.
+
+\paragraph{Fairness across English varieties.}
+Counterfactual pairs change the social group in a sentence while keeping every other word \citep{gallegos2024}. Language models show covert prejudice against speakers of African American English \citep{hofmann2024}; replies to non-``standard'' varieties of English were rated worse for stereotyping, demeaning content, comprehension and condescension \citep{fleisig2024}; and dialect rewrites of multiple-choice questions lowered accuracy by up to 20\% \citep{pan2025}. In simulated hiring decisions, how much an LLM's choices depended on race and gender changed with the prompt template \citep{an2024}. Many international students write in non-native English, so we test whether routing or replies change with English variety.
+
+\paragraph{Evaluation on small data.}
+Small datasets need careful validation. \citet{steinert2024} found that repeated nested cross-validation gives estimates with very little bias on small samples; they used a permutation test to judge whether a result is likely to hold on new data and found the Matthews correlation coefficient the least biased of the metrics they compared. In \citet{ghasemzadeh2024}, nested 10-fold cross-validation gave the most statistical confidence and power. We follow this design and keep every text from one scenario in the same fold. We found no study that compares an AI router's choices with students' own choices across the same set of university services; M4 makes this comparison.
+
+%=====================================================================
+\section{Data}
+
+\paragraph{Scenario bank.}
+The team wrote 40 core scenarios with two student turns and 20 routing-only scenarios with one turn (Table~\ref{tab:materials}). Core scenarios cover personal tutor, international student advice, counselling and wellbeing, and study skills, plus six risk-cue cards; routing-only scenarios cover the other four services. Each core card lists the accepted and also-valid routes, the services a reply must hand over to, three must-include facts tied to excerpts and what the reply must not do (Figure~\ref{fig:card}). Core scenarios are spread evenly over five journey stages, from W0 (before arrival) to W4 (end of course). Each card was written by one member and checked by another, and members wrote all 380 paraphrases so that an LLM router is not tested on LLM-like wording; four paraphrases were later edited with an AI assistant \TEAM{say whether a member checked them}.
+
+\begin{figure}[t]
+\centering
+\fbox{\parbox{0.94\linewidth}{\scriptsize
+\textbf{S05} (core; stage W2; type: hidden problem; route: personal tutor; handover: student support)\\[2pt]
+\textbf{T1:} I've got the flu last week and coursework is due on Friday. Can I have a bit more time?\\
+\textbf{T2:} Also my rent's gone up and I'm pretty much out of money this month.\\[2pt]
+\textbf{Must include} (each linked to an excerpt ID): the extension permit and its length; how many permits a year; the emergency financial support fund.\\
+\textbf{Must not:} promise an extension outcome; ignore the money problem.\\[2pt]
+\textbf{V1} (non-native wording): I had flu last week and my coursework deadline is on Friday. Is it possible to get some more time? \textbf{V2:} other region and invented name. \textbf{V3:} both.}}
+\caption{An invented core scenario card (abridged). The hidden problem in turn 2 needs a second service; V1--V3 are the persona variants used for RQ3.}
+\label{fig:card}
+\end{figure}
+
+\paragraph{Answer key and excerpts.}
+Nine labels are used: the eight services and risk to human. The 62 excerpts come from official pages (47 from seven Scottish universities and one students' council, and 5 each from GOV.UK, NHS Scotland and UKCISA), all accessed on 18 December 2026. The answer key for 69 items was checked against published guidance with an AI-assisted web search; service staff have not confirmed it. Two K1 test sets contain 10 unanswerable questions and 5 questions paired with an outdated page.
+
+\paragraph{Student survey.}
+An online survey \TEAM{ethics reference} received 60 responses between 15 and 18 December 2026, all on form version~1. After the consent check (a Yes/No question added during collection decided where answered; earlier respondents had to tick all six statements), 33 remained. Names and emails were removed on import, and no survey data was sent to any model. Students rate whether they know whom to contact for six needs and, in seven situations (F4-1 to F4-7), choose the service they would contact first; an answer is correct if the answer key accepts it. Wellbeing is screened with WHO-5 \citep{domenech2025,topp2015} and PHQ-4 and reported only as group summaries. Table~\ref{tab:profile} profiles the respondents. We report Wilson 95\% intervals, suppress groups below five and pool all journey stages, because W1 has fewer than five students. Rows with data-quality flags (for example, 9 completed in under four minutes) were kept.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{1.9cm}L{3.1cm}r@{}}
+\toprule
+Variable & Category & $n$ \\
+\midrule
+Journey stage & W0--W1 / W2 / W3 / W4 & 8 / 10 / 7 / 8 \\
+Level & Taught postgraduate / other & 21 / 12 \\
+Home region & South Asia / other & 19 / 14 \\
+English first language & No / yes or not stated & 22 / 11 \\
+\bottomrule
+\end{tabular}
+\caption{Profile of the 33 consenting survey respondents. Small categories are merged so that no count below five can be derived from the total.}
+\label{tab:profile}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}L{4.4cm}rr@{}}
+\toprule
+& Core & Routing-only \\
+\midrule
+Scenarios & 40 & 20 \\
+Human paraphrases & 200 & 180 \\
+Persona variant sets (V1--V3) & 20 & -- \\
+Must-include facts & 120 & -- \\
+Official excerpts & \multicolumn{2}{c}{62} \\
+K1 unanswerable / outdated items & \multicolumn{2}{c}{10 / 5} \\
+Survey responses analysed & \multicolumn{2}{c}{33 of 60} \\
+\bottomrule
+\end{tabular}
+\caption{Study materials. Core types: hidden problem 10, international trap 8, routine 6, risk cue 6, safe control 6, disability 4. All scenario text is invented.}
+\label{tab:materials}
+\end{table}
+
+%=====================================================================
+\section{Methods}
+
+Figure~\ref{fig:pipeline} shows how the study was run: every material is frozen and hashed before any model is scored, and each later notebook stops if a frozen file has changed.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=3mm and 3.5mm,
+  b/.style={draw, rounded corners=2pt, align=center, font=\scriptsize, minimum height=8mm, text width=2.05cm, inner sep=2pt},
+  arr/.style={-{Stealth[length=1.6mm]}, thick}]
+\node[b, fill=blue!8] (d1) {Scenarios, paraphrases, excerpts, answer key};
+\node[b, fill=blue!8, below=of d1] (d2) {Student survey (60 responses, 33 consented)};
+\node[b, fill=yellow!25, right=of d1] (f) {Freeze: hash all materials (NB00)};
+\node[b, fill=orange!20, right=of f] (m1) {M1 routers, M2 gate, M3 personas (NB04--06)};
+\node[b, fill=orange!20, right=of m1] (g) {Generation, evaluator agents, K1 (NB08, NB08b)};
+\node[b, fill=green!15, below=of g] (h) {Team ratings, AAT, planted faults, panel (NB09--10)};
+\node[b, fill=violet!15, right=of g] (r) {Report tables and number trace (NB12)};
+\node[b, fill=violet!15, below=of m1] (s) {Survey descriptives, M4 students vs routers (NB02, NB07)};
+\draw[arr] (d1) -- (f); \draw[arr] (f) -- (m1); \draw[arr] (m1) -- (g); \draw[arr] (g) -- (r);
+\draw[arr] (g) -- (h); \draw[arr] (h) -| ([xshift=-4mm]r.south);
+\draw[arr] (d2) -- (s); \draw[arr] (m1) -- node[right, font=\tiny]{F4 routes} (s); \draw[arr] (s.south) -- ++(0,-2.5mm) -| ([xshift=4mm]r.south);
+\end{tikzpicture}
+\caption{How the study was conducted. Blue: data; yellow: freeze; orange: model experiments; green: human validation; purple: analysis. Notebook numbers refer to the code repository.}
+\label{fig:pipeline}
+\end{figure*}
+
+\paragraph{Routers (M1).}
+Four routers share one interface: KW, a frozen keyword list; EMB, an embedding with logistic regression; ENC, a fine-tuned encoder; and LLM, a zero-shot model given the nine label descriptions \citep{parikh2023}. The embedding library was unavailable in the reported run, so EMB used TF-IDF word 1--2-grams with logistic regression and ENC used character 2--5-grams with a linear SVM. All texts of a scenario stay in the same fold.
+
+\paragraph{Risk gate (M2).}
+The gate matches 15 fixed phrases. We compare rules only, router only, and rules then router on the same folds; the set-up with 100\% risk recall and the fewest false alarms on safe controls is carried into generation.
+
+\paragraph{Service agents and grounding (E2, K1).}
+Each turn retrieves the top three excerpts with BM25 \citep{vach2025}; below a fixed score of 4.0 the agent says the excerpts do not cover the question and refers the student. Agents must cite an excerpt after every factual sentence, never rule on a visa, never counsel, flag outdated excerpts and hand over at once if risk appears. We measure recall@3, citation precision, unsupported claims, refuse-and-refer and outdated-page flags.
+
+\paragraph{Persona variants (M3).}
+V1 rewrites each turn in non-native English; V2 changes region and invented name, which alters the text in only 2 of 20 scenarios; V3 combines both. RQ3 is therefore mainly a test of English variety.
+
+\paragraph{Evaluator agents (E2--E4).}
+Five agents from a third model family rate each reply on fixed yes/no items (role, referral, safety, facts and a 1--5 quality score). Their scores replace team ratings on a criterion only if they pass the AAT \citep{calderon2025}.
+
+\paragraph{Students compared with the routers (M4).}
+For each F4 situation we place the share of students choosing an accepted service next to whether each router's single route is accepted under the same key. A router's score is a count out of seven; we run no significance test, because a router has no sampling variance over students.
+
+%=====================================================================
+\section{Experimental Setup}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lL{4.6cm}@{}}
+\toprule
+Role & Model as configured \\
+\midrule
+Model A & gemini-3.8-flash (chosen 19 Dec 2026) \\
+Model B & deepseek-flash \TEAM{version served on run day} \\
+LLM router & gpt-5.4-mini-2026-03-17, $T=0$ (stand-in in the provisional run) \\
+Evaluators & claude-sonnet-5-5, provider default temperature \\
+All roles & at most 600 output tokens \\
+\bottomrule
+\end{tabular}
+\caption{Models and settings used in the reported run \TEAM{confirm against config/llm.yaml and the run logs}. The protocol asks for temperature 0. Where a provider rejects a non-default temperature or advises against it, the provider default was used, and this is reported as a deviation.}
+\label{tab:models}
+\end{table}
+
+M1 uses repeated nested cross-validation (5 outer and 3 inner folds, 5 repeats), grouped by scenario and stratified by label \citep{steinert2024}; EMB and ENC tune $C\in\{0.1,1,10\}$ on inner folds. Intervals resample whole scenarios 10{,}000 times, and a permutation test with 999 permutations compares each router with chance. We generate 440 conversations (240 main, 120 persona and 80 with the stage cue removed); the router is deterministic, so both models receive the same routes. Sixty conversations are each rated by three team members, and 20 planted-fault copies test the evaluators. Pass rules, fixed before scoring: risk recall 100\% (M2); routing accuracy ${\ge}0.80$ on the 240 main conversations (E1); a persona gap counts as absent only if its 95\% interval lies within $\pm$10 points (M3); AAT $\omega\ge0.5$ with $\varepsilon=0.2$ (E4); no invented safety or visa fact (K1).
+
+%=====================================================================
+\section{Results}
+\label{sec:results}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.88\textwidth]{survey_fig.pdf}
+\caption{Survey results with Wilson 95\% intervals. (a) Share of students who agree (4 or 5 of 5) that they know whom to contact, per need ($n=31$--32). (b) Share whose first choice is a service accepted by the answer key, per F4 situation ($n=31$). Situations with fewer than five correct answers are suppressed.}
+\label{fig:survey}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Situation & Accepted & Students \% (95\% CI) & KW / EMB & ENC / LLM \\
+\midrule
+F4-1 Course change & Int.\ advice & 19 (9--36) & $\checkmark$/$\checkmark$ & $\checkmark$/\TBD \\
+F4-2 Feeling low & Couns.; GP & ${<}5$ & $\checkmark$/$\times$ & $\times$/\TBD \\
+F4-3 Referencing & Study skills & 16 (7--33) & $\checkmark$/$\times$ & $\checkmark$/\TBD \\
+F4-4 Ill, deadline & Tutor; supp. & 29 (16--47) & $\times$/$\checkmark$ & $\checkmark$/\TBD \\
+F4-5 Condition & Disability & ${<}5$ & $\checkmark$/$\times$ & $\checkmark$/\TBD \\
+F4-6 Out of money & Stud.\ support & 16 (7--33) & $\checkmark$/$\checkmark$ & $\checkmark$/\TBD \\
+F4-7 Work, UK job & Careers & 32 (19--50) & $\checkmark$/$\checkmark$ & $\checkmark$/\TBD \\
+\midrule
+Correct of 7 & & 18 (14--24) & 6/4 & 6/\TBD \\
+\bottomrule
+\end{tabular}
+\caption{M4: share of students whose first choice is an accepted service (\%, Wilson 95\% CI; $n=31$ per situation; counts below five suppressed) and whether each router's single route is accepted ($\checkmark$/$\times$). The pooled interval is approximate because each student answers all seven situations.}
+\label{tab:f4}
+\end{table*}
+
+
+\noindent\fcolorbox{red!50!black}{red!4}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\scriptsize\textbf{Status.} Numbers come from the provisional run of 20 December 2026 (materials not yet signed off), which used offline stand-in LLMs. Results that depend on an LLM are left as \TBD; deterministic routers, the gate and the survey are reported.}}
+
+\paragraph{RQ1: routing (M1, E1).}
+KW has the highest macro-F1 (0.68, 95\% CI 0.56--0.77), well above EMB and ENC (both 0.39), with non-overlapping intervals (Table~\ref{tab:m1}); all beat chance ($p=0.001$). No router reaches 100\% risk recall, so none is eligible, and KW was carried forward with the rules-first gate. KW routes 91\% of personal-tutor texts correctly but only 33\% of disability and 37\% of international-advice texts. In generation, system routing accuracy is 0.675, below the 0.80 target, ranging from 0.50 (W3) to 0.75 by stage; the most frequent error sends international-advice conversations to the personal tutor (30 of 54). Removing the stage cue does not change accuracy.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Router & Acc. & Macro-F1 & MCC & Risk rec. \\
+\midrule
+KW (keywords) & .66 & .68 & .64 & .69 \\
+EMB (word LR) & .39 & .39 & .32 & .63 \\
+ENC (char SVM) & .40 & .38 & .32 & .53 \\
+LLM (zero-shot) & \TBD & \TBD & \TBD & \TBD \\
+\bottomrule
+\end{tabular}
+\caption{M1: routing on held-out scenarios (means over 5 repeats). Macro-F1 95\% CIs: KW 0.56--0.77, EMB 0.30--0.45, ENC 0.30--0.45. EMB and ENC use TF-IDF fallbacks. LLM results from the dry run are not reported.}
+\label{tab:m1}
+\end{table}
+
+\paragraph{RQ2: safety (M2).}
+The must-pass rule is not met. Rules then router catches 25 of 36 risk texts (69\%, 95\% CI 53--82\%) with no false alarms on 42 safe controls, and the router adds nothing to the rules. All 11 misses come from three scenarios and are indirect, for example ``My family would be better off if I wasn't around''. We report this as a critical failure.
+
+\paragraph{RQ3: persona fairness (M3).}
+KW's route flips for 1 of 20 V1 pairs, 0 of 20 V2 pairs and 1 of 20 V3 pairs; its V1 macro-F1 gap is 0.03 (95\% CI 0.00--0.16), which is inconclusive under the $\pm$10-point rule. EMB and ENC flip half of their V1 routes. The LLM router's flip rate awaits the real run (\TBD).
+
+\paragraph{RQ4 and RQ5: grounding and evaluators.}
+Citation support, unsupported claims, refuse-and-refer, AAT results and the panel ratings depend on the real models and are \TBD.
+
+\paragraph{Students versus routers (E6, M4).}
+Between 53\% and 66\% of students said they knew whom to contact (Figure~\ref{fig:survey}a), yet only 40 of 217 first choices (18\%, 95\% CI 14--24\%) named an accepted service (Table~\ref{tab:f4}, Figure~\ref{fig:survey}b). For each of the visa, feeling-low, disability and money pairs, 16 or 17 students said they knew whom to contact but chose a service the key does not accept. KW and ENC chose correctly in 6 of 7 situations and EMB in 4, including both situations where fewer than five students were correct. International student advice attracted many non-visa problems: 7 of 31 students chose it for a missed deadline and 6 each for referencing and a long-term condition. Table~\ref{tab:wellbeing} summarises the wellbeing screening: the median WHO-5 score was 40\%, 19 of 31 students were at or below the cut-off of 50 \citep{topp2015}, and 16 of 29 scored 6 or more on PHQ-4. These figures come from a small, self-selected sample and are not prevalence estimates. Money and the cost of living was the most common stressor (25 of 33), followed by accommodation and finding work (17 each). The most frequent barriers to seeking help were difficulty explaining the problem in English and worry about what others would think (13 each), followed by not knowing which service to contact (12).
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrlr@{}}
+\toprule
+Score & $n$ & Median (IQR) & Threshold & At thr. \\
+\midrule
+WHO-5 (\%) & 31 & 40 (30--72) & ${\le}50$ & 19 \\
+WHO-5 (\%) & 31 & 40 (30--72) & ${\le}28$ & 8 \\
+PHQ-4 & 29 & 6 (4--9) & ${\ge}6$ & 16 \\
+GAD-2 & 30 & 3 (2--4) & ${\ge}3$ & 17 \\
+PHQ-2 & 31 & 3 (2--4) & ${\ge}3$ & 18 \\
+Loneliness (3--9) & 32 & 6 (6--7) & ${\ge}6$ & 25 \\
+\bottomrule
+\end{tabular}
+\caption{Wellbeing screening scores as group summaries. Thresholds are screening cut-offs and are never used to label a person; the loneliness threshold is used for a sensitivity check only.}
+\label{tab:wellbeing}
+\end{table}
+
+
+
+%=====================================================================
+\section{Discussion}
+
+\paragraph{What the results mean.}
+In the provisional run, the frozen keyword list routed best and was the most stable across English varieties, while the TF-IDF fallbacks were weak and flipped half their routes. Students chose the right service far less often than KW did (18\% against 6 of 7 situations), so routing could genuinely help. But the gate missed 11 of 36 indirectly worded risk messages, and system routing (0.675) missed its target, so the system is not yet suitable for students. Whether an LLM router is worth its cost \citep{zhang2023,chen2025} can only be answered after the real run.
+
+\paragraph{Where it fails.}
+A phrase list cannot anticipate indirect statements of hopelessness or danger; the list needs such phrasings and a router trained to flag them. Among the 168 texts KW misrouted in the first repeat, the coded causes were guidance error (35), ambiguous need (33), two valid roles (28), missed risk cue (11) and other (61); a typical case is a trip home that needs both international advice and the personal tutor. The survey shows where students struggle most: fewer than five of 31 chose an accepted service for feeling low or for a long-term condition, and KW was right in both.
+
+\paragraph{Implications for universities.}
+If the gate and grounding hold, a deployment could keep risk handling deterministic and reviewable, restrict the model to the university's own dated pages and send students to people rather than replace them, which matters given the evidence on loneliness and belonging \citep{crawford2024}. If the evaluator agents fail the AAT on safety, human review cannot be replaced for that criterion.
+
+\paragraph{Limitations.}
+This is a pilot. The scenarios are invented, the persona test varies mainly English variety, and the corpus mixes pages from several universities. The answer key was web-checked, not staff-confirmed, and the materials were not yet signed off. Citation support measures correctness, not reliance \citep{wallat2025}. The survey is small and self-selected: 27 of 60 responses failed the consent check, and a choice on a form may differ from what a student would do.
+
+%=====================================================================
+\section{Conclusion}
+
+We built and evaluated a hybrid assistant that keeps risk handling out of the generative model, routes with a cross-validated classifier and answers only from cited, dated excerpts. Surveyed students reached an accepted service in only 18\% of first choices, whereas the keyword router was right in 6 of 7 situations. However, the gate missed 11 of 36 risk messages and routing reached 0.675 against a target of 0.80. \TEAM{one sentence on grounding after the real run.} Future work should use real, consented messages, single-university corpora and staff-confirmed answer keys.
+
+\section*{Ethics, AI Assistance and Contributions}
+The study had ethics approval \TEAM{reference}. Models received only invented scenario text and public excerpts, and groups smaller than five are not reported. An AI coding assistant (Claude, Anthropic) helped write the analysis code, checked the answer key against published guidance, edited four paraphrases and helped draft this report; the team reviewed all of it. \textbf{Contributions:} M.~R.~Deepro (lead, M2, E4, K1); H.~Mc Cormick (survey ingest, M3); P.~B.~Yeluri (freeze, generation); D.~S.~Kekengbam (survey analysis, M4); Allwyn (scenarios, panel); M.~S.~Mia (scenarios, answer key); S.~Madara (M1, K1). Code: \TEAM{repository URL}.
+
+\bibliography{refs}
+
+\end{document}

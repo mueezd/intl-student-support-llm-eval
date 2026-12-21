@@ -42,30 +42,30 @@ roles:
   simulator_A:
     provider: gemini              # gemini | deepseek | openai | anthropic | kimi
     key_env: GEMINI_API_KEY       # the name of the key in .env that matches the provider
-    model: ""                     # exact ID from --list-models, in quotes
-    chosen_on: ""                 # date you chose the model, e.g. "2026-12-18"
+    model: "gemini-3.8-flash"     # exact ID from --list-models, in quotes
+    chosen_on: "2026-12-19"       # date you chose the model
 
   # Model B: the same service agents on a second model family (must differ from Model A).
   simulator_B:
     provider: deepseek
     key_env: DEEPSEEK_API_KEY
-    model: ""
-    chosen_on: ""
+    model: "deepseek-flash"       # served by DeepSeek-V4.1-Flash-1214 on 2026-12-19 (pricing page); the name is not
+    chosen_on: "2026-12-19"       # pinned, so record that version in the report and re-check it before each batch
 
   # R3 router: an LLM chooses which service handles a message (M1).
   router_llm:
     provider: openai
     key_env: OPENAI_API_KEY
-    model: ""
-    chosen_on: ""
+    model: "gpt-5.4-mini-2026-03-17"   # dated snapshot. If test_llm.py reports a "temperature" error, either
+    chosen_on: "2026-12-19"            # uncomment send_temperature under openai, or use "gpt-4.1-2025-04-14"
 
   # The five evaluator agents (role judge, referral checker, safety auditor, UK rules checker, fairness auditor).
   # Must be a third family, different from Model A and Model B. Each is run twice at temperature 0.
   evaluator:
     provider: anthropic
     key_env: ANTHROPIC_API_KEY
-    model: ""
-    chosen_on: ""
+    model: "claude-sonnet-5-5"    # rejects any non-default temperature, hence send_temperature: false below
+    chosen_on: "2026-12-19"
 
 # Dry run: true = no API is called and no key is needed. Every role gets a fixed offline stand-in, so the whole real
 # pipeline can be tested for free. All outputs are labelled "DRY RUN: stand-in model". Set false for real calls.
@@ -73,15 +73,23 @@ dry_run: true
 
 # Settings shared by every role (protocol 5: identical for Model A and Model B).
 max_tokens: 600        # longest reply allowed. If Gemini replies come back empty or cut off, raise to 1500.
-timeout_s: 60          # seconds to wait for one reply before retrying
+timeout_s: 120         # seconds to wait for one reply before retrying (up to 5 tries)
 # Temperature is set once for all roles in config/config.yaml (models: temperature: 0).
 
 providers:
   gemini:
-    requests_per_minute: 5          # the free tier is low; check your limit in Google AI Studio
+    requests_per_minute: 30         # paid tier (billing on, 19 Dec 2026). Set to your limit in AI Studio or lower; free tier: 5
+    send_temperature: false         # Google: a temperature below 1.0 on Gemini 3 models may cause looping
+    extra_body:                     # sent with every Gemini request
+      generationConfig:
+        thinkingConfig:
+          thinkingLevel: "low"      # less hidden thinking, so the 600-token limit is not used up by it
   deepseek:
     base_url: "https://api.deepseek.com"
     requests_per_minute: 20
+    extra_body:
+      thinking:
+        type: "disabled"            # thinking mode is the default and ignores temperature; switch it off
   openai:
     base_url: "https://api.openai.com/v1"
     token_param: max_completion_tokens   # newer OpenAI models need this name; older ones use max_tokens
@@ -89,6 +97,7 @@ providers:
     # send_temperature: false            # remove the # at the start if the model rejects "temperature"
   anthropic:
     requests_per_minute: 20
+    send_temperature: false         # Claude 5.x models return a 400 error for a non-default temperature
   kimi:
     base_url: "https://api.moonshot.ai/v1"   # international platform (platform.kimi.ai). A key from the China site
                                               # (platform.kimi.com / platform.moonshot.cn) needs https://api.moonshot.cn/v1

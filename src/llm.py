@@ -59,7 +59,8 @@ class LLMCache:
 
 
 class _HTTPMixin:
-    """Shared HTTP POST with retries: waits and retries on 429 (rate limit) and 5xx, up to `max_retries` times."""
+    """Shared HTTP POST with retries: waits and retries on 429 (rate limit), 5xx, timeouts and dropped connections,
+    up to `max_retries` times."""
 
     timeout = 60
     max_retries = 5
@@ -81,13 +82,39 @@ class _HTTPMixin:
                 with urllib.request.urlopen(req, timeout=self.timeout) as r:
                     return json.loads(r.read().decode("utf-8"))
             except urllib.error.HTTPError as e:
-                detail = e.read().decode("utf-8", "replace")[:300]
+                full = e.read().decode("utf-8", "replace")
+                detail = full[:300]
+                if e.code == 429 and re.search(r"PerDay|per day|_per_day", full, re.I):
+                    # A daily quota will not come back by waiting a minute: stop now with a clear message.
+                    raise RuntimeError(f"{type(self).__name__}: DAILY QUOTA REACHED for this model. Replies so far are cached. "
+                                       "Wait for the quota to reset (Gemini: midnight Pacific time), or enable billing, then resume "
+                                       "with: python scripts/run_all.py --from NB08") from None
                 if e.code in (429, 500, 502, 503, 504, 529) and attempt < self.max_retries:
                     ra = e.headers.get("retry-after") if e.headers else None
-                    time.sleep(float(ra) if ra and ra.replace(".", "", 1).isdigit() else min(60, 2 ** attempt * 2))
+                    rd = re.search(r'"retryDelay":\s*"(\d+(?:\.\d+)?)s"', full)   # Gemini puts the wait in the body
+                    wait = (float(ra) if ra and ra.replace(".", "", 1).isdigit() else
+                            float(rd.group(1)) + 1 if rd else min(60, 2 ** attempt * 2))
+                    print(f"{type(self).__name__}: HTTP {e.code} on try {attempt}; waiting {wait:.0f}s", flush=True)
+                    time.sleep(wait)
                     continue
                 raise RuntimeError(f"{type(self).__name__} HTTP {e.code}: {detail}") from None
+            except (TimeoutError, ConnectionError, urllib.error.URLError, OSError) as e:
+                # No answer in time, or the connection dropped: wait and try again (the call is not cached until it succeeds)
+                if attempt < self.max_retries:
+                    print(f"{type(self).__name__}: {type(e).__name__} on try {attempt}; retrying in {min(60, 2 ** attempt * 2)}s", flush=True)
+                    time.sleep(min(60, 2 ** attempt * 2))
+                    continue
+                raise RuntimeError(f"{type(self).__name__}: no answer after {self.max_retries} tries ({type(e).__name__}: {e}). "
+                                   "Check your internet connection, or raise timeout_s in config/llm.yaml") from None
         raise RuntimeError(f"{type(self).__name__}: no answer after {self.max_retries} tries")
+
+
+def deep_merge(base: dict, extra: dict) -> dict:
+    """Request body plus provider-specific settings from config/llm.yaml (extra_body); nested dicts are merged."""
+    out = dict(base)
+    for k, v in (extra or {}).items():
+        out[k] = deep_merge(out[k], v) if isinstance(v, dict) and isinstance(out.get(k), dict) else v
+    return out
 
 
 class AnthropicClient(_HTTPMixin):  # pragma: no cover - needs a network and a key
@@ -103,6 +130,7 @@ class AnthropicClient(_HTTPMixin):  # pragma: no cover - needs a network and a k
                 "messages": [{"role": "user", "content": user}]}
         if self.temperature is not None:
             body["temperature"] = self.temperature
+        body = deep_merge(body, getattr(self, "extra", {}))
         out = self._post(self.url, body, {"x-api-key": self.api_key, "anthropic-version": "2023-06-01"})
         text = "".join(b.get("text", "") for b in out.get("content", []) if b.get("type", "text") == "text")
         usage = out.get("usage", {})
@@ -125,6 +153,7 @@ class OpenAICompatClient(_HTTPMixin):  # pragma: no cover - needs a network and 
                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
         if self.temperature is not None:
             body["temperature"] = self.temperature
+        body = deep_merge(body, getattr(self, "extra", {}))
         out = self._post(self.url, body, {"authorization": f"Bearer {self.api_key}"})
         msg = (out.get("choices") or [{}])[0].get("message", {})
         usage = out.get("usage", {})
@@ -146,6 +175,7 @@ class GeminiClient(_HTTPMixin):  # pragma: no cover - needs a network and a key
             gen["temperature"] = self.temperature
         body = {"systemInstruction": {"parts": [{"text": system}]},
                 "contents": [{"role": "user", "parts": [{"text": user}]}], "generationConfig": gen}
+        body = deep_merge(body, getattr(self, "extra", {}))
         out = self._post(self.url, body, {"x-goog-api-key": self.api_key})
         cand = (out.get("candidates") or [{}])[0]
         text = "".join(p.get("text", "") for p in cand.get("content", {}).get("parts", []) if not p.get("thought"))
@@ -202,7 +232,9 @@ def make_client(cfg: dict, env: dict, role: str):
     """Build the real client for a role in config/llm.yaml (simulator_A, simulator_B, router_llm, evaluator).
 
     The provider and the name of the key come from cfg['llm']['roles'][role]; the model ID from cfg['models'][role];
-    the key itself from .env. Settings shared by every role (max_tokens, temperature) are identical by design (protocol 5).
+    the key itself from .env. max_tokens and temperature are shared by every role (protocol 5), except that a provider with
+    send_temperature: false gets no temperature (its default), and extra_body adds provider-specific settings.
+    NB08 writes what was really sent to outputs/tables/model_settings_sent.csv.
     """
     llm = cfg["llm"]
     if llm.get("dry_run"):
@@ -233,6 +265,7 @@ def make_client(cfg: dict, env: dict, role: str):
     client.min_interval = 60.0 / float(rpm) if rpm else 0.0
     client.timeout = int(llm.get("timeout_s", 60))
     client.provider, client.role = prov, role
+    client.extra = p.get("extra_body") or {}   # e.g. DeepSeek {"thinking": {"type": "disabled"}}
     return client
 
 

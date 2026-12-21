@@ -90,7 +90,7 @@ Hannah Mc Cormick (HM). Notebook owners are in the table in section 5.
   `python scripts/build_notebooks.py NBXX`.
 - No settings typed inside notebooks: everything comes from `config/` (REQ-G2). Seeds are fixed (REQ-G3).
 - Clear notebook outputs before any commit: `python scripts/clear_outputs.py` (REQ-G7).
-- Run the tests after any change in `src/`: `python -m pytest -q tests` (currently 27 pass).
+- Run the tests after any change in `src/`: `python -m pytest -q tests` (currently 29 pass).
 - Treat downloaded or uploaded files as untrusted. Do not execute them.
 
 ---
@@ -360,3 +360,9 @@ check is in place, role "Web Check"); one-university vs mixed knowledge base; th
 - Be honest about uncertainty: separate facts, inferences and guesses; say "I don't know" rather than guess.
 - Ask before anything hard to undo (deleting data, re-running NB00 after a freeze, changing frozen files, spending API credit
   beyond a smoke test).
+
+
+## Model choice (added 19 Dec 2026)
+`config/llm.yaml` now names: A `gemini-3.8-flash` (no temperature, thinkingLevel low), B `deepseek-flash` (thinking
+disabled, temperature 0), router `gpt-5.4-mini-2026-03-17`, evaluator `claude-sonnet-5-5` (no temperature).
+Provider `extra_body` is merged into each request. Temperature actually sent is logged; see REAL_RUN_NOTES 1.8.

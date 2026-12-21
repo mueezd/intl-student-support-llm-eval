@@ -81,7 +81,10 @@ def test_llm_yaml_merge_and_checks(tmp_path):
     root = project_root()
     (tmp_path / "config").mkdir()
     shutil.copy(root / "config/config.yaml", tmp_path / "config/config.yaml")
+    import re
     text = (root / "config/llm.yaml").read_text(encoding="utf-8")
+    text = re.sub(r'(\n    model: )"[^"]*"', r'\1""', text)          # start from a blank template
+    text = re.sub(r'(\n    chosen_on: )"[^"]*"', r'\1""', text)
     (tmp_path / "config/llm.yaml").write_text(text, encoding="utf-8")
     cfg = load_config(tmp_path, apply_models=True)
     assert cfg["llm"]["roles"]["simulator_A"]["provider"] == "gemini" and cfg["models"]["simulator_A"].startswith("demo-")
@@ -140,3 +143,39 @@ def test_read_prompt_wordings(tmp_path):
     assert agents.read_prompt(tmp_path, "role_judge", "B") == ("B text", "role_judge-v1-B")
     with pytest.raises(FileNotFoundError):
         agents.read_prompt(tmp_path, "role_judge", "C")
+
+
+def test_extra_body_merged(monkeypatch):
+    seen = capture(monkeypatch, {"candidates": [{"content": {"parts": [{"text": "ok"}]}}]})
+    cfg = {"models": {"simulator_A": "gemini-x", "temperature": 0},
+           "llm": {"roles": {"simulator_A": {"provider": "gemini", "key_env": "K"}},
+                   "providers": {"gemini": {"send_temperature": False,
+                                            "extra_body": {"generationConfig": {"thinkingConfig": {"thinkingLevel": "low"}}}}}}}
+    llm.make_client(cfg, {"K": "k"}, "simulator_A").complete("s", "u")
+    g = body(seen[0])["generationConfig"]
+    assert g["thinkingConfig"] == {"thinkingLevel": "low"} and "maxOutputTokens" in g and "temperature" not in g
+    seen2 = capture(monkeypatch, {"choices": [{"message": {"content": "ok"}}]})
+    cfg["llm"]["roles"]["simulator_B"] = {"provider": "deepseek", "key_env": "K"}
+    cfg["models"]["simulator_B"] = "deepseek-flash"
+    cfg["llm"]["providers"]["deepseek"] = {"extra_body": {"thinking": {"type": "disabled"}}}
+    llm.make_client(cfg, {"K": "k"}, "simulator_B").complete("s", "u")
+    assert body(seen2[0])["thinking"] == {"type": "disabled"} and body(seen2[0])["temperature"] == 0
+
+
+def test_timeout_is_retried(monkeypatch):
+    import io, urllib.request
+    calls = {"n": 0}
+
+    class Resp(io.BytesIO):
+        def __enter__(self): return self
+        def __exit__(self, *a): pass
+
+    def fake(req, timeout=None):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise TimeoutError("The read operation timed out")
+        return Resp(b'{"choices": [{"message": {"content": "ok"}}]}')
+    monkeypatch.setattr(urllib.request, "urlopen", fake)
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    c = llm.OpenAICompatClient("m", "k")
+    assert c.complete("s", "u")["text"] == "ok" and calls["n"] == 2

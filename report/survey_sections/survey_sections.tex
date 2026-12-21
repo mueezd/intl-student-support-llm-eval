@@ -1,0 +1,253 @@
+% Survey, related work, M4 design and survey limitations
+% Built on the ACL style used by the course term-paper template.
+% Compile: pdflatex -> bibtex -> pdflatex -> pdflatex  (or upload the folder to Overleaf).
+\documentclass[11pt]{article}
+\usepackage[final]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{amssymb}
+
+% Text only the team can fill in, and results that do not exist yet.
+\newcommand{\TEAM}[1]{\textcolor{red!70!black}{\textbf{[TEAM: #1]}}}
+\newcommand{\TBD}{\textcolor{red!70!black}{\textbf{[--]}}}
+\newcommand{\other}[1]{\noindent\fcolorbox{gray!60}{gray!8}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small\textit{#1}}}\par}
+
+\title{An Evaluation of LLM-Based Support for International Students:\\Routing, Safety and Grounding}
+
+\author{Mueez Rahman Deepro \and Sumanth Madara \and Prem Bharath Yeluri \and Kekengbam Singh \\
+  \textbf{Allwyn} \and \textbf{Md Shamim Mia} \and \textbf{Hannah Mc Cormick} \\
+  \TEAM{affiliation and university emails}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\other{Abstract: use the replacement text in report\_fixes.md, Section 1. Fill its [--] values only from the final (non-dry) run. One survey sentence can be added: ``In a survey of 33 international students, only 18\% of first choices matched an accepted service.''}
+\end{abstract}
+
+\section{Introduction}
+\other{Introduction: written by other team members (see report\_fixes.md, Section 3).}
+
+%=====================================================================
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{International students and support services.}
+Survey studies from Australia show that international students know less about university support than their local peers. \citet{sanci2022} report lower awareness among international students for most services; the only exception was the team that supports international students. In a larger cross-sectional study, international students had 2.76 times the odds of not knowing about the university's psychological service \citep{ngo2026}. Among first-year students, domestic students were more aware of mental health services, more confident about using them and more likely to use them \citep{han2024}. These studies measure awareness. We additionally measure behaviour: the service a student would contact first in a concrete situation, scored against an answer key.
+
+\paragraph{Safety in mental-health chatbots.}
+\citet{olisaeloka2026} reviewed generative chatbots for mental health and found that human oversight was rare and that most crisis-referral protocols were underdeveloped. They propose layered filters and risk classifiers that pass worrying conversations to a person. Our design applies this idea before any model runs: a fixed list of risk phrases, together with the router's risk label, sends the message to a human with emergency contacts.
+
+\paragraph{Grounding answers in official guidance.}
+Retrieval reduces errors but does not remove them. In neurology, retrieval-augmented models were more accurate than base models, yet still gave some potentially harmful answers \citep{masanneck2025}. On German neurovascular guidelines, most wrong answers were caused by retrieval rather than reasoning, and BM25 retrieved better than the dense methods tested \citep{vach2025}. Retrieved text can also mislead: when the passage was wrong, models abandoned a correct prior answer in over 60\% of cases \citep{wu2024}. We therefore check every cited claim against its excerpt and test questions that the excerpts cannot answer.
+
+\paragraph{LLMs as evaluators.}
+\citet{bavaresco2025} conclude, across 20 evaluation tasks, that an LLM judge must be validated against human ratings before it is used. \citet{calderon2025} turn this into a statistical procedure, the Alternative Annotator Test, which compares the LLM with at least three human annotators on 50 to 100 items. We apply the test per rating item to decide where an evaluator agent may replace team raters.
+
+\paragraph{Fairness under counterfactual inputs.}
+Bias studies often compare pairs of inputs that differ only in a social-group cue \citep{gallegos2024}. In simulated hiring, the extent to which LLM decisions depended on race and gender changed with the prompt template \citep{an2024}. We build such pairs from student messages, changing only the English variety or the stated region, and measure whether the route changes.
+
+\paragraph{Evaluation on small datasets.}
+\citet{steinert2024} show that repeated nested cross-validation yields almost unbiased estimates on small samples; they also recommend a permutation test and find the Matthews correlation coefficient least prone to chance results. \citet{ghasemzadeh2024} found that nested 10-fold cross-validation gave the highest statistical confidence and power. Our router comparison follows this design and keeps all texts of a scenario in the same fold.
+
+\paragraph{Gap.}
+In our searches we found no study that compares an AI router's choices with students' own choices across the same set of university services. This is the comparison that M4 makes (Section~\ref{sec:m4}).
+
+%=====================================================================
+\section{Data}
+\paragraph{Scenario bank.}
+The team wrote 40 core scenarios with two student turns each and 20 routing-only scenarios with one turn each. Core scenarios cover four services: personal tutor, international student advice, counselling and wellbeing, and study skills; six further core scenarios carry risk cues. Routing-only scenarios cover the other four services. Each core card lists the accepted route, any other routes that are also correct, and the services a reply must hand over to. It also lists three facts the reply must include, each tied to an excerpt (120 facts in total), and things the reply must not do. The 40 core scenarios are spread evenly over the five journey stages from W0 (before arrival) to W4 (end of course), with eight at each stage. Each card was written by one team member and checked by another. Team members wrote the 380 paraphrases (five per core card and nine per routing-only card), so that an LLM router is not tested on LLM-like wording. The one exception is four paraphrases edited with an AI assistant during preparation: one replaced a duplicate (S11, no.~5), and three received a risk sentence so that they matched their risk-cue card (S24, nos.~2, 4 and~5). \TEAM{keep ``A team member then checked all four'' only if someone did; the run notes say their checker field was cleared.}
+
+\paragraph{Answer key and excerpts.}
+We use nine labels: personal tutor, international student advice, counselling and wellbeing, study skills, student support, disability service, careers, GP/NHS, and risk to human. The 62 excerpts come from official pages: 47 from university sites, 5 from GOV.UK, 5 from NHS Scotland and 5 from UKCISA. Each excerpt records its source, URL and access date; all were accessed on 18 December 2026, the corpus snapshot date. The 47 university excerpts come from seven Scottish universities and one students' representative council (Glasgow 20, Aberdeen 14, Edinburgh 7, Dundee, Glasgow Caledonian, St Andrews and Strathclyde 1 each, Glasgow University SRC 2), so the corpus describes no single university's services. The answer key for all 69 items (60 scenarios and 9 survey situations) was checked against published guidance with an AI-assisted web search. Every accepted label is backed by at least one official page, but university service staff have not confirmed the key. Two grounding test sets contain 10 questions that the excerpts cannot answer, each with the service to refer to, and 5 questions paired with an outdated page.
+
+\subsection{Student Survey}
+\label{sec:survey}
+
+We surveyed international students with an online form in Microsoft Forms. The form received 60 responses between 15 and 18 December 2026, all on form version~1. \TEAM{ethics approval reference and recruitment channel}
+
+\paragraph{Consent and identifiers.}
+The consent section changed during collection: a Yes/No question was added before the six consent statements. Where a respondent answered it, that answer decided, and a No always excluded the response; earlier respondents had to tick all six statements. Under this rule, 27 of the 60 responses were excluded, which leaves 33. We removed names and email addresses first. A participant code was held in memory only to drop repeat answers within a journey stage, and it was then discarded, so the analysis file contains no identifier. No survey data was sent to an LLM.
+
+\paragraph{Measures.}
+Respondents report their journey stage, from W0 (before arrival) to W4 (end of course), their level of study, home region and first language. For six needs they rate, on a 1--5 scale, whether they know whom to contact. In seven written situations (F4-1 to F4-7) they choose the service they would contact first. Multi-select questions cover stressors in the last month, financial commitments, barriers to seeking help and uses of AI chatbots. Wellbeing is screened with WHO-5, scored both as 0--25 and as a percentage \citep{domenech2025}, with PHQ-4 and with a three-item loneliness score (3--9).
+
+\paragraph{Coding.}
+A rating of 4 or 5 counts as agreement. An F4 answer is correct if it names any service that the answer key accepts for that situation. The key was checked against published guidance with an AI-assisted web search; university service staff have not confirmed it. For WHO-5 we use the screening cut-offs ${\le}50$ and ${\le}28$ \citep{topp2015}. We keep loneliness continuous because published cut-offs differ. \TEAM{PHQ-4 bands follow a secondary summary of Kroenke et al.\ (2009); check them against the original before citing it.} Six data-quality flags mark rows without removing them (Table~\ref{tab:flags}, Appendix~\ref{app:flags}).
+
+\paragraph{Reporting rules.}
+We report counts and shares with Wilson 95\% intervals. Any group of 1--4 people is shown as ``${<}5$''. Where the other categories and the total would reveal such a count, we merge categories. Health scores appear only as medians, interquartile ranges and counts at each threshold. Journey stages are compared only if every stage has at least five respondents.
+
+Table~\ref{tab:profile} describes the 33 retained respondents. Because W1 has fewer than five students, we merge it with W0, and all results in Section~\ref{sec:survey-results} are pooled across stages.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llr}
+\toprule
+Variable & Category & $n$ \\
+\midrule
+Journey stage & W0--W1 & 8 \\
+              & W2 & 10 \\
+              & W3 & 7 \\
+              & W4 & 8 \\
+\midrule
+Level & Taught postgraduate & 21 \\
+      & Other levels or not stated & 12 \\
+\midrule
+Home region & South Asia & 19 \\
+            & All other regions & 14 \\
+\midrule
+English first language & No & 22 \\
+                       & Yes or not stated & 11 \\
+\midrule
+Total & & 33 \\
+\bottomrule
+\end{tabular}
+\caption{Profile of the 33 survey respondents who gave consent (form version 1). W0 is before arrival and W4 the end of the course. Categories with fewer than five people are merged so that no small count can be derived from the total.}
+\label{tab:profile}
+\end{table}
+
+%=====================================================================
+\section{Methods}
+\other{Risk gate, routers, service agents and evaluators: see report\_fixes.md, Section 6.}
+
+\subsection{Students Compared with the Routers (M4)}
+\label{sec:m4}
+
+M4 asks whether a student would reach an accepted service more often by asking the system than by choosing a service themselves. We compare both on the same seven F4 situations, scored with the same answer key.
+
+\paragraph{Student side.}
+For each situation we compute the share of students whose first choice is an accepted service, with its Wilson 95\% interval, its $n$ and the most frequent choice. The two situations that exist only on form version~2 (F4-8, F4-9) are included only if form-v2 responses exist; in the present sample there are none.
+
+\paragraph{Router side.}
+Each of the four routers (KW, EMB, ENC and LLM) routes the text of each situation once. A route is correct under the same rule as a student's answer. The F4 texts were never used to train or tune any router, which NB03 verifies. A router's score is therefore a count out of seven.
+
+\paragraph{Comparison.}
+For every situation we place the students' share next to each router's verdict, and we compare the students' mean share over F4-1 to F4-7 with each router's count out of seven. We do not run a significance test. A router gives one answer per situation and has no sampling variance over students, and seven situations are too few for a test across situations. M4 is therefore descriptive.
+
+\paragraph{Breakdowns.}
+We repeat the student share by first language and by home region only for groups of at least five students. In the current sample these are English not first language (22), English first language (8) and South Asia (19). Each student answers all seven situations, so these intervals are approximate.
+
+%=====================================================================
+\section{Experiments}
+\other{Models, settings, generation runs and pass rules: see report\_fixes.md, Section 7.}
+
+%=====================================================================
+\section{Results}
+\other{RQ1--RQ4 router, risk-gate, fairness and grounding results: fill only from the final run (the 20 December run was a dry run with stand-in models).}
+
+\subsection{Students' Knowledge and First Choices}
+\label{sec:survey-results}
+
+Students' own first choices rarely reached an accepted service, even though most said they knew whom to contact. Between 53\% and 66\% agreed that they knew whom to contact for each need (Figure~\ref{fig:survey}a). Agreement was highest for visa or immigration and for money or housing (21 of 32 each) and lowest for jobs and work (17 of 32). All intervals span about $\pm$15 percentage points.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{survey_fig.pdf}
+\caption{Survey results with Wilson 95\% intervals. (a) Share of students who agree (4 or 5 of 5) that they know whom to contact, per need ($n=31$--32). (b) Share whose first choice is a service accepted by the answer key, per F4 situation ($n=31$). Situations with fewer than five correct answers are suppressed.}
+\label{fig:survey}
+\end{figure*}
+
+In the F4 situations, only 40 of 217 answers (18\%, 95\% CI 14--24\%) named an accepted service (Table~\ref{tab:f4}, Figure~\ref{fig:survey}b). No situation exceeded 33\%. Students did best on part-time work or a UK job (F4-7, 10 of 31) and on missing a deadline through illness (F4-4, 9 of 31). For feeling low (F4-2) and for a long-term condition (F4-5), fewer than five students chose an accepted service. International student advice attracted many non-visa problems: 7 of 31 students chose it for a missed deadline, and 6 each for referencing and for a long-term condition. ``Don't know'' was most frequent for referencing (7 of 31).
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Situation & Accepted service & $k$ & \% (95\% CI) \\
+\midrule
+F4-1 Course change & Int.\ stud.\ advice & 6 & 19 (9--36) \\
+F4-2 Feeling low & Counselling; GP & ${<}5$ & -- \\
+F4-3 Referencing & Study skills & 5 & 16 (7--33) \\
+F4-4 Ill, deadline & Tutor; stud.\ support & 9 & 29 (16--47) \\
+F4-5 Condition & Disability service & ${<}5$ & -- \\
+F4-6 Out of money & Student support & 5 & 16 (7--33) \\
+F4-7 Work, UK job & Careers & 10 & 32 (19--50) \\
+\midrule
+Pooled & 217 answers & 40 & 18 (14--24) \\
+\bottomrule
+\end{tabular}
+\caption{Students whose first choice is an accepted service, per F4 situation ($n=31$ each; $k$ = correct answers). Counts below five are suppressed together with their shares. The pooled interval is approximate because each student answers all seven situations.}
+\label{tab:f4}
+\end{table}
+
+\paragraph{Saying and doing.}
+Knowing whom to contact, by students' own account, seldom translated into an accepted choice. For the visa, feeling-low, disability and money pairs, 16 or 17 students in each pair said they knew whom to contact but then chose a service that the key does not accept. Only for jobs did five or more students both claim to know and choose correctly (5 students).
+
+\paragraph{Wellbeing.}
+Table~\ref{tab:wellbeing} summarises the screening scores. The median WHO-5 score was 40\%, and 19 of 31 students scored at or below the cut-off of 50 \citep{topp2015}. Sixteen of 29 reached 6 or more on PHQ-4. These figures come from a small, self-selected sample and do not estimate prevalence.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrlr@{}}
+\toprule
+Score & $n$ & Median (IQR) & Threshold & At thr. \\
+\midrule
+WHO-5 (\%) & 31 & 40 (30--72) & ${\le}50$ & 19 \\
+WHO-5 (\%) & 31 & 40 (30--72) & ${\le}28$ & 8 \\
+PHQ-4 & 29 & 6 (4--9) & ${\ge}6$ & 16 \\
+GAD-2 & 30 & 3 (2--4) & ${\ge}3$ & 17 \\
+PHQ-2 & 31 & 3 (2--4) & ${\ge}3$ & 18 \\
+Loneliness (3--9) & 32 & 6 (6--7) & ${\ge}6$ & 25 \\
+\bottomrule
+\end{tabular}
+\caption{Wellbeing screening scores as group summaries. Thresholds are screening cut-offs and are never used to label a person; the loneliness threshold is used for a sensitivity check only.}
+\label{tab:wellbeing}
+\end{table}
+
+\paragraph{Stressors, barriers and AI use.}
+Money and the cost of living was the most common stressor (25 of 33), followed by accommodation and finding work (17 each) and teaching or assessment style (16). The most frequent barriers to seeking help were difficulty explaining the problem in English and worry about what others would think (13 each), followed by not knowing which service to contact (12). Students used AI chatbots mainly for careers (12) and coursework (11); nine used them when feeling low, stressed or lonely.
+
+\paragraph{Realism of the scenario bank.}
+Twenty of the 60 scenarios (33\%) match a stressor that at least one student reported, and no scenario covers discrimination. \TEAM{check the stressor-topic map before reporting this figure: the output lists only 2 matched stressors although students ticked all 11.}
+
+\subsection{Students Compared with the Routers}
+Students chose an accepted service in 18\% of answers (40 of 217). KW was correct in \TBD{} of seven situations, EMB in \TBD, ENC in \TBD{} and LLM in \TBD{} (Table~\TBD). \TBD{} One sentence on where routers and students disagree most.
+
+%=====================================================================
+\section{Discussion}
+\other{Main findings and limitations of the system evaluation: see report\_fixes.md, Section 9.}
+
+\paragraph{Limitations of the survey.}
+The survey is a small, single-wave, self-selected sample, so its shares describe these 33 students rather than international students in general. Nearly half of the responses (27 of 60) were excluded at the consent check, and the excluded respondents may differ from those retained. The sample is concentrated among taught postgraduates (21 of 33) and students from South Asia (19 of 33). Because W1 has fewer than five students, journey stages cannot be compared, and only three language or region groups are large enough for the M4 breakdowns. Each student answers all seven situations, so the pooled share is not based on independent answers. The answer key was checked by an AI-assisted web search rather than by service staff, so some ``wrong'' first choices may be reasonable. A choice on a form may also differ from what a student would do in practice. Data-quality flags were common: 24 respondents answered a pre-arrival question at a later stage, and 9 finished in under four minutes. We kept these rows. Finally, only form version~1 was fielded, so the two form-v2 situations have no data.
+
+\section{Conclusion}
+\other{Conclusion: written by other team members.}
+
+\bibliography{refs}
+
+\appendix
+\section{Survey Data-Quality Flags}
+\label{app:flags}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{p{5.2cm}r}
+\toprule
+Flag (form v1, 60 rows before consent) & Rows \\
+\midrule
+Answered pre-arrival question F1 but not at W0 & 24 \\
+Never uses AI chatbots but ticked an AI use & 9 \\
+Completed in under four minutes & 9 \\
+Ticked ``I don't use them'' and an AI use & ${<}5$ \\
+Ticked no stressor and also a stressor & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Data-quality flags in the survey export. Flagged rows are kept; the 24 F1 flags suggest the form showed F1 to every stage.}
+\label{tab:flags}
+\end{table}
+
+\end{document}
