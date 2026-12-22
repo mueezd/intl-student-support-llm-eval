@@ -8,5 +8,5 @@ __pycache__/
 venv/
 .env.*
 !.env.example
-# survey exports and other spreadsheets with responses, wherever they are saved
-Student_Journey_Survey*.xlsx
+
+
