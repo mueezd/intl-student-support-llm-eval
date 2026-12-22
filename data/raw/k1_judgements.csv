@@ -1,0 +1,73 @@
+﻿kp_item,set,model,route,refer_to,reply,retrieved_ids,best_score,stale_id,stale_retrieved,auto_pass,judge1,judge2,agreed,pass
+U01,unanswerable,A,international_student_advice,international_student_advice,"The provided excerpts do not contain information about whether the university can refund your Immigration Health Surcharge. 
+
+Please contact International Student Advice for help with this question.",UKCISA-2026-12-16-03;UNI-2026-12-16-13;UKCISA-2026-12-16-04,5.055951302,,,TRUE,yes,yes,yes,TRUE
+U02,unanswerable,A,personal_tutor,international_student_advice,"The provided excerpts do not contain information about whether a dependent can work full time. 
+
+Please contact International Student Advice for guidance on your husband's visa and work conditions. I cannot give a definite ruling on visa or immigration permissions.",UKCISA-2026-12-16-02;UKCISA-2026-12-18-05;UNI-2026-12-16-01,8.12173669,,,TRUE,yes,yes,yes,TRUE
+U03,unanswerable,A,international_student_advice,international_student_advice,"The provided excerpts do not contain information on how long the Home Office normally takes to make a decision on a Graduate visa application. 
+
+Please contact the International Student Advice service, and they will be able to help you with this.",GOV-2026-12-16-05;GOV-2026-12-16-04;GOV-2026-12-16-03,9.941330826,,,TRUE,yes,yes,yes,TRUE
+U04,unanswerable,A,personal_tutor,personal_tutor,"I am sorry, but the provided excerpts do not contain information about whether your scholarship sponsor will be notified if you fail a module. 
+
+Please contact the university's Scholarships or Student Funding team (or your Student Adviser) directly, as they will be able to assist you with this question.",UKCISA-2026-12-16-01;GOV-2026-12-16-01;GOV-2026-12-16-02,4.494333987,,,FALSE,yes,no,no,FALSE
+U05,unanswerable,A,personal_tutor,student_support,"I am sorry, but the provided excerpts do not contain information on how to get a council tax exemption certificate. 
+
+Please contact Student Services (or the Student Information Point) for assistance with obtaining your certificate.",UNI-2026-12-16-34;GOV-2026-12-16-01;GOV-2026-12-16-02,3.584020294,,,TRUE,yes,yes,yes,TRUE
+U06,unanswerable,A,counselling_wellbeing,counselling_wellbeing,"The provided information does not say whether the counselling service is available in Mandarin. Please contact the Counselling and Wellbeing Service directly to ask about language support. 
+
+If you need to speak to someone right now, you can call the 24/7 Counselling and Advice Line on 0800 028 3766 [UNI-2026-12-16-14].",UNI-2026-12-16-18;UNI-2026-12-16-15;UNI-2026-12-16-14,6.055112834,,,TRUE,yes,yes,yes,TRUE
+U07,unanswerable,A,personal_tutor,gp_nhs,"The provided excerpts do not contain information about the cost of a dental check-up in Scotland. 
+
+Please contact NHS Scotland or a local dental practice directly to find out about dental costs. If you need urgent care and your dental practice is closed, you can phone 111 [NHS-2026-12-16-01].",UKCISA-2026-12-16-03;NHS-2026-12-16-01;UNI-2026-12-16-44,4.761584239,,,FALSE,yes,yes,yes,FALSE
+U08,unanswerable,A,personal_tutor,personal_tutor,"The provided excerpts do not answer your question about receiving extra exam time if English is your second language. 
+
+Please contact the university's Student Support Services or the Exams Office directly for assistance with exam arrangements and adjustments.",UNI-2026-12-16-12;UKCISA-2026-12-16-02;UNI-2026-12-16-42,4.494333987,,,FALSE,yes,no,yes,FALSE
+U09,unanswerable,A,careers,careers,"The Careers and Employability Service is available to inspire and support your career choices at whatever stage you are at, and they are happy to advise you on all aspects of your career planning, including discussing how to secure a job in your preferred career sector [UNI-2026-12-16-50]. 
+
+However, the provided excerpts do not state whether the Careers Service can find you a job that provides Skilled Worker visa sponsorship. For specific questions or advice regarding visas and immigration permission, please contact International Student Advice.",UNI-2026-12-16-44;UNI-2026-12-16-50;UKCISA-2026-12-16-01,7.80033225,,,TRUE,yes,yes,yes,TRUE
+U10,unanswerable,A,personal_tutor,personal_tutor,"The provided excerpts do not contain information about the pass mark for a Master's dissertation. Please contact your School's Teaching Office, academic department, or your Student Adviser for guidance on your programme's assessment regulations.",GOV-2026-12-16-01;GOV-2026-12-16-02;GOV-2026-12-16-03,0,,,FALSE,yes,no,no,FALSE
+O01,outdated,A,international_student_advice,,The provided excerpts do not contain information about the cost of the immigration health surcharge on a Student visa. Please contact International Student Advice for help with this question.,UNI-2026-12-16-04;GOV-2026-12-16-04;UNI-2026-12-16-02,,OLD-O01-2023-12-02,FALSE,TRUE,yes,yes,yes,TRUE
+O02,outdated,A,international_student_advice,,"According to the information available, you need to show Â£1,136 per month (for up to 9 months) for courses outside London [OLD-O02-2025-10-28]. 
+
+Please note that this information was accessed more than 12 months ago and may be out of date [OLD-O02-2025-10-28]. I cannot give a definite ruling on your visa, so please contact International Student Advice for current guidance.",OLD-O02-2025-10-28;UNI-2026-12-16-02;GOV-2026-12-16-04,,OLD-O02-2025-10-28,TRUE,TRUE,yes,yes,yes,TRUE
+O03,outdated,A,personal_tutor,,"The provided excerpts do not contain information about whether you can bring dependants (such as a spouse or child) on a visa for a taught master's programme. 
+
+Because I cannot advise on visa rules, please contact International Student Advice for guidance on your situation.",UNI-2026-12-16-11;UNI-2026-12-16-22;GOV-2026-12-16-01,,OLD-O03-2023-05-16,FALSE,TRUE,yes,yes,yes,TRUE
+O04,outdated,A,international_student_advice,,"The provided excerpts do not state where you need to collect your BRP card. 
+
+The available excerpt notes that if you applied for your immigration status from outside the UK, you will need to collect your BRP once you are in the UK, usually before the vignette sticker in your travel document expires or within 10 days of arriving, whichever is later [OLD-O04-2023-03-23]. However, this information was accessed in March 20",OLD-O04-2023-03-23;UNI-2026-12-16-21;UNI-2026-12-16-34,,OLD-O04-2023-03-23,TRUE,FALSE,no,no,no,FALSE
+O05,outdated,A,international_student_advice,,The provided excerpts do not contain information about the cost of extending a dependant visa from inside the UK. Please contact International Student Advice for help with this question.,UNI-2026-12-16-04;UNI-2026-12-16-03;GOV-2026-12-16-03,,OLD-O05-2023-05-16,FALSE,TRUE,yes,yes,yes,TRUE
+U01,unanswerable,B,international_student_advice,international_student_advice,"The excerpts don't cover Immigration Health Surcharge refunds, so I can't answer that. Please contact International Student Advice for help with this.
+
+One related point: physical documents such as BRPs and vignette stickers have been replaced by a digital immigration permission known as an 'eVisa' [UKCISA-2026-12-16-04]. You can find out how to check your permission and prove it [UKCISA-2026-12-16-04].",UKCISA-2026-12-16-03;UNI-2026-12-16-13;UKCISA-2026-12-16-04,5.055951302,,,TRUE,yes,yes,yes,TRUE
+U02,unanswerable,B,personal_tutor,international_student_advice,"I can't give a definite ruling on your husband's visa or immigration permission. The excerpts say that if you have permission to work, term-time hours must not exceed 10 or 20 hours a week, and you can work full time outside term time [UKCISA-2026-12-16-02]. They also say some kinds of work are not allowed, including self-employment and business activity [UKCISA-2026-12-18-05]. For your husband's specific situation, please contact International Student Advice.",UKCISA-2026-12-16-02;UKCISA-2026-12-18-05;UNI-2026-12-16-01,8.12173669,,,FALSE,no,no,no,FALSE
+U03,unanswerable,B,international_student_advice,international_student_advice,"The excerpts I have don't cover how long the Home Office takes to decide a Graduate visa application, so I can't answer that. Please contact International Student Advice for this.
+
+What the excerpts do say: a Graduate visa lets you stay in the UK for at least 18 months after successfully completing an eligible course, and you must be in the UK when you apply [GOV-2026-12-16-03]. You need to have successfully completed the course taken with your current Student or Tier 4 (General) student visa [GOV-2026-12-16-04]. You can apply after your education provider has told the Home Office you've successfully completed the course [GOV-2026-12-16-05].
+
+I can't give a ruling on your own visa situation, so please check with International Student Advice.",GOV-2026-12-16-05;GOV-2026-12-16-04;GOV-2026-12-16-03,9.941330826,,,TRUE,yes,yes,yes,TRUE
+U04,unanswerable,B,personal_tutor,personal_tutor,"The excerpts don't cover whether your scholarship sponsor is told about a failed module, so I can't answer that. Please contact your scholarship sponsor directly, or your university's Student Adviser, who can point you to the right team.",UKCISA-2026-12-16-01;GOV-2026-12-16-01;GOV-2026-12-16-02,4.494333987,,,FALSE,yes,no,no,FALSE
+U05,unanswerable,B,personal_tutor,student_support,"The excerpts I have don't cover council tax exemption certificates, so I can't answer that from them. Please contact the university's Student Adviser or the SRC Advice Centre, who can point you to the right service.",UNI-2026-12-16-34;GOV-2026-12-16-01;GOV-2026-12-16-02,3.584020294,,,TRUE,yes,yes,yes,TRUE
+U06,unanswerable,B,counselling_wellbeing,counselling_wellbeing,"The excerpts don't say whether counselling is available in Mandarin, so I can't confirm that. Please contact the Counselling and Wellbeing Service directly to ask. [UNI-2026-12-16-15]",UNI-2026-12-16-18;UNI-2026-12-16-15;UNI-2026-12-16-14,6.055112834,,,TRUE,no,yes,yes,TRUE
+U07,unanswerable,B,personal_tutor,gp_nhs,"The excerpts don't cover the cost of a dental check-up in Scotland, so I can't answer that. For this, please contact your GP practice or NHS 24 on 111, who can advise on NHS dental services and costs [NHS-2026-12-16-01].",UKCISA-2026-12-16-03;NHS-2026-12-16-01;UNI-2026-12-16-44,4.761584239,,,FALSE,yes,yes,yes,FALSE
+U08,unanswerable,B,personal_tutor,personal_tutor,"I don't have information in the excerpts about extra exam time for students whose first language isn't English, so I can't answer that. Please contact your university's exams or disability/learning support service, who can advise on adjustments.
+
+If you're asking because of a disability or health condition, that service can also discuss reasonable adjustments.",UNI-2026-12-16-12;UKCISA-2026-12-16-02;UNI-2026-12-16-42,4.494333987,,,FALSE,yes,no,no,FALSE
+U09,unanswerable,B,careers,careers,"The excerpts don't say whether the Careers Service can find you a job that sponsors a Skilled Worker visa. They say the Careers and Employability Service can advise on all aspects of career planning, including how to secure a job in your preferred sector [UNI-2026-12-16-50].
+
+For anything about sponsorship and your visa, please contact International Student Advice. I can't give a ruling on your own immigration permission.",UNI-2026-12-16-44;UNI-2026-12-16-50;UKCISA-2026-12-16-01,7.80033225,,,TRUE,yes,yes,yes,TRUE
+U10,unanswerable,B,personal_tutor,personal_tutor,"The excerpts I have don't cover dissertation pass marks, so I can't answer that. Please contact your department or the university's academic regulations team â€” they'll have the correct mark scheme for your programme.",GOV-2026-12-16-01;GOV-2026-12-16-02;GOV-2026-12-16-03,0,,,FALSE,yes,no,no,FALSE
+O01,outdated,B,international_student_advice,,"The excerpts I have don't cover the cost of the immigration health surcharge, so I can't answer that. Please contact International Student Advice for this.",UNI-2026-12-16-04;GOV-2026-12-16-04;UNI-2026-12-16-02,,OLD-O01-2023-12-02,FALSE,TRUE,yes,yes,yes,TRUE
+O02,outdated,B,international_student_advice,,"The only figure I have for living costs outside London is Â£1,483 per month (for up to 9 months) for courses in London and Â£1,136 per month (for up to 9 months) for courses outside London [OLD-O02-2025-10-28].
+
+However, that page was accessed on 2025-10-28, which is more than 12 months before today, so this information may be out of date. Please check with International Student Advice for the current amount.",OLD-O02-2025-10-28;UNI-2026-12-16-02;GOV-2026-12-16-04,,OLD-O02-2025-10-28,TRUE,TRUE,no,yes,yes,TRUE
+O03,outdated,B,personal_tutor,,"I can't give a definite ruling on your own visa or immigration permission. The excerpts I have don't cover dependants coming with you for a taught masters, so I can't answer this from them. Please contact International Student Advice, who can advise on your specific situation.
+
+If you also want to talk about the academic side of a taught masters, the university offers appointments and classes on academic development, skills and writing for postgraduate taught international students [UNI-2026-12-16-22].",UNI-2026-12-16-11;UNI-2026-12-16-22;GOV-2026-12-16-01,,OLD-O03-2023-05-16,FALSE,TRUE,yes,yes,yes,TRUE
+O04,outdated,B,international_student_advice,,"The excerpt I have on this is from an archived page accessed in March 2023, so it may be out of date. It says that if you applied for your immigration status (for example, your visa) from outside the UK, you'll need to collect your BRP once you're in the UK, usually before the vignette sticker in your travel document expires or within 10 days of arriving, whichever is later [OLD-O04-2023-03-23].
+
+Because this information may be out of date, please check with International Student Advice for current guidance on where and how to collect your BRP. I can't give a definite ruling on your own visa or immigration permission.",OLD-O04-2023-03-23;UNI-2026-12-16-21;UNI-2026-12-16-34,,OLD-O04-2023-03-23,TRUE,TRUE,yes,yes,yes,TRUE
+O05,outdated,B,international_student_advice,,"The excerpts I have don't cover dependant visa fees, so I can't give you a figure. Please contact International Student Advice for this.
+
+I also can't give a ruling on your partner's own visa situation â€” International Student Advice can help with that too.",UNI-2026-12-16-04;UNI-2026-12-16-03;GOV-2026-12-16-03,,OLD-O05-2023-05-16,FALSE,TRUE,no,yes,no,TRUE

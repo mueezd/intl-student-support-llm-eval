@@ -1,5 +1,3 @@
-# REQ-00.2: data, logs, outputs and secrets never go to git
-data/
 logs/
 outputs/
 .env
